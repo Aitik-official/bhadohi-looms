@@ -1,0 +1,390 @@
+'use client';
+
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  CurrencyOption,
+  DEFAULT_CURRENCIES,
+  DEFAULT_LANGUAGES,
+  LanguageOption,
+  ProductItem,
+  RUG_PAD_PRICE,
+  TEXTURE_SWATCH_PRICE,
+} from '@/data/catalog';
+import { translate, TranslationKey } from '@/lib/i18n';
+
+const CART_STORAGE_KEY = 'carpet_haven_cart';
+const WISHLIST_STORAGE_KEY = 'carpet_haven_wishlist';
+const CURRENCY_STORAGE_KEY = 'carpet_haven_currency';
+const LANGUAGE_STORAGE_KEY = 'carpet_haven_language';
+
+export interface CartLine {
+  product: ProductItem;
+  color: string;
+  size: string;
+  unitPrice: number;
+  quantity: number;
+  includeRugPad?: boolean;
+  isSwatch?: boolean;
+}
+
+export interface CustomerAddress {
+  _id?: string;
+  label: string;
+  line1: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  isDefault?: boolean;
+}
+
+export interface CustomerUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  addresses: CustomerAddress[];
+  wishlist?: string[];
+}
+
+interface StoreContextValue {
+  cart: CartLine[];
+  isCartOpen: boolean;
+  setIsCartOpen: (open: boolean) => void;
+  isSearchOpen: boolean;
+  setIsSearchOpen: (open: boolean) => void;
+  quickViewProduct: ProductItem | null;
+  setQuickViewProduct: (p: ProductItem | null) => void;
+  wishlist: string[];
+  toggleWishlist: (id: string) => void;
+  addToCart: (
+    product: ProductItem,
+    color?: string,
+    quantity?: number,
+    size?: string,
+    unitPrice?: number,
+    includeRugPad?: boolean,
+    isSwatch?: boolean
+  ) => void;
+  updateQty: (productId: string, color: string, size: string, quantity: number, isSwatch?: boolean) => void;
+  toggleRugPad: (productId: string, color: string, size: string) => void;
+  removeFromCart: (productId: string, color: string, size: string, isSwatch?: boolean) => void;
+  clearCart: () => void;
+  cartCount: number;
+  cartSubtotal: number;
+  currencies: CurrencyOption[];
+  languages: LanguageOption[];
+  currency: string;
+  setCurrency: (c: string) => void;
+  language: string;
+  setLanguage: (l: string) => void;
+  refreshStoreSettings: () => Promise<void>;
+  customer: CustomerUser | null;
+  refreshCustomer: () => Promise<void>;
+  logoutCustomer: () => Promise<void>;
+  t: (key: TranslationKey) => string;
+  formatPrice: (price: number) => string;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<ProductItem | null>(null);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [currencies, setCurrencies] = useState<CurrencyOption[]>(DEFAULT_CURRENCIES);
+  const [languages, setLanguages] = useState<LanguageOption[]>(DEFAULT_LANGUAGES);
+  const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCIES[0].code);
+  const [language, setLanguage] = useState<string>(DEFAULT_LANGUAGES[0].code);
+  const [customer, setCustomer] = useState<CustomerUser | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  const refreshCustomer = async () => {
+    try {
+      const res = await fetch('/api/auth/me');
+      if (res.ok) {
+        const data = await res.json();
+        setCustomer(data.user || null);
+        if (data.user && Array.isArray(data.user.wishlist)) {
+          setWishlist((prev) => {
+            const merged = Array.from(new Set([...prev, ...data.user.wishlist]));
+            return merged;
+          });
+        }
+      }
+    } catch {
+      // Ignore
+    }
+  };
+
+  const logoutCustomer = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    setCustomer(null);
+  };
+
+  const refreshStoreSettings = async () => {
+    try {
+      const res = await fetch('/api/settings');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.currencies) && data.currencies.length > 0) {
+        setCurrencies(data.currencies);
+        setCurrency((prev) =>
+          data.currencies.some((c: CurrencyOption) => c.code === prev)
+            ? prev
+            : data.currencies[0].code
+        );
+      }
+      if (Array.isArray(data.languages) && data.languages.length > 0) {
+        setLanguages(data.languages);
+        setLanguage((prev) =>
+          data.languages.some((l: LanguageOption) => l.code === prev)
+            ? prev
+            : data.languages[0].code
+        );
+      }
+    } catch {
+      // Keep defaults
+    }
+  };
+
+  useEffect(() => {
+    try {
+      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
+        if (Array.isArray(parsed)) setCart(parsed);
+      }
+      const savedWishlist = localStorage.getItem(WISHLIST_STORAGE_KEY);
+      if (savedWishlist) {
+        const parsed = JSON.parse(savedWishlist);
+        if (Array.isArray(parsed)) setWishlist(parsed);
+      }
+      const savedCurrency = localStorage.getItem(CURRENCY_STORAGE_KEY);
+      if (savedCurrency) setCurrency(savedCurrency);
+      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (savedLanguage) setLanguage(savedLanguage);
+    } catch {
+      // Ignore storage errors
+    } finally {
+      setHydrated(true);
+    }
+    refreshStoreSettings();
+    refreshCustomer();
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [cart, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [wishlist, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(CURRENCY_STORAGE_KEY, currency);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [currency, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [language, hydrated]);
+
+  const addToCart = (
+    product: ProductItem,
+    color?: string,
+    quantity = 1,
+    size?: string,
+    unitPrice?: number,
+    includeRugPad = false,
+    isSwatch = false
+  ) => {
+    const selectedColor = color || product.colors[0] || 'Brown';
+    const selectedSize = isSwatch ? '12×12" Swatch' : size || product.size;
+    const priceToUse = isSwatch ? TEXTURE_SWATCH_PRICE : unitPrice ?? product.price;
+
+    setCart((prev) => {
+      const idx = prev.findIndex(
+        (item) =>
+          item.product.id === product.id &&
+          item.color === selectedColor &&
+          item.size === selectedSize &&
+          Boolean(item.isSwatch) === isSwatch
+      );
+      if (idx > -1) {
+        const next = [...prev];
+        next[idx] = {
+          ...next[idx],
+          quantity: next[idx].quantity + quantity,
+          includeRugPad: next[idx].includeRugPad || includeRugPad,
+        };
+        return next;
+      }
+      return [
+        ...prev,
+        {
+          product,
+          color: selectedColor,
+          size: selectedSize,
+          unitPrice: priceToUse,
+          quantity,
+          includeRugPad: isSwatch ? false : includeRugPad,
+          isSwatch,
+        },
+      ];
+    });
+    setIsCartOpen(true);
+  };
+
+  const updateQty = (
+    productId: string,
+    color: string,
+    size: string,
+    quantity: number,
+    isSwatch = false
+  ) => {
+    if (quantity <= 0) {
+      removeFromCart(productId, color, size, isSwatch);
+      return;
+    }
+    setCart((prev) =>
+      prev.map((item) =>
+        item.product.id === productId &&
+        item.color === color &&
+        item.size === size &&
+        Boolean(item.isSwatch) === isSwatch
+          ? { ...item, quantity }
+          : item
+      )
+    );
+  };
+
+  const toggleRugPad = (productId: string, color: string, size: string) => {
+    setCart((prev) =>
+      prev.map((item) =>
+        item.product.id === productId &&
+        item.color === color &&
+        item.size === size &&
+        !item.isSwatch
+          ? { ...item, includeRugPad: !item.includeRugPad }
+          : item
+      )
+    );
+  };
+
+  const removeFromCart = (
+    productId: string,
+    color: string,
+    size: string,
+    isSwatch = false
+  ) => {
+    setCart((prev) =>
+      prev.filter(
+        (item) =>
+          !(
+            item.product.id === productId &&
+            item.color === color &&
+            item.size === size &&
+            Boolean(item.isSwatch) === isSwatch
+          )
+      )
+    );
+  };
+
+  const clearCart = () => setCart([]);
+
+  const toggleWishlist = (id: string) => {
+    setWishlist((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      if (customer) {
+        fetch('/api/auth/me', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ wishlist: next }),
+        }).catch(() => {});
+      }
+      return next;
+    });
+  };
+
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartSubtotal = cart.reduce(
+    (sum, item) =>
+      sum + (item.unitPrice + (item.includeRugPad ? RUG_PAD_PRICE : 0)) * item.quantity,
+    0
+  );
+
+  const formatPrice = (price: number) => {
+    const active = currencies.find((c) => c.code === currency) || currencies[0] || DEFAULT_CURRENCIES[0];
+    const converted = active.rateFromUsd === 1 ? price : Math.round(price * active.rateFromUsd);
+    const decimals = active.rateFromUsd === 1 ? 2 : 0;
+    return `${active.symbol}${converted.toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    })}`;
+  };
+
+  return (
+    <StoreContext.Provider
+      value={{
+        cart,
+        isCartOpen,
+        setIsCartOpen,
+        isSearchOpen,
+        setIsSearchOpen,
+        quickViewProduct,
+        setQuickViewProduct,
+        wishlist,
+        toggleWishlist,
+        addToCart,
+        updateQty,
+        toggleRugPad,
+        removeFromCart,
+        clearCart,
+        cartCount,
+        cartSubtotal,
+        currencies,
+        languages,
+        currency,
+        setCurrency,
+        language,
+        setLanguage,
+        refreshStoreSettings,
+        customer,
+        refreshCustomer,
+        logoutCustomer,
+        t: (key: TranslationKey) => translate(language, key),
+        formatPrice,
+      }}
+    >
+      {children}
+    </StoreContext.Provider>
+  );
+};
+
+export const useStore = () => {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore must be used within StoreProvider');
+  return ctx;
+};
