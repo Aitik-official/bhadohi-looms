@@ -49,7 +49,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   const configuredTabSlugs =
     featuredCfg.tabSlugs && featuredCfg.tabSlugs.length > 0
       ? featuredCfg.tabSlugs
-      : ['living-room-carpet', 'floral-carpet', 'modern-carpet'];
+      : ['modern-rugs', 'traditional-rugs', 'wool-rugs'];
 
   const featuredTabs = configuredTabSlugs.map((slug) => {
     const matched = categories.find((c) => c.slug === slug);
@@ -59,10 +59,10 @@ export const HomeClient: React.FC<HomeClientProps> = ({
     };
   });
 
-  const [activeTab, setActiveTab] = useState<string>(featuredTabs[0]?.id || 'living-room-carpet');
+  const [activeTab, setActiveTab] = useState<string>(featuredTabs[0]?.id || 'modern-rugs');
   const currentTab = featuredTabs.some((t) => t.id === activeTab)
     ? activeTab
-    : featuredTabs[0]?.id || 'living-room-carpet';
+    : featuredTabs[0]?.id || 'modern-rugs';
   const [featureOffset, setFeatureOffset] = useState(0);
   const [trendingOffset, setTrendingOffset] = useState(0);
 
@@ -78,7 +78,15 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   const secs = secondsLeft % 60;
 
   const filteredFeatured = products
-    .filter((p) => p.categorySlug === currentTab || p.isFeatured)
+    .filter((p) => {
+      const allSlugs = [p.categorySlug, ...(p.categorySlugs || [])];
+      const childSlugs = categories.filter((c) => c.parentSlug === currentTab).map((c) => c.slug);
+      return (
+        allSlugs.includes(currentTab) ||
+        allSlugs.some((s) => childSlugs.includes(s)) ||
+        p.isFeatured
+      );
+    })
     .sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)))
     .slice(0, 8);
   const visibleFeatured =
@@ -132,7 +140,17 @@ export const HomeClient: React.FC<HomeClientProps> = ({
               </div>
               <h3 className="text-[15px] font-bold mb-0.5">{cat.title}</h3>
               <span className="text-xs text-brandMuted">
-                <AnimatedCount value={cat.count} /> Items
+                <AnimatedCount
+                  value={(() => {
+                    const childSl = categories.filter((c) => c.parentSlug === cat.slug).map((c) => c.slug);
+                    const live = products.filter((p) => {
+                      const allSlugs = [p.categorySlug, ...(p.categorySlugs || [])];
+                      return allSlugs.includes(cat.slug) || allSlugs.some((s) => childSl.includes(s));
+                    }).length;
+                    return live || cat.count;
+                  })()}
+                />{' '}
+                Items
               </span>
               </Link>
             </ScrollReveal>
@@ -455,7 +473,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                 </ScrollReveal>
               ))}
             </div>
-            <Link href="/collections/living-room-carpet" className="btn-primary py-2.5 px-6">
+            <Link href="/collections/living-room-rugs" className="btn-primary py-2.5 px-6">
               Explore Now
             </Link>
           </ScrollReveal>

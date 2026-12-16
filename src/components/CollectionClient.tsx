@@ -20,10 +20,25 @@ const COLOR_SWATCHES = [
   { name: 'Black', hex: '#1A1A1A' },
 ];
 
-const SIZE_OPTIONS = ['5×7 ft', '6×9 ft', '8×10 ft', '9×12 ft', 'Runner (2.5×10 ft)'];
-const MATERIAL_OPTIONS = ['Wool', 'Silk', 'Silk & Wool', 'Jute & Wool'];
-const WEAVE_OPTIONS = ['Hand-Knotted', 'Hand-Tufted', 'Flatweave'];
-const ROOM_OPTIONS = ['Living Room', 'Bedroom', 'Office'];
+const SIZE_OPTIONS = [
+  '4×6 ft',
+  '5×8 ft',
+  '6×9 ft',
+  '8×10 ft',
+  '9×12 ft',
+  '10×14 ft',
+  '5×7 ft',
+  '4×4 ft',
+  '5×5 ft',
+  '6×6 ft',
+  '8×8 ft',
+  '4 ft Dia',
+  '5 ft Dia',
+  'Runner (2.5×10 ft)',
+];
+const MATERIAL_OPTIONS = ['NZ Wool', 'Wool', 'Silk', 'Wool & Silk', 'Jute', 'Wool & Jute'];
+const WEAVE_OPTIONS = ['Hand-Tufted', 'Hand-Knotted', 'Handwoven', 'Handloom', 'Flatweave'];
+const ROOM_OPTIONS = ['Living Room', 'Bedroom', 'Dining Room', 'Hallway & Entryway', 'Office'];
 
 export const CollectionClient: React.FC<Props> = ({ slug, categories, products }) => {
   const searchParams = useSearchParams();
@@ -37,8 +52,14 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
   const [selectedMaterial, setSelectedMaterial] = useState<string | null>(null);
   const [selectedWeave, setSelectedWeave] = useState<string | null>(null);
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const highestPrice = useMemo(() => {
+    const maxFound = products.reduce((m, p) => Math.max(m, p.price || 0), 0);
+    return Math.max(999, Math.ceil(maxFound));
+  }, [products]);
   const [minPrice, setMinPrice] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(999);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
+  const effectiveMaxPrice = maxPrice === null ? highestPrice : Math.min(maxPrice, highestPrice);
   const [sortBy, setSortBy] = useState<'az' | 'za' | 'price-asc' | 'price-desc'>('az');
   const [cols, setCols] = useState<2 | 3 | 4 | 'list'>(4);
   const [page, setPage] = useState(1);
@@ -53,9 +74,13 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
       const childSlugs = categories
         .filter((c) => c.parentSlug === slug)
         .map((c) => c.slug);
-      list = list.filter(
-        (p) => p.categorySlug === slug || childSlugs.includes(p.categorySlug)
-      );
+      list = list.filter((p) => {
+        const allSlugs = [p.categorySlug, ...(p.categorySlugs || [])];
+        return (
+          allSlugs.includes(slug) ||
+          allSlugs.some((s) => childSlugs.includes(s))
+        );
+      });
     }
     if (searchText.trim()) {
       const q = searchText.toLowerCase();
@@ -64,24 +89,49 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
           p.title.toLowerCase().includes(q) ||
           p.category.toLowerCase().includes(q) ||
           p.vendor.toLowerCase().includes(q) ||
-          (p.material || '').toLowerCase().includes(q)
+          (p.material || '').toLowerCase().includes(q) ||
+          (p.weave || '').toLowerCase().includes(q) ||
+          (p.tags || []).some((t) => t.toLowerCase().includes(q))
       );
     }
     if (inStockOnly === true) list = list.filter((p) => p.inStock);
     if (inStockOnly === false) list = list.filter((p) => !p.inStock);
     if (selectedColor) list = list.filter((p) => p.colors.includes(selectedColor));
     if (selectedSize) {
+      const normSz = selectedSize.toLowerCase().replace(/\s+/g, '');
       list = list.filter(
         (p) =>
-          p.size.toLowerCase().includes(selectedSize.split(' ')[0].toLowerCase()) ||
-          (p.sizes || []).some((s) => s.label === selectedSize)
+          p.size.toLowerCase().replace(/\s+/g, '').includes(normSz) ||
+          (p.sizes || []).some((s) => s.label.toLowerCase().replace(/\s+/g, '') === normSz)
       );
     }
-    if (selectedMaterial) list = list.filter((p) => (p.material || 'Wool') === selectedMaterial);
-    if (selectedWeave) list = list.filter((p) => (p.weave || 'Hand-Knotted') === selectedWeave);
-    if (selectedRoom) list = list.filter((p) => (p.room || 'Living Room') === selectedRoom);
+    if (selectedMaterial) {
+      const mLow = selectedMaterial.toLowerCase();
+      list = list.filter((p) => {
+        const pm = (p.material || 'Wool').toLowerCase();
+        if (mLow === 'wool') return pm.includes('wool');
+        if (mLow === 'silk') return pm.includes('silk');
+        if (mLow === 'jute') return pm.includes('jute');
+        if (mLow === 'wool & silk') return pm.includes('wool') && pm.includes('silk');
+        if (mLow === 'wool & jute') return pm.includes('wool') && pm.includes('jute');
+        return pm === mLow;
+      });
+    }
+    if (selectedWeave) {
+      const wLow = selectedWeave.toLowerCase().replace(/[-\s]/g, '');
+      list = list.filter(
+        (p) => (p.weave || 'Hand-Knotted').toLowerCase().replace(/[-\s]/g, '') === wLow
+      );
+    }
+    if (selectedRoom) {
+      list = list.filter((p) => (p.room || 'Living Room').toLowerCase() === selectedRoom.toLowerCase());
+    }
+    if (selectedTag) {
+      const tLow = selectedTag.toLowerCase();
+      list = list.filter((p) => (p.tags || []).some((t) => t.toLowerCase() === tLow));
+    }
 
-    list = list.filter((p) => p.price >= minPrice && p.price <= maxPrice);
+    list = list.filter((p) => p.price >= minPrice && p.price <= effectiveMaxPrice);
 
     if (sortBy === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
     if (sortBy === 'za') list.sort((a, b) => b.title.localeCompare(a.title));
@@ -100,8 +150,9 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
     selectedMaterial,
     selectedWeave,
     selectedRoom,
+    selectedTag,
     minPrice,
-    maxPrice,
+    effectiveMaxPrice,
     sortBy,
   ]);
 
@@ -113,8 +164,9 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
     setSelectedMaterial(null);
     setSelectedWeave(null);
     setSelectedRoom(null);
+    setSelectedTag(null);
     setMinPrice(0);
-    setMaxPrice(999);
+    setMaxPrice(null);
     setPage(1);
   };
 
@@ -181,24 +233,38 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                             : 'text-brandMuted hover:text-accent'
                         }
                       >
-                        {c.title} ({c.count})
+                        {c.title} (
+                        {(() => {
+                          const live = products.filter((p) => {
+                            const allSlugs = [p.categorySlug, ...(p.categorySlugs || [])];
+                            const childSl = subCats.map((sc) => sc.slug);
+                            return allSlugs.includes(c.slug) || allSlugs.some((s) => childSl.includes(s));
+                          }).length;
+                          return live || c.count;
+                        })()}
+                        )
                       </Link>
                       {subCats.length > 0 && (
                         <ul className="mt-1 pl-3.5 flex flex-col gap-1 border-l border-cardBorder">
-                          {subCats.map((sub) => (
-                            <li key={sub.id}>
-                              <Link
-                                href={`/collections/${sub.slug}`}
-                                className={`text-xs ${
-                                  slug === sub.slug
-                                    ? 'text-accent font-bold'
-                                    : 'text-brandMuted hover:text-accent'
-                                }`}
-                              >
-                                {sub.title} ({sub.count})
-                              </Link>
-                            </li>
-                          ))}
+                          {subCats.map((sub) => {
+                            const subLive = products.filter((p) =>
+                              [p.categorySlug, ...(p.categorySlugs || [])].includes(sub.slug)
+                            ).length;
+                            return (
+                              <li key={sub.id}>
+                                <Link
+                                  href={`/collections/${sub.slug}`}
+                                  className={`text-xs ${
+                                    slug === sub.slug
+                                      ? 'text-accent font-bold'
+                                      : 'text-brandMuted hover:text-accent'
+                                  }`}
+                                >
+                                  {sub.title} ({subLive || sub.count})
+                                </Link>
+                              </li>
+                            );
+                          })}
                         </ul>
                       )}
                     </li>
@@ -311,6 +377,46 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
             </div>
           </div>
 
+          {/* Tags Filter (dynamically populated from product tags) */}
+          {(() => {
+            const tagCounts = new Map<string, number>();
+            for (const p of products) {
+              for (const t of p.tags || []) {
+                const clean = t.trim();
+                if (clean) tagCounts.set(clean, (tagCounts.get(clean) || 0) + 1);
+              }
+            }
+            const topTags = Array.from(tagCounts.entries())
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 16)
+              .map(([t]) => t);
+            if (topTags.length === 0) return null;
+            return (
+              <div className="border-b border-cardBorder pb-4">
+                <h3 className="text-[15px] font-bold mb-2.5">Tags &amp; Style</h3>
+                <div className="flex gap-1.5 flex-wrap">
+                  {topTags.map((tg) => (
+                    <button
+                      key={tg}
+                      type="button"
+                      onClick={() => {
+                        setSelectedTag(selectedTag === tg ? null : tg);
+                        setPage(1);
+                      }}
+                      className={`px-2.5 py-1 border text-xs ${
+                        selectedTag === tg
+                          ? 'bg-headerBg text-white border-headerBg'
+                          : 'bg-white border-frameBorder'
+                      }`}
+                    >
+                      {tg}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Availability */}
           <div className="border-b border-cardBorder pb-4">
             <button
@@ -355,12 +461,12 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
             </button>
             {priceOpen && (
               <div className="flex flex-col gap-2.5">
-                <p className="text-xs text-brandMuted">The highest price is {formatPrice(999)}</p>
+                <p className="text-xs text-brandMuted">The highest price is {formatPrice(highestPrice)}</p>
                 <input
                   type="range"
                   min={0}
-                  max={999}
-                  value={maxPrice}
+                  max={highestPrice}
+                  value={effectiveMaxPrice}
                   onChange={(e) => {
                     setMaxPrice(Number(e.target.value));
                     setPage(1);
@@ -373,7 +479,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                     <input
                       type="number"
                       min={0}
-                      max={maxPrice}
+                      max={effectiveMaxPrice}
                       value={minPrice}
                       onChange={(e) => setMinPrice(Number(e.target.value) || 0)}
                       className="w-full p-1.5 border border-frameBorder bg-white text-[13px]"
@@ -384,9 +490,9 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                     <input
                       type="number"
                       min={minPrice}
-                      max={999}
-                      value={maxPrice}
-                      onChange={(e) => setMaxPrice(Number(e.target.value) || 999)}
+                      max={highestPrice}
+                      value={effectiveMaxPrice}
+                      onChange={(e) => setMaxPrice(Number(e.target.value) || highestPrice)}
                       className="w-full p-1.5 border border-frameBorder bg-white text-[13px]"
                     />
                   </div>
@@ -448,7 +554,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
           </div>
 
           {/* Active Filter Pills */}
-          {(selectedColor || selectedSize || selectedMaterial || selectedWeave || selectedRoom) && (
+          {(selectedColor || selectedSize || selectedMaterial || selectedWeave || selectedRoom || selectedTag) && (
             <div className="flex flex-wrap gap-2 mb-4">
               {[
                 selectedColor && { label: `Color: ${selectedColor}`, clear: () => setSelectedColor(null) },
@@ -459,6 +565,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                 },
                 selectedWeave && { label: `Weave: ${selectedWeave}`, clear: () => setSelectedWeave(null) },
                 selectedRoom && { label: `Room: ${selectedRoom}`, clear: () => setSelectedRoom(null) },
+                selectedTag && { label: `Tag: ${selectedTag}`, clear: () => setSelectedTag(null) },
               ]
                 .filter((p): p is { label: string; clear: () => void } => Boolean(p))
                 .map((pill) => (

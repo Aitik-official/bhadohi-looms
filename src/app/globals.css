@@ -364,7 +364,7 @@ textarea:focus-visible {
   color: #6E584B;
 }
 
-.admin-shell label:not(.inline-flex) {
+.admin-shell label:not(.inline-flex):not(.btn-dark):not(.btn-primary):not(.btn-outline) {
   font-size: 0.8125rem;
   font-weight: 600;
   color: #392014;

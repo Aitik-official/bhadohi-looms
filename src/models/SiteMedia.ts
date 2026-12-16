@@ -94,6 +94,7 @@ const SiteMediaSchema = new Schema(
       description: { type: String, default: DEFAULT_FOOTER.description },
       phone: { type: String, default: DEFAULT_FOOTER.phone },
       email: { type: String, default: DEFAULT_FOOTER.email },
+      address: { type: String, default: DEFAULT_FOOTER.address },
       copyright: { type: String, default: DEFAULT_FOOTER.copyright },
       linkedin: { type: String, default: DEFAULT_FOOTER.linkedin },
       instagram: { type: String, default: DEFAULT_FOOTER.instagram },

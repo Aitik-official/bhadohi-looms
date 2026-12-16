@@ -48,7 +48,7 @@ export async function GET() {
           doc.promoBanners && doc.promoBanners.length > 0
             ? doc.promoBanners
             : DEFAULT_SITE_MEDIA.promoBanners,
-        footer: doc.footer || DEFAULT_FOOTER,
+        footer: doc.footer ? { ...DEFAULT_FOOTER, ...doc.footer } : DEFAULT_FOOTER,
       },
     });
   } catch {
@@ -198,6 +198,7 @@ export async function PATCH(req: NextRequest) {
         description: String(body.footer.description || DEFAULT_FOOTER.description).trim(),
         phone: String(body.footer.phone || DEFAULT_FOOTER.phone).trim(),
         email: String(body.footer.email || DEFAULT_FOOTER.email).trim(),
+        address: String(body.footer.address ?? DEFAULT_FOOTER.address).trim(),
         copyright: String(body.footer.copyright || DEFAULT_FOOTER.copyright).trim(),
         linkedin: String(body.footer.linkedin || DEFAULT_FOOTER.linkedin).trim(),
         instagram: String(body.footer.instagram || DEFAULT_FOOTER.instagram).trim(),

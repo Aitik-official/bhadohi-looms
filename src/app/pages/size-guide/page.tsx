@@ -17,8 +17,8 @@ export default function SizeGuidePage() {
       : area < 150
       ? { size: '6×9 ft', slug: 'all', note: 'Great for medium living rooms or queen beds.' }
       : area < 220
-      ? { size: '8×10 ft', slug: 'living-room-carpet', note: 'Fits front legs of sofa or dining table for 6.' }
-      : { size: '9×12 ft', slug: 'living-room-carpet', note: 'Anchors spacious living rooms, king beds, or dining for 8.' };
+      ? { size: '8×10 ft', slug: '8x10-ft-rugs', note: 'Fits front legs of sofa or dining table for 6.' }
+      : { size: '9×12 ft', slug: '9x12-ft-rugs', note: 'Anchors spacious living rooms, king beds, or dining for 8.' };
 
   const sizes = [
     { size: '5×7 ft', room: 'Compact bedrooms, study nooks, or under a coffee table' },

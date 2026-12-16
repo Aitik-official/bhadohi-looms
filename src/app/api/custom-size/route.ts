@@ -52,21 +52,40 @@ export async function POST(req: NextRequest) {
     }
 
     const dbCount = await ProductModel.countDocuments();
-    const product =
-      dbCount > 0
-        ? ((await ProductModel.findOne({ id: productId }).lean()) as unknown as ProductItem | null)
-        : PRODUCTS.find((p) => p.id === productId) || null;
+    let productTitle = asTrimmedString(body?.productTitle, 140) || 'Bespoke Custom Rug';
+    let estimatedPrice = 0;
 
-    if (!product) {
-      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+    if (productId === 'bespoke-custom') {
+      const customEstimate = Number(body?.estimatedPrice);
+      const fallbackRate = 850 / 84;
+      estimatedPrice =
+        Number.isFinite(customEstimate) && customEstimate > 0
+          ? customEstimate
+          : Math.max(120, Math.round(widthFt * lengthFt * fallbackRate));
+    } else {
+      const product =
+        dbCount > 0
+          ? ((await ProductModel.findOne({ id: productId }).lean()) as unknown as ProductItem | null)
+          : PRODUCTS.find((p) => p.id === productId) || null;
+
+      if (!product) {
+        return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+      }
+
+      productTitle = product.title;
+      const sizeMatch = String(product.size || '').match(
+        /(\d+(?:\.\d+)?)\s*[xX×]\s*(\d+(?:\.\d+)?)/
+      );
+      const baseSqFt = sizeMatch
+        ? Math.max(1, Number(sizeMatch[1]) * Number(sizeMatch[2]))
+        : 80;
+      const perSqFt = product.price / baseSqFt;
+      estimatedPrice = Math.max(20, Number((widthFt * lengthFt * perSqFt).toFixed(4)));
     }
 
-    const perSqFt = product.price / 80;
-    const estimatedPrice = Math.max(120, Math.round(widthFt * lengthFt * perSqFt));
-
     const created = await CustomSizeModel.create({
-      productId: product.id,
-      productTitle: product.title,
+      productId,
+      productTitle,
       widthFt,
       lengthFt,
       estimatedPrice,

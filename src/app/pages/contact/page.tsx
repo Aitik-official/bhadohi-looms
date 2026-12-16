@@ -38,7 +38,7 @@ export default function ContactPage() {
       .then((r) => r.json())
       .then((d) => {
         if (d?.media?.footer) {
-          setContactInfo(d.media.footer);
+          setContactInfo({ ...DEFAULT_FOOTER, ...d.media.footer });
         }
       })
       .catch(() => {});
@@ -109,7 +109,7 @@ export default function ContactPage() {
                   <div>
                     <strong className="block text-brandText">Bhadohi Weaving Studio</strong>
                     <span className="text-xs text-brandMuted">
-                      Carpet City Industrial Estate, Bhadohi, Uttar Pradesh 221401, India
+                      {contactInfo.address || DEFAULT_FOOTER.address}
                     </span>
                   </div>
                 </div>

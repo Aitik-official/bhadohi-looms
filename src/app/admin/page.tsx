@@ -33,6 +33,10 @@ import {
   SiteMediaData,
 } from '@/data/catalog';
 import { useStore } from '@/context/StoreContext';
+import {
+  downloadBulkExcelTemplate,
+  parseBulkProductFile,
+} from '@/lib/bulkImportParser';
 
 interface OrderRecord {
   _id: string;
@@ -102,7 +106,7 @@ function AdminDashboardInner() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const { refreshStoreSettings } = useStore();
+  const { refreshStoreSettings, formatPrice } = useStore();
   const paramTab = searchParams.get('tab') as AdminTab | null;
   const [tab, setTabState] = useState<AdminTab>(
     paramTab && VALID_TABS.has(paramTab) ? paramTab : 'products'
@@ -166,6 +170,7 @@ function AdminDashboardInner() {
   const [blogPageSize, setBlogPageSize] = useState(10);
   const [bulkMsg, setBulkMsg] = useState<string | null>(null);
   const [bulkPreviewRows, setBulkPreviewRows] = useState<Record<string, string>[] | null>(null);
+  const [bulkPriceCurrency, setBulkPriceCurrency] = useState<'INR' | 'USD'>('INR');
   const [bulkImporting, setBulkImporting] = useState(false);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
@@ -190,7 +195,7 @@ function AdminDashboardInner() {
 
   // New Product Form
   const [title, setTitle] = useState('');
-  const [categorySlug, setCategorySlug] = useState('wool-carpet');
+  const [categorySlug, setCategorySlug] = useState('wool-rugs');
   const [price, setPrice] = useState(480);
   const [material, setMaterial] = useState('Wool');
   const [weave, setWeave] = useState('Hand-Knotted');
@@ -439,7 +444,16 @@ function AdminDashboardInner() {
   }
 
   const filteredProducts = products.filter((p) => {
-    if (productCategoryFilter !== 'all' && p.categorySlug !== productCategoryFilter) return false;
+    if (productCategoryFilter !== 'all') {
+      const childSlugs = categories
+        .filter((c) => c.parentSlug === productCategoryFilter)
+        .map((c) => c.slug);
+      const allSlugs = [p.categorySlug, ...(p.categorySlugs || [])];
+      const matchesCat =
+        allSlugs.includes(productCategoryFilter) ||
+        allSlugs.some((s) => childSlugs.includes(s));
+      if (!matchesCat) return false;
+    }
     if (productStockFilter === 'in' && !p.inStock) return false;
     if (productStockFilter === 'out' && p.inStock) return false;
     if (!productSearch.trim()) return true;
@@ -449,6 +463,7 @@ function AdminDashboardInner() {
       p.category.toLowerCase().includes(q) ||
       (p.material || '').toLowerCase().includes(q) ||
       (p.weave || '').toLowerCase().includes(q) ||
+      (p.tags || []).some((t) => t.toLowerCase().includes(q)) ||
       p.size.toLowerCase().includes(q)
     );
   });
@@ -550,15 +565,22 @@ function AdminDashboardInner() {
           {/* Bulk Import Toolbar */}
           <div className="bg-white border border-cardBorder p-3.5 mb-4 flex items-center justify-between gap-3 flex-wrap text-xs">
             <span className="text-brandMuted">
-              Bulk manage catalog via CSV (`colors` separated by `|`, e.g. `Brown|Beige`)
+              Bulk manage catalog via Excel (.xlsx) or CSV (sizes as 4×6 ft:20400|5×8 ft:34000, colors separated by |)
             </span>
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
+                onClick={downloadBulkExcelTemplate}
+                className="btn-outline py-1.5 px-3 text-xs"
+              >
+                Download Excel Template
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   const template = [
-                    'title,categorySlug,price,compareAtPrice,material,weave,room,size,colors,inStock,image,flatLayImage,macroImage,description',
-                    '"Royal Bhadohi Wool Rug",wool-carpet,520,620,Wool,Hand-Knotted,"Living Room","8×10 ft","Brown|Beige",true,"","","","Hand-knotted pure wool carpet."',
+                    'title,categorySlug,categorySlugs,tags,price,compareAtPrice,priceCurrency,size,sizes,psft,material,weave,texture,pileThickness,room,colors,inStock,vendor,image,flatLayImage,macroImage,gallery,highlights,description,careInstructions,shippingDetails,additionalInfo',
+                    '"Royal Bhadohi Wool Rug",modern-rugs,"modern-rugs|ombre-rugs|living-room-rugs|hand-tufted-rugs|wool-rugs","Modern|Hand Tufted|Wool|Living Room",20400,"",INR,"4×6 ft","4×6 ft:20400|5×8 ft:34000|6×9 ft:45900|8×10 ft:68000|9×12 ft:91800",850,"NZ Wool",Hand-Tufted,Soft,8/12mm,"Living Room","Brown|Beige",true,"Bhadohi Looms","","","","","Customized|Easy Maintenance|Free Delivery","Hand-tufted pure wool carpet.","Vacuum gently weekly with a brush attachment.","Delivered insured across India in 4-6 business days.","Country of Origin: India | Net Quantity: 1 N"',
                   ].join('\n');
                   const blob = new Blob([template], { type: 'text/csv;charset=utf-8;' });
                   const url = URL.createObjectURL(blob);
@@ -573,49 +595,30 @@ function AdminDashboardInner() {
                 Download CSV Template
               </button>
               <label className="btn-dark py-1.5 px-3 text-xs cursor-pointer">
-                <Upload size={13} /> Bulk Import CSV
+                <Upload size={13} /> Bulk Import Excel / CSV
                 <input
                   type="file"
-                  accept=".csv,text/csv"
+                  accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                   className="hidden"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     setBulkMsg(null);
-                    const text = await file.text();
-                    const lines = text.split(/\r?\n/).filter((l) => l.trim());
-                    if (lines.length < 2) {
-                      setBulkMsg('CSV must have a header row and at least one product row.');
-                      return;
-                    }
-                    const parseRow = (line: string) => {
-                      const out: string[] = [];
-                      let cur = '';
-                      let inQuotes = false;
-                      for (let i = 0; i < line.length; i += 1) {
-                        const ch = line[i];
-                        if (ch === '"') {
-                          inQuotes = !inQuotes;
-                        } else if (ch === ',' && !inQuotes) {
-                          out.push(cur.trim());
-                          cur = '';
-                        } else {
-                          cur += ch;
-                        }
+                    try {
+                      const { rows: productsPayload, detectedCurrency } =
+                        await parseBulkProductFile(file);
+                      if (productsPayload.length === 0) {
+                        setBulkMsg('File must have a header row and at least one product row.');
+                        e.target.value = '';
+                        return;
                       }
-                      out.push(cur.trim());
-                      return out;
-                    };
-                    const headers = parseRow(lines[0]);
-                    const productsPayload = lines.slice(1).map((line) => {
-                      const vals = parseRow(line);
-                      const obj: Record<string, string> = {};
-                      headers.forEach((h, idx) => {
-                        obj[h] = vals[idx] || '';
-                      });
-                      return obj;
-                    });
-                    setBulkPreviewRows(productsPayload);
+                      setBulkPriceCurrency(detectedCurrency);
+                      setBulkPreviewRows(productsPayload);
+                    } catch (err) {
+                      setBulkMsg(
+                        err instanceof Error ? err.message : 'Failed to parse uploaded file.'
+                      );
+                    }
                     e.target.value = '';
                   }}
                 />
@@ -725,13 +728,17 @@ function AdminDashboardInner() {
                     <td className="p-3">
                       <input
                         type="number"
-                        defaultValue={p.price}
+                        defaultValue={Math.round(p.price * 100) / 100}
                         onBlur={(e) => {
                           const v = Number(e.target.value);
                           if (v && v !== p.price) updatePrice(p, v);
                         }}
                         className="w-20 p-1 border border-frameBorder"
                       />
+                      <span className="block text-[11px] text-brandMuted mt-0.5">
+                        {formatPrice(p.price)}
+                        {p.sizes && p.sizes.length > 1 ? ` (${p.sizes.length} sizes)` : ''}
+                      </span>
                     </td>
                     <td className="p-3">
                       <button
@@ -1044,7 +1051,7 @@ function AdminDashboardInner() {
                         checked={newCatNavbar}
                         onChange={(e) => setNewCatNavbar(e.target.checked)}
                       />
-                      <span>Show directly on Navbar</span>
+                      <span>Show in Shop All Mega-Menu</span>
                     </label>
                     <button type="submit" className="btn-primary py-2 px-5 text-xs">
                       ADD MAIN
@@ -1148,7 +1155,7 @@ function AdminDashboardInner() {
                             checked={newSubNavbar}
                             onChange={(e) => setNewSubNavbar(e.target.checked)}
                           />
-                          <span>Show under Parent in Navbar</span>
+                          <span>Show under Parent in Shop Menu</span>
                         </label>
                         <button
                           type="submit"
@@ -1238,7 +1245,7 @@ function AdminDashboardInner() {
                                 : 'bg-neutral-200 text-neutral-700'
                             }`}
                           >
-                            {isNavbar ? 'ON NAVBAR' : 'HIDDEN'}
+                            {isNavbar ? 'IN SHOP MENU' : 'HIDDEN'}
                           </button>
                           <button
                             type="button"
@@ -2703,7 +2710,7 @@ function AdminDashboardInner() {
           {/* Feature Products Showcase CMS */}
           {(() => {
             const feat = siteMedia.featuredSection || DEFAULT_SITE_MEDIA.featuredSection!;
-            const selectedTabs = feat.tabSlugs || ['living-room-carpet', 'floral-carpet', 'modern-carpet'];
+            const selectedTabs = feat.tabSlugs || ['modern-rugs', 'traditional-rugs', 'wool-rugs'];
             const toggleProductFlag = async (
               productId: string,
               field: 'isFeatured' | 'isTrending',
@@ -3538,7 +3545,7 @@ function AdminDashboardInner() {
                 </label>
                 <input
                   type="text"
-                  placeholder="© 2026 Carpet Haven. All Rights Reserved."
+                  placeholder="© 2026 Bhadohi Looms. All Rights Reserved."
                   value={siteMedia.footer?.copyright ?? DEFAULT_FOOTER.copyright}
                   onChange={(e) =>
                     setSiteMedia({
@@ -3549,6 +3556,23 @@ function AdminDashboardInner() {
                   className="w-full p-2 border border-frameBorder text-xs"
                 />
               </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-brandMuted mb-1">
+                Showroom / Atelier Address (shown in Footer &amp; Contact page)
+              </label>
+              <input
+                type="text"
+                placeholder="Carpet City Industrial Estate, Bhadohi, Uttar Pradesh 221401, India"
+                value={siteMedia.footer?.address ?? DEFAULT_FOOTER.address}
+                onChange={(e) =>
+                  setSiteMedia({
+                    ...siteMedia,
+                    footer: { ...(siteMedia.footer || DEFAULT_FOOTER), address: e.target.value },
+                  })
+                }
+                className="w-full p-2 border border-frameBorder text-xs"
+              />
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {(
@@ -4237,6 +4261,7 @@ function AdminDashboardInner() {
         <ProductEditorModal
           product={editingProduct}
           categories={categories}
+          availableTags={tags}
           onClose={() => {
             setEditingProduct(null);
             setAddDrawerOpen(false);
@@ -4269,7 +4294,18 @@ function AdminDashboardInner() {
                   Review parsed rows, upload individual photos, or batch-upload images (matched by row # or filename).
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
+                <label className="flex items-center gap-1.5 text-xs border border-frameBorder px-2.5 py-1.5 bg-pageBg">
+                  <span className="text-brandMuted">Price Currency:</span>
+                  <select
+                    value={bulkPriceCurrency}
+                    onChange={(e) => setBulkPriceCurrency(e.target.value as 'INR' | 'USD')}
+                    className="bg-transparent font-semibold outline-none"
+                  >
+                    <option value="INR">INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                  </select>
+                </label>
                 <label className="btn-outline py-1.5 px-3 text-xs cursor-pointer">
                   <Upload size={13} />{' '}
                   {uploadingField === 'bulk-batch' ? 'Uploading...' : 'Batch Upload Images'}
@@ -4345,9 +4381,9 @@ function AdminDashboardInner() {
                     <th className="p-2.5">Photo</th>
                     <th className="p-2.5">Title</th>
                     <th className="p-2.5">Category</th>
-                    <th className="p-2.5">Price</th>
+                    <th className="p-2.5">Price ({bulkPriceCurrency})</th>
                     <th className="p-2.5">Material</th>
-                    <th className="p-2.5">Size</th>
+                    <th className="p-2.5">Sizes &amp; Pricing</th>
                     <th className="p-2.5">In Stock</th>
                   </tr>
                 </thead>
@@ -4395,10 +4431,21 @@ function AdminDashboardInner() {
                         </div>
                       </td>
                       <td className="p-2.5 font-semibold">{row.title || '—'}</td>
-                      <td className="p-2.5">{row.categorySlug || 'wool-carpet'}</td>
-                      <td className="p-2.5">{row.price || '—'}</td>
+                      <td className="p-2.5">{row.categorySlug || 'wool-rugs'}</td>
+                      <td className="p-2.5 font-semibold">
+                        {row.price
+                          ? `${bulkPriceCurrency === 'INR' ? '₹' : '$'}${Number(row.price).toLocaleString('en-IN')}`
+                          : '—'}
+                      </td>
                       <td className="p-2.5">{row.material || 'Wool'}</td>
-                      <td className="p-2.5">{row.size || '8×10 ft'}</td>
+                      <td className="p-2.5">
+                        <div>{row.size || '4×6 ft'}</div>
+                        {row.sizes && (
+                          <div className="text-[10px] text-brandMuted mt-0.5 max-w-[220px] truncate" title={row.sizes}>
+                            {row.sizes.split('|').length} sizes ({row.sizes})
+                          </div>
+                        )}
+                      </td>
                       <td className="p-2.5">{row.inStock || 'true'}</td>
                     </tr>
                   ))}
@@ -4423,7 +4470,10 @@ function AdminDashboardInner() {
                     const res = await fetch('/api/admin/products/bulk', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ products: bulkPreviewRows }),
+                      body: JSON.stringify({
+                        products: bulkPreviewRows,
+                        priceCurrency: bulkPriceCurrency,
+                      }),
                     });
                     const data = await res.json();
                     if (res.ok) {

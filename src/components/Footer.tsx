@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Facebook, Instagram, Linkedin, Twitter, Phone, Mail } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, Twitter, Phone, Mail, MapPin } from 'lucide-react';
 import { DEFAULT_FOOTER, DEFAULT_POLICIES, PolicyItem } from '@/data/catalog';
 import { useStore } from '@/context/StoreContext';
 
@@ -19,7 +19,7 @@ export const Footer: React.FC = () => {
     fetch('/api/media')
       .then((r) => r.json())
       .then((d) => {
-        if (d?.media?.footer) setFooter(d.media.footer);
+        if (d?.media?.footer) setFooter({ ...DEFAULT_FOOTER, ...d.media.footer });
       })
       .catch(() => {});
     fetch('/api/settings')
@@ -96,28 +96,28 @@ export const Footer: React.FC = () => {
               </Link>
             </li>
             <li>
-              <Link href="/collections/wool-carpet" className="hover:text-accent">
-                Wool Carpets
+              <Link href="/collections/wool-rugs" className="hover:text-accent">
+                Wool Rugs
               </Link>
             </li>
             <li>
-              <Link href="/collections/vintage-carpet" className="hover:text-accent">
-                Vintage Carpets
+              <Link href="/collections/traditional-rugs" className="hover:text-accent">
+                Traditional Rugs
               </Link>
             </li>
             <li>
-              <Link href="/collections/floral-carpet" className="hover:text-accent">
-                Floral Carpets
+              <Link href="/collections/modern-rugs" className="hover:text-accent">
+                Modern Rugs
               </Link>
             </li>
             <li>
-              <Link href="/collections/modern-carpet" className="hover:text-accent">
-                Modern Carpets
+              <Link href="/collections/hand-knotted-rugs" className="hover:text-accent">
+                Hand Knotted Rugs
               </Link>
             </li>
             <li>
-              <Link href="/collections/living-room-carpet" className="hover:text-accent">
-                Living Room Carpets
+              <Link href="/collections/living-room-rugs" className="hover:text-accent">
+                Living Room Rugs
               </Link>
             </li>
           </ul>
@@ -158,6 +158,11 @@ export const Footer: React.FC = () => {
               </Link>
             </li>
             <li>
+              <Link href="/pages/custom-rugs" className="hover:text-accent">
+                Custom Rugs
+              </Link>
+            </li>
+            <li>
               <Link href="/pages/size-guide" className="hover:text-accent">
                 Carpet Size Guide
               </Link>
@@ -186,10 +191,16 @@ export const Footer: React.FC = () => {
             <Phone size={15} />
             <span>{footer.phone}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm text-brandMuted mb-5">
-            <Mail size={15} />
+          <div className="flex items-center gap-2 text-sm text-brandMuted mb-2">
+            <Mail size={15} className="shrink-0" />
             <span>{footer.email}</span>
           </div>
+          {(footer.address || DEFAULT_FOOTER.address) && (
+            <div className="flex items-start gap-2 text-sm text-brandMuted mb-5">
+              <MapPin size={15} className="shrink-0 mt-1" />
+              <span className="leading-snug">{footer.address || DEFAULT_FOOTER.address}</span>
+            </div>
+          )}
           <h4 className="text-base font-bold mb-2.5">{t('subscribeNewsletter')}</h4>
           <form onSubmit={handleSubscribe} className="flex">
             <input

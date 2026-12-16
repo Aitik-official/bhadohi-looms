@@ -37,18 +37,37 @@ export async function POST(req: NextRequest) {
     const compareAtPrice = body.compareAtPrice ? Number(body.compareAtPrice) : Math.round(price * 1.15);
     const image = body.image || 'https://res.cloudinary.com/rpdxkihi/image/upload/v1796635039/carpet-haven/carpet-asset-7.jpg';
 
+    const categorySlug = body.categorySlug || 'wool-rugs';
+    const categorySlugs = Array.isArray(body.categorySlugs)
+      ? Array.from(new Set([categorySlug, ...body.categorySlugs.map((s: unknown) => String(s).trim()).filter(Boolean)]))
+      : [categorySlug];
+    const tags = Array.isArray(body.tags)
+      ? Array.from(new Set(body.tags.map((t: unknown) => String(t).trim()).filter(Boolean)))
+      : [];
+
     const created = await ProductModel.create({
       id: `p-${Date.now()}`,
       slug,
       title,
-      vendor: body.vendor || 'Carpet Haven',
+      vendor: body.vendor || 'Bhadohi Looms',
       category: body.category || 'Wool Carpet',
-      categorySlug: body.categorySlug || 'wool-carpet',
+      categorySlug,
+      categorySlugs,
+      tags,
       size: body.size || '8 x 10ft',
       sizes: body.sizes?.length ? body.sizes : buildDefaultSizes(price, compareAtPrice),
       material: body.material || 'Wool',
       weave: body.weave || 'Hand-Knotted',
       room: body.room || 'Living Room',
+      ...(body.psft ? { psft: String(body.psft).trim() } : {}),
+      ...(body.texture ? { texture: String(body.texture).trim() } : {}),
+      ...(body.pileThickness ? { pileThickness: String(body.pileThickness).trim() } : {}),
+      ...(body.careInstructions ? { careInstructions: String(body.careInstructions).trim() } : {}),
+      ...(body.shippingDetails ? { shippingDetails: String(body.shippingDetails).trim() } : {}),
+      ...(body.additionalInfo ? { additionalInfo: String(body.additionalInfo).trim() } : {}),
+      ...(Array.isArray(body.highlights) && body.highlights.length > 0
+        ? { highlights: body.highlights.map((h: unknown) => String(h).trim()).filter(Boolean) }
+        : {}),
       price,
       compareAtPrice,
       discountPercent: Math.round(((compareAtPrice - price) / compareAtPrice) * 100) || undefined,

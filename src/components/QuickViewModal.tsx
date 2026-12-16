@@ -19,7 +19,7 @@ export const QuickViewModal: React.FC = () => {
       quickViewProduct.sizes && quickViewProduct.sizes.length > 0
         ? quickViewProduct.sizes
         : buildDefaultSizes(quickViewProduct.price, quickViewProduct.compareAtPrice);
-    const defaultIdx = opts.findIndex((s) => s.label.includes('8×10'));
+    const defaultIdx = opts.findIndex((s) => s.label === quickViewProduct.size);
     setSelectedSizeIdx(defaultIdx >= 0 ? defaultIdx : 0);
     setQty(1);
   }, [quickViewProduct]);

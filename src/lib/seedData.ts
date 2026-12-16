@@ -13,12 +13,11 @@ import { BlogPostModel } from '@/models/BlogPost';
 import { SiteMediaModel } from '@/models/SiteMedia';
 
 const MATERIAL_BY_CAT: Record<string, { material: string; weave: string; room: string }> = {
-  'wool-carpet': { material: 'Wool', weave: 'Hand-Knotted', room: 'Living Room' },
-  'vintage-carpet': { material: 'Silk & Wool', weave: 'Hand-Knotted', room: 'Living Room' },
-  'floral-carpet': { material: 'Silk', weave: 'Hand-Tufted', room: 'Bedroom' },
-  'modern-carpet': { material: 'Wool', weave: 'Hand-Tufted', room: 'Living Room' },
-  'office-carpet': { material: 'Jute & Wool', weave: 'Flatweave', room: 'Office' },
-  'living-room-carpet': { material: 'Wool', weave: 'Hand-Knotted', room: 'Living Room' },
+  'wool-rugs': { material: 'Wool', weave: 'Hand-Knotted', room: 'Living Room' },
+  'traditional-rugs': { material: 'Silk & Wool', weave: 'Hand-Knotted', room: 'Living Room' },
+  'modern-rugs': { material: 'Wool', weave: 'Hand-Tufted', room: 'Living Room' },
+  'hallway-entryway-rugs': { material: 'Jute & Wool', weave: 'Handwoven', room: 'Hallway & Entryway' },
+  'living-room-rugs': { material: 'Wool', weave: 'Hand-Knotted', room: 'Living Room' },
 };
 
 export async function ensureSeeded(forceUpload = false) {

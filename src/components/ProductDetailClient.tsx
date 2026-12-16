@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -17,10 +18,17 @@ import {
   X,
   Ruler,
   Layers,
+  Phone,
+  MessageCircle,
+  ShieldCheck,
+  Sparkles,
+  FileText,
+  Info,
 } from 'lucide-react';
 import {
   ProductItem,
   ASSETS,
+  DEFAULT_FOOTER,
   buildDefaultSizes,
   RUG_PAD_PRICE,
   TEXTURE_SWATCH_PRICE,
@@ -46,19 +54,23 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
   const flatLayImg = product.flatLayImage || product.gallery[1] || product.image;
   const galleryItems = [
     { url: product.image, label: 'Room View' },
-    { url: flatLayImg, label: 'Flat-Lay' },
-    { url: macroImg, label: 'Macro Weave' },
-    ...(product.gallery[3] ? [{ url: product.gallery[3], label: 'Detail' }] : []),
+    ...(flatLayImg && flatLayImg !== product.image ? [{ url: flatLayImg, label: 'Flat-Lay' }] : []),
+    ...(macroImg && macroImg !== product.image && macroImg !== flatLayImg
+      ? [{ url: macroImg, label: 'Macro Weave' }]
+      : []),
+    ...product.gallery
+      .filter((u) => u && u !== product.image && u !== flatLayImg && u !== macroImg)
+      .map((u, idx) => ({ url: u, label: `View ${idx + 4}` })),
   ];
 
   const [activeImage, setActiveImage] = useState(galleryItems[0].url);
   const [selectedColor, setSelectedColor] = useState(product.colors[0] || 'Brown');
   const [selectedSize, setSelectedSize] = useState(
-    sizeOptions.find((s) => s.label.includes('8×10')) || sizeOptions[0]
+    sizeOptions.find((s) => s.label === product.size) || sizeOptions[0]
   );
   const [includeRugPad, setIncludeRugPad] = useState(false);
   const [qty, setQty] = useState(1);
-  const [activeTab, setActiveTab] = useState<'desc' | 'reviews'>('desc');
+  const [activeTab, setActiveTab] = useState<'desc' | 'care' | 'shipping' | 'additional' | 'reviews'>('desc');
   const [zoomOpen, setZoomOpen] = useState(false);
   const [showSticky, setShowSticky] = useState(false);
 
@@ -84,8 +96,12 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
   const [revSubmitting, setRevSubmitting] = useState(false);
   const [revMsg, setRevMsg] = useState<string | null>(null);
 
-  const perSqFt = product.price / 80; // base 8x10 = 80 sq ft
-  const estimatedCustomPrice = Math.max(120, Math.round(customW * customL * perSqFt));
+  const sizeDimMatch = product.size.match(/(\d+(?:\.\d+)?)\s*[xX×]\s*(\d+(?:\.\d+)?)/);
+  const baseSqFt = sizeDimMatch
+    ? Math.max(1, Number(sizeDimMatch[1]) * Number(sizeDimMatch[2]))
+    : 80;
+  const perSqFt = product.price / baseSqFt;
+  const estimatedCustomPrice = Math.max(20, customW * customL * perSqFt);
 
   useEffect(() => {
     setActiveImage(product.image);
@@ -94,7 +110,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
       product.sizes && product.sizes.length > 0
         ? product.sizes
         : buildDefaultSizes(product.price, product.compareAtPrice);
-    setSelectedSize(opts.find((s) => s.label.includes('8×10')) || opts[0]);
+    setSelectedSize(opts.find((s) => s.label === product.size) || opts[0]);
     setIncludeRugPad(false);
     setQty(1);
     window.scrollTo(0, 0);
@@ -500,48 +516,267 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               Copy Link
             </button>
           </div>
+
+          {/* Craftsmanship Spec Tiles (2x3 Heritage Grid) */}
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {[
+              {
+                label: 'Rate / Sq.Ft.',
+                value: product.psft ? product.psft : formatPrice(perSqFt),
+              },
+              { label: 'Fiber Material', value: product.material || 'Wool' },
+              { label: 'Weave Craft', value: product.weave || 'Hand-Tufted' },
+              { label: 'Surface Texture', value: product.texture || 'Plush & Soft' },
+              { label: 'Pile Profile', value: product.pileThickness || '8/12mm' },
+              { label: 'Ideal Space', value: product.room || 'Living Room' },
+            ].map((spec) => (
+              <div
+                key={spec.label}
+                className="bg-cardBg/80 border border-cardBorder px-3 py-2.5 rounded-[2px]"
+              >
+                <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-brandMuted">
+                  {spec.label}
+                </span>
+                <strong className="block text-xs font-bold text-brandText mt-0.5 truncate">
+                  {spec.value}
+                </strong>
+              </div>
+            ))}
+          </div>
+
+          {/* Atelier Promise Badges */}
+          <div className="mt-3.5 flex items-center gap-2 flex-wrap">
+            {(product.highlights && product.highlights.length > 0
+              ? product.highlights.slice(0, 4)
+              : ['Customized', 'Easy Maintenance', 'Free Delivery']
+            ).map((badge, i) => (
+              <span
+                key={badge}
+                className="inline-flex items-center gap-1.5 bg-pageBg border border-frameBorder px-3 py-1 text-[11px] font-semibold text-brandText rounded-full"
+              >
+                {i === 0 ? (
+                  <Sparkles size={12} className="text-accent" />
+                ) : i === 1 ? (
+                  <ShieldCheck size={12} className="text-accent" />
+                ) : (
+                  <Truck size={12} className="text-accent" />
+                )}
+                <span>{badge}</span>
+              </span>
+            ))}
+          </div>
+
+          {/* Walnut Atelier Concierge Banner */}
+          <div className="mt-4 bg-headerBg text-white border border-gold/40 p-4 rounded-[2px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gold">
+                Bhadohi Atelier Concierge
+              </span>
+              <strong className="font-serif text-lg font-bold text-white leading-snug block mt-0.5">
+                Personal Sizing &amp; Shade Consultation
+              </strong>
+              <p className="text-[11px] text-white/75 mt-0.5">
+                Speak directly with our master weavers for bespoke dimensions or yarn swatches.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={`tel:${DEFAULT_FOOTER.phone.replace(/\s+/g, '')}`}
+                aria-label="Call Atelier"
+                className="w-9 h-9 rounded-[2px] bg-white/10 border border-white/20 flex items-center justify-center text-white hover:bg-gold hover:border-gold transition-colors"
+              >
+                <Phone size={15} />
+              </a>
+              <a
+                href={`https://wa.me/${DEFAULT_FOOTER.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi, I would like rug guidance for ${product.title}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp Atelier"
+                className="w-9 h-9 rounded-[2px] bg-white/10 border border-white/20 flex items-center justify-center text-white hover:bg-gold hover:border-gold transition-colors"
+              >
+                <MessageCircle size={15} />
+              </a>
+              <Link
+                href="/pages/custom-rugs"
+                className="px-3.5 py-2 bg-gold hover:bg-accent text-white text-xs font-bold tracking-wide rounded-[2px] transition-colors whitespace-nowrap"
+              >
+                Book Custom Loom &rarr;
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Tabs */}
+      {/* Editorial 2-Column Atelier Dossier (Vertical Tab Rail + Reading Panel) */}
       <section className="max-w-site mx-auto px-6 pb-14">
-        <div className="flex gap-7 border-b border-cardBorder mb-5">
-          {[
-            { id: 'desc' as const, label: 'Description' },
-            { id: 'reviews' as const, label: `Reviews (${product.reviewCount})` },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`py-2.5 px-1 text-[15px] font-bold border-b-2 ${
-                activeTab === tab.id
-                  ? 'text-accent border-accent'
-                  : 'text-brandMuted border-transparent'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <div className="bg-white border border-cardBorder shadow-sm grid grid-cols-1 lg:grid-cols-[260px_1fr]">
+          {/* Left Vertical Tab Rail */}
+          <div className="bg-cardBg border-b lg:border-b-0 lg:border-r border-cardBorder p-3 sm:p-4 flex lg:flex-col gap-1.5 overflow-x-auto">
+            {[
+              { id: 'desc' as const, label: 'Craft & Description', icon: <FileText size={15} /> },
+              { id: 'care' as const, label: 'Care & Maintenance', icon: <ShieldCheck size={15} /> },
+              { id: 'shipping' as const, label: 'Shipping & Delivery', icon: <Truck size={15} /> },
+              { id: 'additional' as const, label: 'Origin & Details', icon: <Info size={15} /> },
+              {
+                id: 'reviews' as const,
+                label: `Reviews (${Math.max(product.reviewCount, reviews.length)})`,
+                icon: <Star size={15} />,
+              },
+            ].map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2.5 px-3.5 py-3 text-left text-xs sm:text-[13px] whitespace-nowrap transition-all rounded-r ${
+                    active
+                      ? 'bg-white text-accent font-bold border-b-2 lg:border-b-0 lg:border-l-[3px] border-accent shadow-sm'
+                      : 'text-brandText hover:bg-white/60 hover:text-accent border-b-2 lg:border-b-0 lg:border-l-[3px] border-transparent'
+                  }`}
+                >
+                  <span className={active ? 'text-accent' : 'text-brandMuted'}>{tab.icon}</span>
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        <div className="bg-white border border-cardBorder p-6 text-sm text-brandMuted">
-          {activeTab === 'desc' ? (
-            <div>
-              {product.description.map((p, idx) => (
-                <p key={idx} className="mb-2">
-                  {p}
+          {/* Right Editorial Panel */}
+          <div className="p-6 sm:p-8 text-sm text-brandMuted">
+            {activeTab === 'desc' && (
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold block mb-1">
+                  Atelier Story &amp; Specifications
+                </span>
+                <h3 className="font-serif text-2xl font-bold text-brandText mb-3">
+                  About This Weave
+                </h3>
+                {product.description.map((p, idx) => (
+                  <p key={idx} className="mb-3 leading-relaxed">
+                    {p}
+                  </p>
+                ))}
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-pageBg border border-cardBorder p-4 text-xs">
+                  <div>
+                    <span className="text-brandMuted block">Material</span>
+                    <strong className="text-brandText">{product.material || '100% Natural Wool'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-brandMuted block">Weave Construction</span>
+                    <strong className="text-brandText">{product.weave || 'Hand-Knotted'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-brandMuted block">Recommended Space</span>
+                    <strong className="text-brandText">{product.room || 'Living Room'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-brandMuted block">Available Sizes</span>
+                    <strong className="text-brandText">
+                      {sizeOptions.map((s) => s.label).join(', ')} + Custom
+                    </strong>
+                  </div>
+                </div>
+                {product.tags && product.tags.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {product.tags.map((tg) => (
+                      <span
+                        key={tg}
+                        className="px-2.5 py-0.5 bg-pageBg border border-cardBorder text-xs text-brandText"
+                      >
+                        {tg}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'care' && (
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold block mb-1">
+                  Fiber Longevity Guide
+                </span>
+                <h3 className="font-serif text-2xl font-bold text-brandText mb-3">
+                  Rug Care &amp; Maintenance
+                </h3>
+                <p className="leading-relaxed mb-4">
+                  {product.careInstructions ||
+                    'Cleaning: Do not wash. Gently vacuum once or twice weekly using a brush attachment (avoid abrasive rotary beater bars). Stain Removal: Blot spills immediately with a clean dry microfiber cloth and lukewarm water.'}
                 </p>
-              ))}
-              <ul className="mt-3 list-disc pl-5 space-y-1">
-                <li>Material: {product.material || '100% Natural Wool'}</li>
-                <li>Weave Construction: {product.weave || 'Hand-Knotted'}</li>
-                <li>Recommended Room: {product.room || 'Living Room'}</li>
-                <li>Available Sizes: {sizeOptions.map((s) => s.label).join(', ')} + Custom</li>
-              </ul>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-8 items-start">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="bg-pageBg border border-cardBorder p-3">
+                    <strong className="block text-brandText mb-1">Weekly Vacuuming</strong>
+                    <span>Use suction-only or soft brush head without beater bars.</span>
+                  </div>
+                  <div className="bg-pageBg border border-cardBorder p-3">
+                    <strong className="block text-brandText mb-1">Immediate Spills</strong>
+                    <span>Blot gently with a dry microfiber cloth—never rub harshly.</span>
+                  </div>
+                  <div className="bg-pageBg border border-cardBorder p-3">
+                    <strong className="block text-brandText mb-1">Rotate Seasonally</strong>
+                    <span>Rotate 180° every 6 months for even sunlight &amp; foot-traffic wear.</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'shipping' && (
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold block mb-1">
+                  Insured Dispatch
+                </span>
+                <h3 className="font-serif text-2xl font-bold text-brandText mb-3">
+                  Shipping &amp; Delivery
+                </h3>
+                <p className="leading-relaxed mb-4">
+                  {product.shippingDetails ||
+                    'Ready-to-ship carpets are dispatched within 24–48 hours in protective moisture-proof wrapping and delivered insured across India in 4–6 business days. Bespoke made-to-order sizes take 4–8 weeks.'}
+                </p>
+                <div className="bg-pageBg border border-cardBorder p-4 text-xs flex flex-wrap gap-6">
+                  <div>
+                    <span className="text-brandMuted block">Packaging</span>
+                    <strong className="text-brandText">Dual-Layer Moisture-Sealed Roll</strong>
+                  </div>
+                  <div>
+                    <span className="text-brandMuted block">Home Trial</span>
+                    <strong className="text-brandText">30-Day Risk-Free Exchange</strong>
+                  </div>
+                  <div>
+                    <span className="text-brandMuted block">Custom Loom Lead Time</span>
+                    <strong className="text-brandText">4–8 Weeks From Bhadohi</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'additional' && (
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold block mb-1">
+                  Provenance &amp; Craftsmanship
+                </span>
+                <h3 className="font-serif text-2xl font-bold text-brandText mb-3">
+                  Origin &amp; Additional Info
+                </h3>
+                <p className="leading-relaxed mb-4">
+                  {product.additionalInfo ||
+                    `Artisan-crafted in Bhadohi, Uttar Pradesh, India • Country of Origin: India • Net Quantity: 1 N • Support: ${DEFAULT_FOOTER.email}`}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-pageBg border border-cardBorder p-4 text-xs">
+                  <div>
+                    <span className="text-brandMuted block">Atelier / Vendor</span>
+                    <strong className="text-brandText">{product.vendor}</strong>
+                  </div>
+                  <div>
+                    <span className="text-brandMuted block">Country of Origin</span>
+                    <strong className="text-brandText">Bhadohi, Uttar Pradesh, India</strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'reviews' && (
+              <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-8 items-start">
               <div className="space-y-4">
                 {reviews.length === 0 ? (
                   <p className="text-brandMuted">
@@ -641,8 +876,9 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                   {revSubmitting ? 'Submitting...' : 'Submit Review'}
                 </button>
               </form>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -663,128 +899,136 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
       </section>
 
       {/* Zoom Modal */}
-      {zoomOpen && (
-        <div
-          className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-6"
-          onClick={() => setZoomOpen(false)}
-        >
-          <button
-            type="button"
-            className="absolute top-5 right-6 text-white"
-            onClick={() => setZoomOpen(false)}
-          >
-            <X size={24} />
-          </button>
-          <img
-            src={activeImage}
-            alt={product.title}
-            className="max-h-[90vh] max-w-[90vw] object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      )}
-
-      {/* Custom Size Modal / Calculator */}
-      {customModalOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-5"
-          onClick={() => setCustomModalOpen(false)}
-        >
+      {zoomOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="bg-white max-w-lg w-full p-7 relative"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 bg-black/85 z-[100] flex items-center justify-center p-6"
+            onClick={() => setZoomOpen(false)}
           >
             <button
               type="button"
-              className="absolute top-4 right-4"
-              onClick={() => setCustomModalOpen(false)}
+              className="absolute top-5 right-6 text-white"
+              onClick={() => setZoomOpen(false)}
             >
-              <X size={20} />
+              <X size={24} />
             </button>
-            <h3 className="text-xl font-bold mb-1">Custom Size Calculator</h3>
-            <p className="text-xs text-brandMuted mb-4">
-              Commission <strong>{product.title}</strong> to your exact room dimensions.
-            </p>
+            <img
+              src={activeImage}
+              alt={product.title}
+              className="max-h-[90vh] max-w-[90vw] object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>,
+          document.body
+        )}
 
-            {customSubmitted ? (
-              <div className="bg-pageBg border border-cardBorder p-5 text-center">
-                <p className="font-bold mb-1">Custom Size Request Sent!</p>
-                <p className="text-xs text-brandMuted">
-                  Our master weavers will confirm loom lead time within 24 hours.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleCustomSubmit} className="flex flex-col gap-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Width (ft)</label>
-                    <input
-                      type="number"
-                      min={2}
-                      max={30}
-                      value={customW}
-                      onChange={(e) => setCustomW(Number(e.target.value) || 2)}
-                      className="w-full p-2 border border-frameBorder text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold mb-1">Length (ft)</label>
-                    <input
-                      type="number"
-                      min={2}
-                      max={40}
-                      value={customL}
-                      onChange={(e) => setCustomL(Number(e.target.value) || 2)}
-                      className="w-full p-2 border border-frameBorder text-sm"
-                    />
-                  </div>
-                </div>
+      {/* Custom Size Modal / Calculator */}
+      {customModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-5 overflow-y-auto"
+            onClick={() => setCustomModalOpen(false)}
+          >
+            <div
+              className="bg-white max-w-lg w-full p-7 relative shadow-2xl border border-cardBorder my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="absolute top-4 right-4 text-brandMuted hover:text-brandText"
+                onClick={() => setCustomModalOpen(false)}
+                aria-label="Close Custom Size Calculator"
+              >
+                <X size={20} />
+              </button>
+              <h3 className="text-xl font-bold mb-1">Custom Size Calculator</h3>
+              <p className="text-xs text-brandMuted mb-4">
+                Commission <strong>{product.title}</strong> to your exact room dimensions.
+              </p>
 
-                <div className="bg-pageBg border border-cardBorder p-3 flex justify-between items-center text-sm">
-                  <span>
-                    Area: <strong>{customW * customL} sq ft</strong>
-                  </span>
-                  <span>
-                    Estimated Price: <strong className="text-accent">{formatPrice(estimatedCustomPrice)}</strong>
-                  </span>
-                </div>
-
-                <input
-                  type="text"
-                  required
-                  placeholder="Your Name"
-                  value={custName}
-                  onChange={(e) => setCustName(e.target.value)}
-                  className="p-2.5 border border-frameBorder text-sm"
-                />
-                <input
-                  type="email"
-                  required
-                  placeholder="Your Email"
-                  value={custEmail}
-                  onChange={(e) => setCustEmail(e.target.value)}
-                  className="p-2.5 border border-frameBorder text-sm"
-                />
-                <textarea
-                  rows={2}
-                  placeholder="Optional notes (fringe, pile height, room)..."
-                  value={custNotes}
-                  onChange={(e) => setCustNotes(e.target.value)}
-                  className="p-2.5 border border-frameBorder text-sm"
-                />
-                {customError && (
-                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 p-2">
-                    {customError}
+              {customSubmitted ? (
+                <div className="bg-pageBg border border-cardBorder p-5 text-center">
+                  <p className="font-bold mb-1">Custom Size Request Sent!</p>
+                  <p className="text-xs text-brandMuted">
+                    Our master weavers will confirm loom lead time within 24 hours.
                   </p>
-                )}
-                <button type="submit" disabled={customSubmitting} className="btn-primary w-full">
-                  {customSubmitting ? 'Submitting...' : 'Submit Custom Size Request'}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+                </div>
+              ) : (
+                <form onSubmit={handleCustomSubmit} className="flex flex-col gap-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Width (ft)</label>
+                      <input
+                        type="number"
+                        min={2}
+                        max={30}
+                        value={customW}
+                        onChange={(e) => setCustomW(Number(e.target.value) || 2)}
+                        className="w-full p-2 border border-frameBorder text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Length (ft)</label>
+                      <input
+                        type="number"
+                        min={2}
+                        max={40}
+                        value={customL}
+                        onChange={(e) => setCustomL(Number(e.target.value) || 2)}
+                        className="w-full p-2 border border-frameBorder text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="bg-pageBg border border-cardBorder p-3 flex justify-between items-center text-sm">
+                    <span>
+                      Area: <strong>{customW * customL} sq ft</strong>
+                    </span>
+                    <span>
+                      Estimated Price:{' '}
+                      <strong className="text-accent">{formatPrice(estimatedCustomPrice)}</strong>
+                    </span>
+                  </div>
+
+                  <input
+                    type="text"
+                    required
+                    placeholder="Your Name"
+                    value={custName}
+                    onChange={(e) => setCustName(e.target.value)}
+                    className="p-2.5 border border-frameBorder text-sm"
+                  />
+                  <input
+                    type="email"
+                    required
+                    placeholder="Your Email"
+                    value={custEmail}
+                    onChange={(e) => setCustEmail(e.target.value)}
+                    className="p-2.5 border border-frameBorder text-sm"
+                  />
+                  <textarea
+                    rows={2}
+                    placeholder="Optional notes (fringe, pile height, room)..."
+                    value={custNotes}
+                    onChange={(e) => setCustNotes(e.target.value)}
+                    className="p-2.5 border border-frameBorder text-sm"
+                  />
+                  {customError && (
+                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 p-2">
+                      {customError}
+                    </p>
+                  )}
+                  <button type="submit" disabled={customSubmitting} className="btn-primary w-full">
+                    {customSubmitting ? 'Submitting...' : 'Submit Custom Size Request'}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Sticky Add-to-Cart Bar */}
       {showSticky && (

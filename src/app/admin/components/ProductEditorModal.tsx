@@ -2,13 +2,55 @@
 
 import React, { useState } from 'react';
 import { X, Upload, Plus } from 'lucide-react';
-import { CATEGORIES, CategoryItem, ProductItem } from '@/data/catalog';
+import { CATEGORIES, CategoryItem, ProductItem, SizeVariant } from '@/data/catalog';
 
-const CARPET_SIZES = ['5×7 ft', '6×9 ft', '8×10 ft', '9×12 ft', 'Runner (2.5×10 ft)'];
+const CARPET_SIZES = [
+  '4×6 ft',
+  '5×8 ft',
+  '6×9 ft',
+  '8×10 ft',
+  '9×12 ft',
+  '10×14 ft',
+  '5×7 ft',
+  '4 ft Dia',
+  '5 ft Dia',
+  'Runner (2.5×10 ft)',
+];
+
+const MATERIAL_OPTIONS = [
+  'NZ Wool',
+  'Wool',
+  'Indian Wool',
+  'NZ Wool & Silk',
+  'Wool & Silk',
+  'Silk & Wool',
+  'Silk',
+  'Wool & Jute',
+  'Jute & Wool',
+  'Jute',
+  'Cotton',
+];
+
+const WEAVE_OPTIONS = [
+  'Hand-Tufted',
+  'Hand-Knotted',
+  'Handwoven',
+  'Handloom',
+  'Flatweave',
+];
+
+const ROOM_OPTIONS = [
+  'Living Room',
+  'Bedroom',
+  'Dining Room',
+  'Hallway & Entryway',
+  'Office',
+];
 
 interface ProductEditorModalProps {
   product: ProductItem | null;
   categories?: CategoryItem[];
+  availableTags?: string[];
   onClose: () => void;
   onSaved: () => Promise<void>;
   onUploadImage: (file: File, setter: (url: string) => void, fieldKey: string) => Promise<void>;
@@ -20,13 +62,16 @@ const EMPTY_PRODUCT: ProductItem = {
   slug: '',
   title: '',
   vendor: 'Bhadohi Looms',
-  category: 'Wool Carpet',
-  categorySlug: 'wool-carpet',
-  size: '8×10 ft',
-  material: 'Wool',
-  weave: 'Hand-Knotted',
+  category: 'Wool',
+  categorySlug: 'wool-rugs',
+  categorySlugs: ['wool-rugs'],
+  tags: [],
+  size: '4×6 ft',
+  sizes: [],
+  material: 'NZ Wool',
+  weave: 'Hand-Tufted',
   room: 'Living Room',
-  price: 480,
+  price: 20400,
   inStock: true,
   colors: ['Brown', 'Beige'],
   rating: 5,
@@ -38,6 +83,7 @@ const EMPTY_PRODUCT: ProductItem = {
   macroImage: '',
   gallery: [],
   description: [''],
+  highlights: ['Customized', 'Easy Maintenance', 'Free Delivery'],
   isFeatured: false,
   isTrending: false,
 };
@@ -45,6 +91,7 @@ const EMPTY_PRODUCT: ProductItem = {
 export function ProductEditorModal({
   product,
   categories,
+  availableTags = [],
   onClose,
   onSaved,
   onUploadImage,
@@ -52,15 +99,67 @@ export function ProductEditorModal({
 }: ProductEditorModalProps) {
   const categoryList = categories && categories.length > 0 ? categories : CATEGORIES;
   const isEdit = Boolean(product);
-  const [form, setForm] = useState<ProductItem>(product ? { ...product } : { ...EMPTY_PRODUCT });
+  const [form, setForm] = useState<ProductItem>(
+    product
+      ? {
+          ...product,
+          categorySlugs:
+            product.categorySlugs && product.categorySlugs.length > 0
+              ? product.categorySlugs
+              : [product.categorySlug],
+          tags: product.tags || [],
+          highlights: product.highlights || ['Customized', 'Easy Maintenance', 'Free Delivery'],
+          sizes: product.sizes || [],
+        }
+      : { ...EMPTY_PRODUCT }
+  );
   const [newColor, setNewColor] = useState('');
   const [newSize, setNewSize] = useState('');
+  const [newVariantLabel, setNewVariantLabel] = useState('');
+  const [newVariantPrice, setNewVariantPrice] = useState('');
+  const [newVariantCompare, setNewVariantCompare] = useState('');
+  const [newTagInput, setNewTagInput] = useState('');
   const [saving, setSaving] = useState(false);
 
   const discountPct =
     form.compareAtPrice && form.compareAtPrice > form.price
       ? Math.round(((form.compareAtPrice - form.price) / form.compareAtPrice) * 100)
       : 0;
+
+  const materialChoices = form.material && !MATERIAL_OPTIONS.includes(form.material)
+    ? [form.material, ...MATERIAL_OPTIONS]
+    : MATERIAL_OPTIONS;
+  const weaveChoices = form.weave && !WEAVE_OPTIONS.includes(form.weave)
+    ? [form.weave, ...WEAVE_OPTIONS]
+    : WEAVE_OPTIONS;
+  const roomChoices = form.room && !ROOM_OPTIONS.includes(form.room)
+    ? [form.room, ...ROOM_OPTIONS]
+    : ROOM_OPTIONS;
+
+  const toggleCollection = (slug: string) => {
+    const current = new Set(form.categorySlugs || [form.categorySlug]);
+    if (current.has(slug)) {
+      if (slug !== form.categorySlug) current.delete(slug);
+    } else {
+      current.add(slug);
+    }
+    setForm({ ...form, categorySlugs: Array.from(current) });
+  };
+
+  const toggleTag = (tag: string) => {
+    const current = form.tags || [];
+    if (current.includes(tag)) {
+      setForm({ ...form, tags: current.filter((t) => t !== tag) });
+    } else {
+      setForm({ ...form, tags: [...current, tag] });
+    }
+  };
+
+  const updateSizeVariant = (idx: number, patch: Partial<SizeVariant>) => {
+    const next = [...(form.sizes || [])];
+    next[idx] = { ...next[idx], ...patch };
+    setForm({ ...form, sizes: next });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,20 +168,34 @@ export function ProductEditorModal({
       const cat = categoryList.find((c) => c.slug === form.categorySlug);
       const url = isEdit ? `/api/admin/products/${form.id}` : '/api/admin/products';
       const method = isEdit ? 'PATCH' : 'POST';
+      const mergedCategorySlugs = Array.from(
+        new Set([form.categorySlug, ...(form.categorySlugs || [])].filter(Boolean))
+      );
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: form.title,
+          vendor: form.vendor || 'Bhadohi Looms',
           category: cat?.title || form.category,
           categorySlug: form.categorySlug,
+          categorySlugs: mergedCategorySlugs,
+          tags: form.tags || [],
           price: Number(form.price),
           compareAtPrice: form.compareAtPrice ? Number(form.compareAtPrice) : undefined,
           discountPercent: discountPct || undefined,
           material: form.material || 'Wool',
-          weave: form.weave || 'Hand-Knotted',
+          weave: form.weave || 'Hand-Tufted',
           room: form.room || 'Living Room',
-          size: form.size || '8×10 ft',
+          psft: form.psft || undefined,
+          texture: form.texture || undefined,
+          pileThickness: form.pileThickness || undefined,
+          careInstructions: form.careInstructions || undefined,
+          shippingDetails: form.shippingDetails || undefined,
+          additionalInfo: form.additionalInfo || undefined,
+          highlights: form.highlights || [],
+          size: form.size || '4×6 ft',
+          sizes: (form.sizes || []).filter((s) => s.label && Number(s.price) > 0),
           colors: form.colors,
           inStock: form.inStock,
           isFeatured: Boolean(form.isFeatured),
@@ -153,11 +266,17 @@ export function ProductEditorModal({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <label className="block text-[13px] font-semibold text-brandText mb-1.5">
-                Category *
+                Primary Category *
               </label>
               <select
                 value={form.categorySlug}
-                onChange={(e) => setForm({ ...form, categorySlug: e.target.value })}
+                onChange={(e) => {
+                  const nextSlug = e.target.value;
+                  const nextSlugs = Array.from(
+                    new Set([nextSlug, ...(form.categorySlugs || [])])
+                  );
+                  setForm({ ...form, categorySlug: nextSlug, categorySlugs: nextSlugs });
+                }}
                 className="w-full p-2.5 border border-frameBorder text-sm bg-white"
               >
                 {categoryList
@@ -181,14 +300,15 @@ export function ProductEditorModal({
                 Material
               </label>
               <select
-                value={form.material || 'Wool'}
+                value={form.material || 'NZ Wool'}
                 onChange={(e) => setForm({ ...form, material: e.target.value })}
                 className="w-full p-2.5 border border-frameBorder text-sm bg-white"
               >
-                <option>Wool</option>
-                <option>Silk</option>
-                <option>Silk &amp; Wool</option>
-                <option>Jute &amp; Wool</option>
+                {materialChoices.map((mat) => (
+                  <option key={mat} value={mat}>
+                    {mat}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -196,13 +316,15 @@ export function ProductEditorModal({
                 Weave
               </label>
               <select
-                value={form.weave || 'Hand-Knotted'}
+                value={form.weave || 'Hand-Tufted'}
                 onChange={(e) => setForm({ ...form, weave: e.target.value })}
                 className="w-full p-2.5 border border-frameBorder text-sm bg-white"
               >
-                <option>Hand-Knotted</option>
-                <option>Hand-Tufted</option>
-                <option>Flatweave</option>
+                {weaveChoices.map((wv) => (
+                  <option key={wv} value={wv}>
+                    {wv}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -214,20 +336,62 @@ export function ProductEditorModal({
                 onChange={(e) => setForm({ ...form, room: e.target.value })}
                 className="w-full p-2.5 border border-frameBorder text-sm bg-white"
               >
-                <option>Living Room</option>
-                <option>Bedroom</option>
-                <option>Office</option>
+                {roomChoices.map((rm) => (
+                  <option key={rm} value={rm}>
+                    {rm}
+                  </option>
+                ))}
               </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[13px] font-semibold text-brandText mb-1.5">
+                Rate / Sq.Ft. (PSFT)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Rs. 850.00"
+                value={form.psft || ''}
+                onChange={(e) => setForm({ ...form, psft: e.target.value })}
+                className="w-full p-2.5 border border-frameBorder text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-[13px] font-semibold text-brandText mb-1.5">
+                Texture
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. SOFT"
+                value={form.texture || ''}
+                onChange={(e) => setForm({ ...form, texture: e.target.value })}
+                className="w-full p-2.5 border border-frameBorder text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-[13px] font-semibold text-brandText mb-1.5">
+                Pile Thickness
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. 8/12MM"
+                value={form.pileThickness || ''}
+                onChange={(e) => setForm({ ...form, pileThickness: e.target.value })}
+                className="w-full p-2.5 border border-frameBorder text-sm"
+              />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-[13px] font-semibold text-brandText mb-1.5">
-                Selling Price (₹) *
+                Base Stored Price *
               </label>
               <input
                 type="number"
+                step="any"
                 required
                 min={1}
                 value={form.price}
@@ -237,10 +401,11 @@ export function ProductEditorModal({
             </div>
             <div>
               <label className="block text-[13px] font-semibold text-brandText mb-1.5">
-                Original / MRP Price (₹) (Optional)
+                Compare At / MRP Price (Optional)
               </label>
               <input
                 type="number"
+                step="any"
                 min={0}
                 value={form.compareAtPrice || ''}
                 onChange={(e) =>
@@ -256,6 +421,102 @@ export function ProductEditorModal({
                   Shoppers save {discountPct}%
                 </span>
               )}
+            </div>
+          </div>
+
+          {/* Multi-Collection Assignment */}
+          <div>
+            <label className="block text-[13px] font-semibold text-brandText mb-1.5">
+              Additional Collections ({(form.categorySlugs || []).length} selected)
+            </label>
+            <div className="max-h-36 overflow-y-auto border border-frameBorder p-2.5 bg-pageBg grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+              {categoryList
+                .filter((c) => c.slug !== 'all')
+                .map((cat) => {
+                  const checked = (form.categorySlugs || [form.categorySlug]).includes(cat.slug);
+                  return (
+                    <label key={cat.slug} className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={cat.slug === form.categorySlug}
+                        onChange={() => toggleCollection(cat.slug)}
+                      />
+                      <span className={cat.slug === form.categorySlug ? 'font-bold text-accent' : ''}>
+                        {cat.parentSlug ? `↳ ${cat.title}` : cat.title}
+                      </span>
+                    </label>
+                  );
+                })}
+            </div>
+          </div>
+
+          {/* Product Tags */}
+          <div>
+            <label className="block text-[13px] font-semibold text-brandText mb-1.5">
+              Product Tags ({(form.tags || []).length})
+            </label>
+            {availableTags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {availableTags.map((tg) => {
+                  const active = (form.tags || []).includes(tg);
+                  return (
+                    <button
+                      key={tg}
+                      type="button"
+                      onClick={() => toggleTag(tg)}
+                      className={`px-2.5 py-1 border text-xs ${
+                        active
+                          ? 'bg-headerBg text-white border-headerBg font-semibold'
+                          : 'bg-white border-frameBorder text-brandText hover:border-accent'
+                      }`}
+                    >
+                      {tg}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {(form.tags || [])
+                .filter((t) => !availableTags.includes(t))
+                .map((tg) => (
+                  <span
+                    key={tg}
+                    className="inline-flex items-center gap-1 bg-pageBg border border-cardBorder px-2.5 py-1 text-xs font-semibold"
+                  >
+                    {tg}
+                    <button
+                      type="button"
+                      onClick={() => toggleTag(tg)}
+                      className="text-brandMuted hover:text-red-700"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Add custom tag (e.g. Ombre, Premium Rugs)"
+                value={newTagInput}
+                onChange={(e) => setNewTagInput(e.target.value)}
+                className="flex-1 p-2 border border-frameBorder text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const t = newTagInput.trim();
+                  if (t && !(form.tags || []).includes(t)) {
+                    setForm({ ...form, tags: [...(form.tags || []), t] });
+                    setNewTagInput('');
+                  }
+                }}
+                className="btn-outline py-1.5 px-3 text-xs"
+              >
+                <Plus size={13} /> Add Tag
+              </button>
             </div>
           </div>
         </div>
@@ -311,10 +572,10 @@ export function ProductEditorModal({
           </div>
         </div>
 
-        {/* Default Size */}
+        {/* Default Size & Per-Size Pricing */}
         <div className="border border-cardBorder rounded p-4 flex flex-col gap-3">
           <h4 className="text-sm font-bold text-brandText border-b border-cardBorder pb-2">
-            03. Primary Display Size
+            03. Primary Size &amp; Per-Size Pricing
           </h4>
           <div className="flex flex-wrap gap-2">
             {CARPET_SIZES.map((sz) => (
@@ -335,7 +596,7 @@ export function ProductEditorModal({
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="Custom size (e.g. 10×14 ft)"
+              placeholder="Custom primary size (e.g. 10×14 ft)"
               value={newSize}
               onChange={(e) => setNewSize(e.target.value)}
               className="flex-1 p-2.5 border border-frameBorder text-sm"
@@ -353,6 +614,113 @@ export function ProductEditorModal({
             >
               Set Size
             </button>
+          </div>
+
+          {/* Per-Size Price Variants */}
+          <div className="border-t border-cardBorder pt-3 mt-1">
+            <p className="text-xs font-semibold text-brandText mb-2">
+              Size Variants &amp; Prices ({(form.sizes || []).length})
+            </p>
+            {(form.sizes || []).length > 0 && (
+              <div className="flex flex-col gap-2 mb-2.5">
+                {(form.sizes || []).map((sv, idx) => (
+                  <div key={`${sv.label}-${idx}`} className="grid grid-cols-[1fr_110px_110px_28px] gap-2 items-center">
+                    <input
+                      type="text"
+                      value={sv.label}
+                      onChange={(e) => updateSizeVariant(idx, { label: e.target.value })}
+                      className="p-1.5 border border-frameBorder text-xs"
+                      placeholder="Size label"
+                    />
+                    <input
+                      type="number"
+                      step="any"
+                      value={sv.price}
+                      onChange={(e) => updateSizeVariant(idx, { price: Number(e.target.value) })}
+                      className="p-1.5 border border-frameBorder text-xs"
+                      placeholder="Price"
+                    />
+                    <input
+                      type="number"
+                      step="any"
+                      value={sv.compareAtPrice || ''}
+                      onChange={(e) =>
+                        updateSizeVariant(idx, {
+                          compareAtPrice: e.target.value ? Number(e.target.value) : undefined,
+                        })
+                      }
+                      className="p-1.5 border border-frameBorder text-xs"
+                      placeholder="MRP (opt)"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          sizes: (form.sizes || []).filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="text-brandMuted hover:text-red-700 flex justify-center"
+                      aria-label="Remove size variant"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="grid grid-cols-[1fr_100px_100px_auto] gap-2">
+              <input
+                type="text"
+                placeholder="Size (e.g. 8×10 ft)"
+                value={newVariantLabel}
+                onChange={(e) => setNewVariantLabel(e.target.value)}
+                className="p-2 border border-frameBorder text-xs"
+              />
+              <input
+                type="number"
+                step="any"
+                placeholder="Price"
+                value={newVariantPrice}
+                onChange={(e) => setNewVariantPrice(e.target.value)}
+                className="p-2 border border-frameBorder text-xs"
+              />
+              <input
+                type="number"
+                step="any"
+                placeholder="MRP"
+                value={newVariantCompare}
+                onChange={(e) => setNewVariantCompare(e.target.value)}
+                className="p-2 border border-frameBorder text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const lbl = newVariantLabel.trim();
+                  const pr = Number(newVariantPrice);
+                  const cmp = Number(newVariantCompare);
+                  if (lbl && Number.isFinite(pr) && pr > 0) {
+                    setForm({
+                      ...form,
+                      sizes: [
+                        ...(form.sizes || []),
+                        {
+                          label: lbl,
+                          price: pr,
+                          ...(Number.isFinite(cmp) && cmp > pr ? { compareAtPrice: cmp } : {}),
+                        },
+                      ],
+                    });
+                    setNewVariantLabel('');
+                    setNewVariantPrice('');
+                    setNewVariantCompare('');
+                  }
+                }}
+                className="btn-outline py-1.5 px-3 text-xs"
+              >
+                <Plus size={13} /> Add
+              </button>
+            </div>
           </div>
         </div>
 
@@ -417,18 +785,91 @@ export function ProductEditorModal({
           </div>
         </div>
 
-        {/* Description & Stock */}
+        {/* Description, Care, Shipping, Additional Info & Stock */}
         <div className="border border-cardBorder rounded p-4 flex flex-col gap-3">
           <h4 className="text-sm font-bold text-brandText border-b border-cardBorder pb-2">
-            05. Description &amp; Availability
+            05. Description, Care, Shipping &amp; Availability
           </h4>
-          <textarea
-            rows={3}
-            value={form.description[0] || ''}
-            onChange={(e) => setForm({ ...form, description: [e.target.value] })}
-            className="w-full p-2.5 border border-frameBorder text-sm"
-          />
-          <div className="flex flex-wrap gap-5 text-sm">
+          <div>
+            <label className="block text-xs font-semibold text-brandText mb-1">
+              Product Description
+            </label>
+            <textarea
+              rows={3}
+              value={form.description[0] || ''}
+              onChange={(e) => setForm({ ...form, description: [e.target.value] })}
+              className="w-full p-2.5 border border-frameBorder text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-brandText mb-1">
+              Rug Care &amp; Maintenance
+            </label>
+            <textarea
+              rows={2}
+              placeholder="e.g. Vacuum gently once or twice weekly with a brush attachment. Blot spills with lukewarm water..."
+              value={form.careInstructions || ''}
+              onChange={(e) => setForm({ ...form, careInstructions: e.target.value })}
+              className="w-full p-2.5 border border-frameBorder text-xs"
+            />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-brandText mb-1">
+                Shipping Details
+              </label>
+              <textarea
+                rows={2}
+                placeholder="e.g. Dispatched within 24-48 hours. Delivered insured in 4-6 business days..."
+                value={form.shippingDetails || ''}
+                onChange={(e) => setForm({ ...form, shippingDetails: e.target.value })}
+                className="w-full p-2.5 border border-frameBorder text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-brandText mb-1">
+                Additional Info (Manufacturer / Origin)
+              </label>
+              <textarea
+                rows={2}
+                placeholder="e.g. Country of Origin: India • Net Quantity: 1 N • Handcrafted in Bhadohi..."
+                value={form.additionalInfo || ''}
+                onChange={(e) => setForm({ ...form, additionalInfo: e.target.value })}
+                className="w-full p-2.5 border border-frameBorder text-xs"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-brandText mb-1.5">
+              Feature Highlights Badges
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {['Customized', 'Easy Maintenance', 'Free Delivery', 'Handmade', 'Sustainable'].map((hl) => {
+                const active = (form.highlights || []).includes(hl);
+                return (
+                  <button
+                    key={hl}
+                    type="button"
+                    onClick={() => {
+                      const curr = form.highlights || [];
+                      setForm({
+                        ...form,
+                        highlights: active ? curr.filter((x) => x !== hl) : [...curr, hl],
+                      });
+                    }}
+                    className={`px-2.5 py-1 border text-xs ${
+                      active
+                        ? 'bg-headerBg text-white border-headerBg font-semibold'
+                        : 'bg-white border-frameBorder text-brandText'
+                    }`}
+                  >
+                    {hl}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-5 text-sm pt-1">
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"

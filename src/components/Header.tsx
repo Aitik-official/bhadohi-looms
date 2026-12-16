@@ -45,6 +45,9 @@ export const Header: React.FC = () => {
     formatPrice,
   } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [shopMenuOpen, setShopMenuOpen] = useState(false);
+  const [activeMegaSlug, setActiveMegaSlug] = useState<string>('');
+  const [hoveredSubCat, setHoveredSubCat] = useState<CategoryItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<ProductItem[]>([]);
   const [navCategories, setNavCategories] = useState<CategoryItem[]>(CATEGORIES);
@@ -89,6 +92,7 @@ export const Header: React.FC = () => {
       if (e.key === 'Escape') {
         setIsSearchOpen(false);
         setMobileMenuOpen(false);
+        setShopMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -233,72 +237,244 @@ export const Header: React.FC = () => {
             )}
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 h-full" aria-label="Main Navigation">
             <Link href="/" className={navLinkClass(pathname === '/')}>
               {t('navHome')}
             </Link>
 
-            <Link
-              href="/collections/all"
-              className={navLinkClass(pathname === '/collections/all')}
-            >
-              Shop All
-            </Link>
+            {(() => {
+              const megaGroups = navCategories.filter(
+                (cat) => cat.showInNavbar !== false && !cat.parentSlug
+              );
+              const isShopActive =
+                pathname.startsWith('/collections') || shopMenuOpen;
+              const currentGroup =
+                megaGroups.find((g) => g.slug === activeMegaSlug) || megaGroups[0];
+              const currentSubs = currentGroup
+                ? navCategories.filter(
+                    (sub) =>
+                      sub.parentSlug === currentGroup.slug && sub.showInNavbar !== false
+                  )
+                : [];
+              const spotlight = hoveredSubCat || currentSubs[0] || currentGroup;
 
-            {navCategories
-              .filter((cat) => cat.showInNavbar !== false && !cat.parentSlug)
-              .map((cat) => {
-                const subCats = navCategories.filter(
-                  (sub) => sub.parentSlug === cat.slug && sub.showInNavbar !== false
-                );
-                const isCatActive =
-                  pathname === `/collections/${cat.slug}` ||
-                  subCats.some((sub) => pathname === `/collections/${sub.slug}`);
+              const sizeHints: Record<string, string> = {
+                '4x6-ft-rugs': 'Accent & Study Corners',
+                '5x8-ft-rugs': 'Compact Living & Queen Bed',
+                '6x9-ft-rugs': 'Standard Lounge & Dining',
+                '8x10-ft-rugs': 'Living Room Centerpiece',
+                '9x12-ft-rugs': 'Grand Seating & King Suite',
+                '10x14-ft-rugs': 'Banquet & Open Villa',
+              };
 
-                if (subCats.length > 0) {
-                  return (
-                    <div key={cat.id} className="group relative">
-                      <Link
-                        href={`/collections/${cat.slug}`}
-                        className={`inline-flex items-center gap-1 ${navLinkClass(isCatActive)}`}
-                      >
-                        <span>{cat.navbarAlias || cat.title}</span>
-                        <ChevronDown
-                          size={13}
-                          className="transition-transform duration-300 ease-out group-hover:rotate-180 shrink-0"
-                        />
-                      </Link>
-                      <div className="opacity-0 invisible translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-200 ease-out absolute top-full left-0 min-w-[220px] bg-white text-brandText py-2 shadow-xl border-t-2 border-accent z-50">
-                        <Link
-                          href={`/collections/${cat.slug}`}
-                          className="block px-4 py-2 text-xs font-bold uppercase tracking-wider text-accent border-b border-cardBorder transition-all duration-200 hover:bg-pageBg hover:pl-5"
-                        >
-                          All {cat.title}
-                        </Link>
-                        {subCats.map((sub) => (
+              return (
+                <div
+                  className="group h-full flex items-center"
+                  onMouseEnter={() => {
+                    setShopMenuOpen(true);
+                    if (!activeMegaSlug && megaGroups[0]) {
+                      setActiveMegaSlug(megaGroups[0].slug);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    setShopMenuOpen(false);
+                    setHoveredSubCat(null);
+                  }}
+                >
+                  <Link
+                    href="/collections/all"
+                    onClick={() => setShopMenuOpen(false)}
+                    className={`inline-flex items-center gap-1 ${navLinkClass(isShopActive)}`}
+                  >
+                    <span>Shop All</span>
+                    <ChevronDown
+                      size={14}
+                      className={`transition-transform duration-300 ease-out shrink-0 ${
+                        shopMenuOpen ? 'rotate-180' : 'group-hover:rotate-180'
+                      }`}
+                    />
+                  </Link>
+
+                  {megaGroups.length > 0 && currentGroup && (
+                    <div
+                      className={`absolute left-0 right-0 top-full before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3 bg-pageBg text-brandText border-t-2 border-b border-gold/50 shadow-2xl z-50 transition-all duration-200 ease-out ${
+                        shopMenuOpen
+                          ? 'opacity-100 visible translate-y-0 pointer-events-auto'
+                          : 'opacity-0 invisible translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:pointer-events-auto'
+                      }`}
+                    >
+                      <div className="max-w-site mx-auto grid grid-cols-[220px_1fr_270px] min-h-[340px]">
+                        {/* Left Rail: Category Group Tabs */}
+                        <div className="bg-cardBg border-r border-cardBorder p-4 flex flex-col justify-between">
+                          <div>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brandMuted px-2.5 mb-2">
+                              Browse By
+                            </p>
+                            <div className="flex flex-col gap-1">
+                              {megaGroups.map((group) => {
+                                const isSel = group.slug === currentGroup.slug;
+                                const subCount = navCategories.filter(
+                                  (s) => s.parentSlug === group.slug && s.showInNavbar !== false
+                                ).length;
+                                return (
+                                  <Link
+                                    key={group.id}
+                                    href={`/collections/${group.slug}`}
+                                    onMouseEnter={() => {
+                                      setActiveMegaSlug(group.slug);
+                                      setHoveredSubCat(null);
+                                    }}
+                                    onClick={() => setShopMenuOpen(false)}
+                                    className={`flex items-center justify-between px-3 py-2.5 text-[13px] rounded-r transition-all ${
+                                      isSel
+                                        ? 'bg-white text-accent font-bold border-l-[3px] border-accent shadow-sm'
+                                        : 'text-brandText hover:bg-white/60 hover:text-accent border-l-[3px] border-transparent'
+                                    }`}
+                                  >
+                                    <span>{group.navbarAlias || group.title}</span>
+                                    <span
+                                      className={`text-[11px] ${
+                                        isSel ? 'text-accent' : 'text-brandMuted'
+                                      }`}
+                                    >
+                                      {subCount}
+                                    </span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </div>
+
                           <Link
-                            key={sub.id}
-                            href={`/collections/${sub.slug}`}
-                            className="block px-4 py-2 text-sm transition-all duration-200 hover:bg-pageBg hover:text-accent hover:pl-5"
+                            href="/collections/all"
+                            onClick={() => setShopMenuOpen(false)}
+                            className="mt-4 mx-1 py-2 px-3 bg-headerBg hover:bg-accent text-white text-xs font-bold tracking-wider uppercase text-center rounded-[2px] transition-colors"
                           >
-                            {sub.navbarAlias || sub.title}
+                            View All Rugs &rarr;
                           </Link>
-                        ))}
+                        </div>
+
+                        {/* Center Panel: Visual Subcategory Cards */}
+                        <div className="p-6 flex flex-col justify-between bg-pageBg">
+                          <div>
+                            <div className="flex items-baseline justify-between border-b border-cardBorder pb-3 mb-4">
+                              <div>
+                                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold block">
+                                  Bhadohi Looms Collection
+                                </span>
+                                <h3 className="font-serif text-2xl font-bold text-brandText">
+                                  Shop by {currentGroup.navbarAlias || currentGroup.title}
+                                </h3>
+                              </div>
+                              <Link
+                                href={`/collections/${currentGroup.slug}`}
+                                onClick={() => setShopMenuOpen(false)}
+                                className="text-xs font-bold text-accent hover:underline"
+                              >
+                                Explore {currentGroup.navbarAlias || currentGroup.title} &rarr;
+                              </Link>
+                            </div>
+
+                            <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5">
+                              {currentSubs.map((sub) => {
+                                const isActiveSub = hoveredSubCat?.slug === sub.slug;
+                                const hint = sizeHints[sub.slug];
+                                return (
+                                  <Link
+                                    key={sub.id}
+                                    href={`/collections/${sub.slug}`}
+                                    onMouseEnter={() => setHoveredSubCat(sub)}
+                                    onClick={() => setShopMenuOpen(false)}
+                                    className={`flex items-center gap-3 p-2 rounded border transition-all ${
+                                      isActiveSub
+                                        ? 'bg-white border-gold shadow-md -translate-y-[1px]'
+                                        : 'bg-white/80 border-cardBorder hover:bg-white hover:border-gold/70'
+                                    }`}
+                                  >
+                                    <img
+                                      src={sub.image || ASSETS.fallbackCarpet}
+                                      alt={sub.title}
+                                      className="w-11 h-11 object-cover rounded-[2px] border border-cardBorder shrink-0 bg-cardBg"
+                                      onError={(e) => {
+                                        (e.currentTarget as HTMLImageElement).src =
+                                          ASSETS.fallbackCarpet;
+                                      }}
+                                    />
+                                    <div className="min-w-0">
+                                      <span className="block text-[13px] font-semibold text-brandText truncate">
+                                        {sub.navbarAlias || sub.title}
+                                      </span>
+                                      <span className="block text-[11px] text-brandMuted truncate">
+                                        {hint || `${sub.count} designs`}
+                                      </span>
+                                    </div>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="mt-5 pt-3 border-t border-cardBorder flex items-center justify-between text-[11px] text-brandMuted">
+                            <span>Handcrafted in Bhadohi &bull; 30-Day Home Trial</span>
+                            <Link
+                              href="/pages/size-guide"
+                              onClick={() => setShopMenuOpen(false)}
+                              className="font-semibold text-accent hover:underline"
+                            >
+                              Not sure of size? Open Size Guide &rarr;
+                            </Link>
+                          </div>
+                        </div>
+
+                        {/* Right Panel: Live Editorial Spotlight Card */}
+                        {spotlight && (
+                          <div className="p-5 bg-cardBg/70 border-l border-cardBorder flex flex-col">
+                            <Link
+                              href={`/collections/${spotlight.slug}`}
+                              onClick={() => setShopMenuOpen(false)}
+                              className="group/card relative flex-1 min-h-[260px] rounded overflow-hidden border border-frameBorder shadow-md block"
+                            >
+                              <img
+                                src={spotlight.image || ASSETS.fallbackCarpet}
+                                alt={spotlight.title}
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).src =
+                                    ASSETS.fallbackCarpet;
+                                }}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#24130b]/90 via-[#24130b]/35 to-transparent" />
+                              <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                                <span className="inline-block text-[10px] font-bold uppercase tracking-[0.14em] text-[#E9DCC5] mb-1">
+                                  Featured Selection
+                                </span>
+                                <h4 className="font-serif text-xl font-bold leading-tight">
+                                  {spotlight.navbarAlias || spotlight.title}
+                                </h4>
+                                <p className="text-[11px] text-white/80 mt-1 line-clamp-2">
+                                  {spotlight.description ||
+                                    'Artisanal rugs woven with pure natural fibers in Bhadohi.'}
+                                </p>
+                                <span className="inline-block mt-2.5 text-[11px] font-bold uppercase tracking-wider text-gold group-hover/card:underline">
+                                  Browse Collection &rarr;
+                                </span>
+                              </div>
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  );
-                }
+                  )}
+                </div>
+              );
+            })()}
 
-                return (
-                  <Link
-                    key={cat.id}
-                    href={`/collections/${cat.slug}`}
-                    className={navLinkClass(isCatActive)}
-                  >
-                    {cat.navbarAlias || cat.title}
-                  </Link>
-                );
-              })}
+            <Link
+              href="/pages/custom-rugs"
+              className={navLinkClass(pathname === '/pages/custom-rugs')}
+            >
+              Custom Rugs
+            </Link>
 
             <Link
               href="/blogs/news"
@@ -523,7 +699,7 @@ export const Header: React.FC = () => {
                   <div key={c.id} className="flex flex-col">
                     <Link
                       href={`/collections/${c.slug}`}
-                      className="text-sm pl-3.5 text-brandMuted py-1 border-b border-[#f0ece6]"
+                      className="text-sm font-semibold pl-2 text-brandText py-1.5 border-b border-[#f0ece6]"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       {c.navbarAlias || c.title}
@@ -542,6 +718,13 @@ export const Header: React.FC = () => {
                       ))}
                   </div>
                 ))}
+              <Link
+                href="/pages/custom-rugs"
+                className="text-sm font-semibold py-1.5 border-b border-[#f0ece6] text-accent"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Custom Rugs
+              </Link>
               <Link
                 href="/blogs/news"
                 className="text-sm font-semibold py-1.5 border-b border-[#f0ece6]"

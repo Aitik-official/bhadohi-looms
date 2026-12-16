@@ -31,6 +31,12 @@ export async function PATCH(
       'image',
       'flatLayImage',
       'macroImage',
+      'psft',
+      'texture',
+      'pileThickness',
+      'careInstructions',
+      'shippingDetails',
+      'additionalInfo',
     ];
     for (const key of stringFields) {
       if (key in raw) {
@@ -62,7 +68,7 @@ export async function PATCH(
       }
     }
 
-    const stringArrayFields = ['colors', 'gallery', 'description'];
+    const stringArrayFields = ['colors', 'gallery', 'description', 'categorySlugs', 'tags', 'highlights'];
     for (const key of stringArrayFields) {
       if (key in raw) {
         if (!Array.isArray(raw[key]) || !raw[key].every((v: unknown) => typeof v === 'string')) {
@@ -70,6 +76,23 @@ export async function PATCH(
         }
         updates[key] = raw[key];
       }
+    }
+
+    if ('sizes' in raw) {
+      if (!Array.isArray(raw.sizes)) {
+        return NextResponse.json({ error: 'Invalid array value for sizes' }, { status: 400 });
+      }
+      const cleanSizes = raw.sizes
+        .filter((s: unknown) => s && typeof s === 'object')
+        .map((s: Record<string, unknown>) => ({
+          label: String(s.label || '').trim(),
+          price: Number(s.price),
+          ...(s.compareAtPrice !== undefined && s.compareAtPrice !== '' && Number(s.compareAtPrice) > 0
+            ? { compareAtPrice: Number(s.compareAtPrice) }
+            : {}),
+        }))
+        .filter((s: { label: string; price: number }) => s.label && Number.isFinite(s.price) && s.price > 0);
+      updates.sizes = cleanSizes;
     }
 
     if (Object.keys(updates).length === 0) {

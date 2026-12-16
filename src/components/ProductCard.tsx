@@ -61,7 +61,7 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
             className="object-cover opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:scale-105"
             onError={() => setFlatSrc(ASSETS.fallbackCarpet)}
           />
-          <span className="absolute bottom-12 left-2.5 bg-white/90 text-brandText text-[10px] font-semibold px-2 py-0.5 rounded-[2px] opacity-0 group-hover:opacity-100 transition-opacity z-10">
+          <span className="absolute bottom-2.5 left-2.5 bg-white/90 text-brandText text-[10px] font-semibold px-2 py-0.5 rounded-[2px] opacity-0 group-hover:opacity-100 transition-opacity z-10">
             Flat-Lay View
           </span>
         </Link>
@@ -108,27 +108,6 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
           >
             {copied ? <Check size={14} /> : <Share2 size={14} />}
           </button>
-        </div>
-
-        <div className="absolute left-2.5 right-2.5 bottom-2.5 opacity-0 translate-y-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 z-20">
-          {product.colors.length > 1 ? (
-            <button
-              type="button"
-              onClick={() => setQuickViewProduct(product)}
-              className="w-full bg-headerBg hover:bg-accent text-white py-2.5 px-3 text-xs font-bold tracking-wider rounded-[2px]"
-            >
-              SELECT OPTIONS
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={!product.inStock}
-              onClick={() => addToCart(product)}
-              className="w-full bg-headerBg hover:bg-accent disabled:bg-neutral-400 text-white py-2.5 px-3 text-xs font-bold tracking-wider rounded-[2px]"
-            >
-              {product.inStock ? 'ADD TO CART' : 'OUT OF STOCK'}
-            </button>
-          )}
         </div>
       </div>
 
