@@ -209,7 +209,7 @@ export const Footer: React.FC = () => {
               placeholder="Your email address..."
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 px-3 py-2.5 border border-frameBorder bg-white text-sm outline-none"
+              className="flex-1 min-w-0 px-3 py-2.5 border border-frameBorder bg-white text-sm outline-none"
             />
             <button
               type="submit"

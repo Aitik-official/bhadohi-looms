@@ -114,9 +114,9 @@ export default function AccountPage() {
       </div>
       <div className="fringe-divider" />
 
-      <div className="max-w-site mx-auto px-6 pt-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
         <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
-          <div className="flex gap-2 overflow-x-auto">
+          <div className="flex gap-2 overflow-x-auto max-w-full pb-1">
             {[
               { key: 'overview' as const, label: 'Overview', icon: <UserIcon size={14} /> },
               { key: 'orders' as const, label: `Orders (${orders.length})`, icon: <Package size={14} /> },

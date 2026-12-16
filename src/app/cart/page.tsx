@@ -122,7 +122,7 @@ export default function CartPage() {
         ) : (
           <div className="space-y-6">
             {/* Stepper */}
-            <div className="grid grid-cols-3 gap-2 max-w-2xl mx-auto text-center text-xs font-bold">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 max-w-2xl mx-auto text-center text-[11px] sm:text-xs font-bold">
               {[
                 { key: 'bag' as const, label: '1. Bag & Coupon' },
                 { key: 'address' as const, label: '2. Shipping Address' },
@@ -149,17 +149,17 @@ export default function CartPage() {
                   {cart.map((line) => (
                     <div
                       key={`${line.product.id}-${line.color}-${line.size}-${Boolean(line.isSwatch)}`}
-                      className="flex items-center gap-4 p-5 border-b border-[#f0ece6]"
+                      className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 p-4 sm:p-5 border-b border-[#f0ece6]"
                     >
                       <img
                         src={line.product.image}
                         alt={line.product.title}
-                        className="w-20 h-24 object-cover"
+                        className="w-16 h-20 sm:w-20 sm:h-24 object-cover shrink-0"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src = ASSETS.fallbackCarpet;
                         }}
                       />
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <Link
                           href={`/products/${line.product.slug}`}
                           className="font-bold text-[15px] hover:text-accent"

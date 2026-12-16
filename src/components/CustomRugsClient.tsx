@@ -304,7 +304,7 @@ export function CustomRugsClient({
               <strong className="text-brandText">zero extra customization fees</strong>.
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 pt-1">
               {[
                 { icon: <SwatchBook size={15} />, label: 'Free CAD Mock-up' },
                 { icon: <Ruler size={15} />, label: 'Any Size & Shape' },
@@ -350,7 +350,7 @@ export function CustomRugsClient({
                 <p className="text-xs text-white/80">{activeGallery.subtitle}</p>
               </div>
             </div>
-            <div className="grid grid-cols-6 gap-2 mt-2.5">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-2.5">
               {GALLERY_PIECES.map((item, idx) => (
                 <button
                   key={item.title}
@@ -387,7 +387,7 @@ export function CustomRugsClient({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
           {ATELIER_STAGES.map((st, idx) => {
             const active = stageIdx === idx;
             return (

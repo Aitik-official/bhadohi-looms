@@ -209,7 +209,7 @@ export const Header: React.FC = () => {
           scrolled ? 'bg-bannerBg/95 shadow-md' : 'bg-bannerBg shadow-sm'
         }`}
       >
-        <div className="w-full max-w-site mx-auto px-6 flex items-center justify-between gap-5 relative">
+        <div className="w-full max-w-site mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-5 relative">
           <button
             type="button"
             className="lg:hidden text-brandText transition-transform duration-200 hover:scale-110 active:scale-95"
@@ -669,7 +669,7 @@ export const Header: React.FC = () => {
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-[300px] h-full bg-white text-brandText p-5 overflow-y-auto"
+            className="w-[300px] max-w-[85vw] h-full bg-white text-brandText p-5 overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center font-bold pb-3.5 border-b border-cardBorder mb-3">

@@ -166,7 +166,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
 
   return (
     <div>
-      <div className="max-w-site mx-auto px-6 py-4 text-xs text-brandMuted">
+      <div className="max-w-site mx-auto px-4 sm:px-6 py-4 text-xs text-brandMuted">
         <Link href="/" className="hover:text-accent">
           Home
         </Link>{' '}
@@ -177,9 +177,9 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
         / <span>{product.title}</span>
       </div>
 
-      <section className="max-w-site mx-auto px-6 pb-10 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-11 items-start">
+      <section className="max-w-site mx-auto px-4 sm:px-6 pb-10 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-7 lg:gap-x-11 lg:gap-y-5 items-start">
         {/* Gallery */}
-        <div>
+        <div className="lg:col-start-1 lg:row-start-1">
           <div className="relative aspect-[4/3] sm:aspect-[4/5] lg:aspect-auto lg:h-[clamp(320px,calc(100svh-275px),480px)] bg-cardBg border border-cardBorder overflow-hidden mb-2.5">
             <Image
               src={activeImage}
@@ -204,7 +204,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               </span>
             )}
           </div>
-          <div className="grid grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
             {galleryItems.map((item, idx) => (
               <button
                 key={idx}
@@ -230,12 +230,12 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
         </div>
 
         {/* Buy Box */}
-        <div>
+        <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
           <div className="text-xs uppercase tracking-wider text-accent font-semibold mb-1">
             {product.material || 'Wool'} &bull; {product.weave || 'Hand-Knotted'} &bull;{' '}
             {product.room || 'Living Room'}
           </div>
-          <h1 className="text-[26px] font-bold uppercase mb-2.5">{product.title}</h1>
+          <h1 className="text-xl sm:text-2xl md:text-[26px] font-bold uppercase mb-2.5">{product.title}</h1>
 
           <div className="flex items-center gap-3 flex-wrap mb-3.5 text-[13px]">
             <div className="flex gap-0.5">
@@ -516,9 +516,12 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               Copy Link
             </button>
           </div>
+        </div>
 
+        {/* Left Column Below Gallery: Craftsmanship Specs, Badges & Concierge */}
+        <div className="lg:col-start-1 lg:row-start-2 flex flex-col gap-4">
           {/* Craftsmanship Spec Tiles (2x3 Heritage Grid) */}
-          <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {[
               {
                 label: 'Rate / Sq.Ft.',
@@ -545,7 +548,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           </div>
 
           {/* Atelier Promise Badges */}
-          <div className="mt-3.5 flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             {(product.highlights && product.highlights.length > 0
               ? product.highlights.slice(0, 4)
               : ['Customized', 'Easy Maintenance', 'Free Delivery']
@@ -567,7 +570,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           </div>
 
           {/* Walnut Atelier Concierge Banner */}
-          <div className="mt-4 bg-headerBg text-white border border-gold/40 p-4 rounded-[2px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div className="bg-headerBg text-white border border-gold/40 p-4 rounded-[2px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div>
               <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-gold">
                 Bhadohi Atelier Concierge
@@ -1033,7 +1036,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
       {/* Sticky Add-to-Cart Bar */}
       {showSticky && (
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-frameBorder shadow-2xl py-2.5 z-30">
-          <div className="max-w-site mx-auto px-6 flex items-center justify-between gap-4">
+          <div className="max-w-site mx-auto px-4 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-4">
             <div className="hidden md:flex items-center gap-3">
               <img src={product.image} alt={product.title} className="w-11 h-12 object-cover" />
               <div>
@@ -1043,12 +1046,12 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                 </span>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 w-full md:w-auto justify-between">
+            <div className="flex items-center gap-2 w-full md:w-auto justify-between">
               <select
                 value={selectedColor}
                 onChange={(e) => setSelectedColor(e.target.value)}
                 aria-label="Select Color"
-                className="h-[34px] px-2.5 border border-frameBorder text-xs"
+                className="h-[36px] min-w-0 flex-1 md:flex-initial px-2.5 border border-frameBorder text-xs bg-white"
               >
                 {product.colors.map((c) => (
                   <option key={c} value={c}>
@@ -1058,7 +1061,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               </select>
               <button
                 type="button"
-                className="btn-dark py-2 px-5 text-xs"
+                className="btn-dark py-2 px-4 sm:px-5 text-xs shrink-0"
                 onClick={() =>
                   addToCart(
                     product,

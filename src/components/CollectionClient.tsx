@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ChevronDown, ChevronRight, Grid, LayoutGrid, List, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Grid, LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
 import { CategoryItem, ProductItem, ASSETS } from '@/data/catalog';
 import { ProductCard } from '@/components/ProductCard';
 import { useStore } from '@/context/StoreContext';
@@ -65,6 +65,17 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
   const [page, setPage] = useState(1);
   const [availOpen, setAvailOpen] = useState(true);
   const [priceOpen, setPriceOpen] = useState(true);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    (inStockOnly !== null ? 1 : 0) +
+    (selectedColor ? 1 : 0) +
+    (selectedSize ? 1 : 0) +
+    (selectedMaterial ? 1 : 0) +
+    (selectedWeave ? 1 : 0) +
+    (selectedRoom ? 1 : 0) +
+    (selectedTag ? 1 : 0) +
+    (minPrice > 0 || maxPrice !== null ? 1 : 0);
 
   const activeCategory = categories.find((c) => c.slug === slug);
 
@@ -185,8 +196,8 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
       <div className="fringe-divider" />
 
       {/* Main 2-Column Layout */}
-      <section className="max-w-site mx-auto px-6 py-6 md:py-8 pb-12 grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-8 items-start">
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pr-2">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-5 md:py-8 pb-12 grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-6 lg:gap-8 items-start">
+        <aside className="hidden lg:flex flex-col gap-5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pr-2">
           <div className="flex">
             <input
               type="text"
@@ -507,25 +518,58 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
         </aside>
 
         {/* Right Grid */}
-        <div>
+        <div className="min-w-0">
+          {/* Mobile Search & Filter Trigger */}
+          <div className="flex lg:hidden gap-2 mb-4">
+            <div className="flex flex-1 min-w-0">
+              <input
+                type="text"
+                placeholder="Search rugs, material, weave..."
+                value={searchText}
+                onChange={(e) => {
+                  setSearchText(e.target.value);
+                  setPage(1);
+                }}
+                className="flex-1 min-w-0 px-3 py-2 border border-frameBorder bg-white text-xs outline-none"
+              />
+              <button
+                type="button"
+                aria-label="Search"
+                className="bg-accent text-white w-9 flex items-center justify-center shrink-0"
+              >
+                <Search size={15} />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-frameBorder text-xs font-bold text-brandText shrink-0"
+            >
+              <SlidersHorizontal size={14} className="text-accent" />
+              <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+            </button>
+          </div>
+
           <div className="flex justify-between items-center pb-4 mb-4 border-b border-cardBorder flex-wrap gap-3">
             <span className="text-[13px] font-semibold text-brandMuted">
               {filtered.length} products
             </span>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-4 flex-wrap">
               <div className="flex gap-1.5">
                 {[
-                  { key: 'list' as const, icon: <List size={16} /> },
-                  { key: 2 as const, icon: <Grid size={16} /> },
-                  { key: 3 as const, icon: <LayoutGrid size={16} /> },
-                  { key: 4 as const, icon: <span className="text-xs font-bold">4</span> },
+                  { key: 'list' as const, icon: <List size={16} />, mobile: true },
+                  { key: 2 as const, icon: <Grid size={16} />, mobile: true },
+                  { key: 3 as const, icon: <LayoutGrid size={16} />, mobile: false },
+                  { key: 4 as const, icon: <span className="text-xs font-bold">4</span>, mobile: false },
                 ].map((v) => (
                   <button
                     key={String(v.key)}
                     type="button"
                     onClick={() => setCols(v.key)}
-                    className={`w-8 h-8 border flex items-center justify-center ${
+                    className={`w-8 h-8 border items-center justify-center ${
+                      v.mobile ? 'flex' : 'hidden md:flex'
+                    } ${
                       cols === v.key
                         ? 'bg-headerBg text-white border-headerBg'
                         : 'bg-white border-cardBorder'
@@ -536,13 +580,13 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                 ))}
               </div>
 
-              <div className="flex items-center gap-2 text-[13px]">
-                <label htmlFor="sortSelect">Sort by:</label>
+              <div className="flex items-center gap-2 text-xs sm:text-[13px]">
+                <label htmlFor="sortSelect" className="hidden sm:inline">Sort by:</label>
                 <select
                   id="sortSelect"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="px-3 py-1.5 border border-frameBorder bg-white text-[13px]"
+                  className="px-2.5 sm:px-3 py-1.5 border border-frameBorder bg-white text-xs sm:text-[13px]"
                 >
                   <option value="az">Alphabetically, A-Z</option>
                   <option value="za">Alphabetically, Z-A</option>
@@ -606,34 +650,272 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
             </div>
           )}
 
-          {totalPages > 1 && (
-            <div className="flex justify-center gap-2 mt-9">
-              {Array.from({ length: totalPages }).map((_, i) => (
+          {totalPages > 1 && (() => {
+            const pagesToShow: (number | 'ellipsis')[] = [];
+            for (let p = 1; p <= totalPages; p += 1) {
+              if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+                pagesToShow.push(p);
+              } else if (pagesToShow[pagesToShow.length - 1] !== 'ellipsis') {
+                pagesToShow.push('ellipsis');
+              }
+            }
+            return (
+              <div className="flex justify-center flex-wrap gap-1.5 sm:gap-2 mt-9">
+                {pagesToShow.map((item, idx) =>
+                  item === 'ellipsis' ? (
+                    <span
+                      key={`el-${idx}`}
+                      className="w-8 h-9 flex items-center justify-center text-xs text-brandMuted"
+                    >
+                      &hellip;
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setPage(item)}
+                      className={`w-9 h-9 border text-[13px] font-semibold ${
+                        currentPage === item
+                          ? 'bg-headerBg text-white border-headerBg'
+                          : 'bg-white border-frameBorder'
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
                 <button
-                  key={i}
                   type="button"
-                  onClick={() => setPage(i + 1)}
-                  className={`w-9 h-9 border text-[13px] font-semibold ${
-                    currentPage === i + 1
-                      ? 'bg-headerBg text-white border-headerBg'
-                      : 'bg-white border-frameBorder'
-                  }`}
+                  aria-label="Next page"
+                  onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
+                  className="w-9 h-9 border border-frameBorder bg-white flex items-center justify-center"
                 >
-                  {i + 1}
+                  <ChevronRight size={15} />
                 </button>
-              ))}
-              <button
-                type="button"
-                aria-label="Next page"
-                onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
-                className="w-9 h-9 border border-frameBorder bg-white flex items-center justify-center"
-              >
-                <ChevronRight size={15} />
-              </button>
-            </div>
-          )}
+              </div>
+            );
+          })()}
         </div>
       </section>
+
+      {/* Mobile Filters Slide-Over Drawer */}
+      {mobileFiltersOpen && (
+        <div
+          className="fixed inset-0 bg-black/55 z-50 lg:hidden flex"
+          onClick={() => setMobileFiltersOpen(false)}
+        >
+          <div
+            className="w-[310px] max-w-[88vw] h-full bg-pageBg text-brandText p-5 overflow-y-auto flex flex-col gap-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-cardBorder pb-3">
+              <strong className="text-base font-bold">
+                Filter Rugs {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+              </strong>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-label="Close Filters"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Quick Category Pills */}
+            <div className="border-b border-cardBorder pb-4">
+              <h3 className="text-sm font-bold mb-2">Categories</h3>
+              <div className="flex flex-wrap gap-1.5">
+                <Link
+                  href="/collections/all"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className={`px-2.5 py-1 border text-xs ${
+                    slug === 'all' ? 'bg-accent text-white border-accent font-bold' : 'bg-white border-frameBorder'
+                  }`}
+                >
+                  All ({products.length})
+                </Link>
+                {categories
+                  .filter((c) => !c.parentSlug && c.slug !== 'all')
+                  .map((c) => (
+                    <Link
+                      key={c.id}
+                      href={`/collections/${c.slug}`}
+                      onClick={() => setMobileFiltersOpen(false)}
+                      className={`px-2.5 py-1 border text-xs ${
+                        slug === c.slug
+                          ? 'bg-accent text-white border-accent font-bold'
+                          : 'bg-white border-frameBorder'
+                      }`}
+                    >
+                      {c.title}
+                    </Link>
+                  ))}
+              </div>
+            </div>
+
+            {/* Color */}
+            <div className="border-b border-cardBorder pb-4">
+              <h3 className="text-sm font-bold mb-2">Color</h3>
+              <div className="flex flex-wrap gap-2">
+                {COLOR_SWATCHES.map((sw) => (
+                  <button
+                    key={sw.name}
+                    type="button"
+                    onClick={() => {
+                      setSelectedColor(selectedColor === sw.name ? null : sw.name);
+                      setPage(1);
+                    }}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 border text-xs ${
+                      selectedColor === sw.name
+                        ? 'border-accent bg-white font-bold'
+                        : 'border-frameBorder bg-white'
+                    }`}
+                  >
+                    <span
+                      className="w-3 h-3 rounded-full border border-black/15"
+                      style={{ backgroundColor: sw.hex }}
+                    />
+                    <span>{sw.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Size */}
+            <div className="border-b border-cardBorder pb-4">
+              <h3 className="text-sm font-bold mb-2">Carpet Size</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {SIZE_OPTIONS.map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSize(selectedSize === sz ? null : sz);
+                      setPage(1);
+                    }}
+                    className={`px-2.5 py-1 border text-xs ${
+                      selectedSize === sz
+                        ? 'bg-headerBg text-white border-headerBg'
+                        : 'bg-white border-frameBorder'
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Material & Weave */}
+            <div className="border-b border-cardBorder pb-4">
+              <h3 className="text-sm font-bold mb-2">Material</h3>
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {MATERIAL_OPTIONS.map((mat) => (
+                  <button
+                    key={mat}
+                    type="button"
+                    onClick={() => {
+                      setSelectedMaterial(selectedMaterial === mat ? null : mat);
+                      setPage(1);
+                    }}
+                    className={`px-2.5 py-1 border text-xs ${
+                      selectedMaterial === mat
+                        ? 'bg-accent text-white border-accent'
+                        : 'bg-white border-frameBorder'
+                    }`}
+                  >
+                    {mat}
+                  </button>
+                ))}
+              </div>
+              <h3 className="text-sm font-bold mb-2">Weave</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {WEAVE_OPTIONS.map((wv) => (
+                  <button
+                    key={wv}
+                    type="button"
+                    onClick={() => {
+                      setSelectedWeave(selectedWeave === wv ? null : wv);
+                      setPage(1);
+                    }}
+                    className={`px-2.5 py-1 border text-xs ${
+                      selectedWeave === wv
+                        ? 'bg-accent text-white border-accent'
+                        : 'bg-white border-frameBorder'
+                    }`}
+                  >
+                    {wv}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Room */}
+            <div className="border-b border-cardBorder pb-4">
+              <h3 className="text-sm font-bold mb-2">Shop by Room</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {ROOM_OPTIONS.map((rm) => (
+                  <button
+                    key={rm}
+                    type="button"
+                    onClick={() => {
+                      setSelectedRoom(selectedRoom === rm ? null : rm);
+                      setPage(1);
+                    }}
+                    className={`px-2.5 py-1 border text-xs ${
+                      selectedRoom === rm
+                        ? 'bg-accent text-white border-accent'
+                        : 'bg-white border-frameBorder'
+                    }`}
+                  >
+                    {rm}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Availability */}
+            <div className="border-b border-cardBorder pb-4 flex flex-col gap-2 text-xs">
+              <h3 className="text-sm font-bold">Availability</h3>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={inStockOnly === true}
+                  onChange={() => setInStockOnly(inStockOnly === true ? null : true)}
+                />
+                <span>In Stock ({products.filter((p) => p.inStock).length})</span>
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={inStockOnly === false}
+                  onChange={() => setInStockOnly(inStockOnly === false ? null : false)}
+                />
+                <span>Out Of Stock ({products.filter((p) => !p.inStock).length})</span>
+              </label>
+            </div>
+
+            <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  clearAll();
+                  setMobileFiltersOpen(false);
+                }}
+                className="btn-outline py-2 text-xs"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                className="btn-primary py-2 text-xs"
+              >
+                Show ({filtered.length})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -6,6 +6,7 @@
   html {
     scroll-behavior: smooth;
     font-size: 16px;
+    overflow-x: clip;
   }
 
   @media (min-width: 1024px) {
@@ -20,6 +21,7 @@
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1rem;
     line-height: 1.65;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 

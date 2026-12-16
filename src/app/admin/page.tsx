@@ -690,7 +690,7 @@ function AdminDashboardInner() {
                 )}
               </div>
             </div>
-            <table className="w-full table-fixed text-left text-xs">
+            <table className="w-full min-w-[680px] table-fixed text-left text-xs">
               <thead className="bg-pageBg border-b border-cardBorder">
                 <tr>
                   <th className="p-3 w-[36%]">Carpet</th>
@@ -849,7 +849,7 @@ function AdminDashboardInner() {
           {filteredOrders.length === 0 ? (
             <p className="p-8 text-center text-brandMuted">No matching orders found.</p>
           ) : (
-            <table className="w-full table-fixed text-left text-sm">
+            <table className="w-full min-w-[740px] table-fixed text-left text-sm">
               <thead className="bg-pageBg border-b border-cardBorder">
                 <tr>
                   <th className="p-3 w-[13%]">Order ID</th>
@@ -1957,7 +1957,7 @@ function AdminDashboardInner() {
           {customers.length === 0 ? (
             <p className="p-8 text-center text-brandMuted">No registered customers yet.</p>
           ) : (
-            <table className="w-full table-fixed text-left text-xs">
+            <table className="w-full min-w-[680px] table-fixed text-left text-xs">
               <thead className="bg-pageBg border-b border-cardBorder">
                 <tr>
                   <th className="p-3 w-[24%]">Name</th>
@@ -4283,7 +4283,7 @@ function AdminDashboardInner() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-cardBorder p-6"
+            className="bg-white max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-cardBorder p-4 sm:p-6"
           >
             <div className="flex items-center justify-between border-b border-cardBorder pb-3 mb-4 gap-3 flex-wrap">
               <div>
@@ -4374,7 +4374,7 @@ function AdminDashboardInner() {
             </div>
 
             <div className="flex-1 overflow-auto border border-cardBorder mb-4">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[720px] text-left text-xs">
                 <thead className="bg-pageBg border-b border-cardBorder sticky top-0">
                   <tr>
                     <th className="p-2.5">#</th>

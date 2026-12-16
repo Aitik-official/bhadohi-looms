@@ -624,12 +624,12 @@ export function ProductEditorModal({
             {(form.sizes || []).length > 0 && (
               <div className="flex flex-col gap-2 mb-2.5">
                 {(form.sizes || []).map((sv, idx) => (
-                  <div key={`${sv.label}-${idx}`} className="grid grid-cols-[1fr_110px_110px_28px] gap-2 items-center">
+                  <div key={`${sv.label}-${idx}`} className="grid grid-cols-2 sm:grid-cols-[1fr_110px_110px_28px] gap-2 items-center">
                     <input
                       type="text"
                       value={sv.label}
                       onChange={(e) => updateSizeVariant(idx, { label: e.target.value })}
-                      className="p-1.5 border border-frameBorder text-xs"
+                      className="col-span-2 sm:col-span-1 p-1.5 border border-frameBorder text-xs"
                       placeholder="Size label"
                     />
                     <input
@@ -669,13 +669,13 @@ export function ProductEditorModal({
                 ))}
               </div>
             )}
-            <div className="grid grid-cols-[1fr_100px_100px_auto] gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-[1fr_100px_100px_auto] gap-2">
               <input
                 type="text"
                 placeholder="Size (e.g. 8×10 ft)"
                 value={newVariantLabel}
                 onChange={(e) => setNewVariantLabel(e.target.value)}
-                className="p-2 border border-frameBorder text-xs"
+                className="col-span-2 sm:col-span-1 p-2 border border-frameBorder text-xs"
               />
               <input
                 type="number"
