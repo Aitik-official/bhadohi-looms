@@ -38,11 +38,26 @@ export interface CustomerAddress {
   isDefault?: boolean;
 }
 
+export interface CustomerPreferences {
+  orderUpdatesSms: boolean;
+  orderUpdatesWhatsapp: boolean;
+  newsletter: boolean;
+  customLoomAlerts: boolean;
+}
+
 export interface CustomerUser {
   id: string;
   name: string;
   email: string;
   phone: string;
+  alternatePhone?: string;
+  companyName?: string;
+  gstin?: string;
+  preferredContact?: 'whatsapp' | 'email' | 'phone';
+  preferredRoomStyle?: string;
+  preferredCurrency?: string;
+  preferences?: CustomerPreferences;
+  createdAt?: string;
   addresses: CustomerAddress[];
   wishlist?: string[];
 }

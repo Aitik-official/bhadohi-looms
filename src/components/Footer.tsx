@@ -3,9 +3,60 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Facebook, Instagram, Linkedin, Twitter, Phone, Mail, MapPin } from 'lucide-react';
+import {
+  Award,
+  CheckCircle2,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Lock,
+  Mail,
+  MapPin,
+  Phone,
+  RotateCcw,
+  Truck,
+  Twitter,
+} from 'lucide-react';
 import { DEFAULT_FOOTER, DEFAULT_POLICIES, PolicyItem } from '@/data/catalog';
 import { useStore } from '@/context/StoreContext';
+
+const PAYMENT_LOGOS = [
+  {
+    name: 'Visa',
+    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/cards/visa.svg',
+    imgClass: 'w-full h-full object-cover',
+  },
+  {
+    name: 'Mastercard',
+    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/cards/mastercard.svg',
+    imgClass: 'w-full h-full object-cover',
+  },
+  {
+    name: 'UPI',
+    src: 'https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/upi/default.svg',
+    imgClass: 'h-5 w-auto object-contain',
+  },
+  {
+    name: 'RuPay',
+    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/cards/rupay.svg',
+    imgClass: 'w-full h-full object-cover',
+  },
+  {
+    name: 'American Express',
+    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/cards/american-express.svg',
+    imgClass: 'w-full h-full object-cover',
+  },
+  {
+    name: 'Google Pay',
+    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/wallets/google-pay.svg',
+    imgClass: 'w-full h-full object-cover',
+  },
+  {
+    name: 'Apple Pay',
+    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/wallets/apple-pay.svg',
+    imgClass: 'w-full h-full object-cover',
+  },
+];
 
 export const Footer: React.FC = () => {
   const pathname = usePathname();
@@ -56,17 +107,61 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-geometric-pattern bg-footerBg border-t border-cardBorder pt-10 md:pt-12 text-brandText">
-      <div className="max-w-site mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.9fr_0.9fr_1fr_1.3fr] gap-8 pb-8">
-        {/* Col 1 */}
+    <footer className="bg-geometric-pattern bg-footerBg border-t border-cardBorder text-brandText">
+      {/* Heritage Assurance Strip */}
+      <div className="border-b border-frameBorder/70 bg-white/45 backdrop-blur-[2px]">
+        <div className="max-w-site mx-auto px-4 sm:px-6 py-4 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            {
+              icon: Award,
+              title: 'Artisan Certified',
+              desc: 'Genuine Bhadohi hand-knotted & tufted looms',
+            },
+            {
+              icon: Truck,
+              title: 'Insured Express Delivery',
+              desc: 'Protective roll packaging worldwide',
+            },
+            {
+              icon: RotateCcw,
+              title: '30-Day Home Trial',
+              desc: 'Complimentary pickup on standard sizes',
+            },
+            {
+              icon: Lock,
+              title: '256-Bit Secure Checkout',
+              desc: 'UPI, cards, wallets & net banking',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-[3px] bg-headerBg text-gold flex items-center justify-center shrink-0 mt-0.5">
+                  <Icon size={15} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-brandText leading-tight">{item.title}</p>
+                  <p className="text-[11px] text-brandMuted leading-snug mt-0.5">{item.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Main Footer Grid */}
+      <div className="max-w-site mx-auto px-4 sm:px-6 pt-10 md:pt-12 pb-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.9fr_0.95fr_0.9fr_1.45fr] gap-8">
+        {/* Col 1 — Brand Story & Socials */}
         <div>
-          <div className="flex items-center gap-2.5 mb-4">
+          <Link href="/" className="inline-flex items-center gap-2.5 mb-3.5">
             <img src="/logo.svg" alt="Bhadohi Looms" className="h-12 w-auto object-contain" />
-          </div>
+          </Link>
           <p className="text-sm text-brandMuted mb-5 max-w-[320px] leading-relaxed">
             {footer.description}
           </p>
-          <p className="text-sm font-bold mb-2.5">Follow Us</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-brandText mb-2.5">
+            Follow Us
+          </p>
           <div className="flex gap-2">
             {[
               { icon: <Linkedin size={15} />, label: 'LinkedIn', href: footer.linkedin },
@@ -78,7 +173,7 @@ export const Footer: React.FC = () => {
                 key={s.label}
                 href={s.href || `#${s.label.toLowerCase()}`}
                 aria-label={s.label}
-                className="w-[34px] h-[34px] border border-frameBorder bg-white/65 flex items-center justify-center transition-colors hover:bg-accent hover:border-accent hover:text-white"
+                className="w-[34px] h-[34px] rounded-[3px] border border-frameBorder bg-white/75 flex items-center justify-center transition-colors hover:bg-accent hover:border-accent hover:text-white"
               >
                 {s.icon}
               </a>
@@ -86,85 +181,79 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Col 2 */}
+        {/* Col 2 — Curated Collections */}
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-wider mb-4">{t('usefulLinks')}</h4>
+          <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-brandText mb-4 pb-1.5 border-b border-frameBorder/60">
+            {t('usefulLinks')}
+          </h4>
           <ul className="flex flex-col gap-2.5 text-sm text-brandMuted">
             <li>
-              <Link href="/pages/contact" className="hover:text-accent">
-                Contact Us
+              <Link href="/collections/all" className="hover:text-accent transition-colors">
+                Shop All Carpets
               </Link>
             </li>
             <li>
-              <Link href="/collections/wool-rugs" className="hover:text-accent">
+              <Link href="/collections/wool-rugs" className="hover:text-accent transition-colors">
                 Wool Rugs
               </Link>
             </li>
             <li>
-              <Link href="/collections/traditional-rugs" className="hover:text-accent">
+              <Link href="/collections/traditional-rugs" className="hover:text-accent transition-colors">
                 Traditional Rugs
               </Link>
             </li>
             <li>
-              <Link href="/collections/modern-rugs" className="hover:text-accent">
+              <Link href="/collections/modern-rugs" className="hover:text-accent transition-colors">
                 Modern Rugs
               </Link>
             </li>
             <li>
-              <Link href="/collections/hand-knotted-rugs" className="hover:text-accent">
+              <Link href="/collections/hand-knotted-rugs" className="hover:text-accent transition-colors">
                 Hand Knotted Rugs
               </Link>
             </li>
             <li>
-              <Link href="/collections/living-room-rugs" className="hover:text-accent">
+              <Link href="/collections/living-room-rugs" className="hover:text-accent transition-colors">
                 Living Room Rugs
               </Link>
             </li>
           </ul>
         </div>
 
-        {/* Col 3 */}
+        {/* Col 3 — Explore & Client Care */}
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-wider mb-4">{t('quickLinks')}</h4>
+          <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-brandText mb-4 pb-1.5 border-b border-frameBorder/60">
+            {t('quickLinks')}
+          </h4>
           <ul className="flex flex-col gap-2.5 text-sm text-brandMuted">
             <li>
-              <Link href="/" className="hover:text-accent">
-                Home Page
+              <Link href="/pages/custom-rugs" className="hover:text-accent transition-colors">
+                Custom Rugs Atelier
               </Link>
             </li>
             <li>
-              <Link href="/pages/about-us" className="hover:text-accent">
-                About Us
+              <Link href="/pages/size-guide" className="hover:text-accent transition-colors">
+                Carpet Size Guide
               </Link>
             </li>
             <li>
-              <Link href="/collections/all" className="hover:text-accent">
-                Shop Now
-              </Link>
-            </li>
-            <li>
-              <Link href="/pages/wishlist" className="hover:text-accent">
+              <Link href="/pages/wishlist" className="hover:text-accent transition-colors">
                 Wishlist
               </Link>
             </li>
             <li>
-              <Link href="/blogs/news" className="hover:text-accent">
-                Our Blog
-              </Link>
-            </li>
-            <li>
-              <Link href="/track-order" className="hover:text-accent">
+              <Link href="/track-order" className="hover:text-accent transition-colors">
                 Track Your Order
               </Link>
             </li>
             <li>
-              <Link href="/pages/custom-rugs" className="hover:text-accent">
-                Custom Rugs
+              <Link href="/blogs/news" className="hover:text-accent transition-colors">
+                Our Journal
               </Link>
             </li>
             <li>
-              <Link href="/pages/size-guide" className="hover:text-accent">
-                Carpet Size Guide
+              <Link href="/pages/about-us" className="hover:text-accent transition-colors">
+                About Us
               </Link>
             </li>
           </ul>
@@ -172,91 +261,120 @@ export const Footer: React.FC = () => {
 
         {/* Col 4 — Policies */}
         <div>
-          <h4 className="text-sm font-bold uppercase tracking-wider mb-4">Policies</h4>
+          <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-brandText mb-4 pb-1.5 border-b border-frameBorder/60">
+            Policies
+          </h4>
           <ul className="flex flex-col gap-2.5 text-sm text-brandMuted">
             {policies.map((pol) => (
               <li key={pol.slug}>
-                <Link href={`/pages/${pol.slug}`} className="hover:text-accent">
+                <Link href={`/pages/${pol.slug}`} className="hover:text-accent transition-colors">
                   {pol.label}
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/pages/contact" className="hover:text-accent transition-colors">
+                Contact Support
+              </Link>
+            </li>
           </ul>
         </div>
 
-        {/* Col 5 */}
-        <div>
-          <h4 className="text-sm font-bold uppercase tracking-wider mb-4">{t('contactUs')}</h4>
-          <div className="flex items-center gap-2 text-sm text-brandMuted mb-2">
-            <Phone size={15} />
-            <span>{footer.phone}</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-brandMuted mb-2">
-            <Mail size={15} className="shrink-0" />
-            <span>{footer.email}</span>
-          </div>
-          {(footer.address || DEFAULT_FOOTER.address) && (
-            <div className="flex items-start gap-2 text-sm text-brandMuted mb-5">
-              <MapPin size={15} className="shrink-0 mt-1" />
-              <span className="leading-snug">{footer.address || DEFAULT_FOOTER.address}</span>
+        {/* Col 5 — Contact & Framed Newsletter */}
+        <div className="space-y-4">
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-brandText mb-3.5 pb-1.5 border-b border-frameBorder/60">
+              {t('contactUs')}
+            </h4>
+            <div className="space-y-2 text-sm text-brandMuted">
+              <a
+                href={`tel:${footer.phone.replace(/\s+/g, '')}`}
+                className="flex items-center gap-2 hover:text-accent transition-colors"
+              >
+                <Phone size={14} className="text-accent shrink-0" />
+                <span>{footer.phone}</span>
+              </a>
+              <a
+                href={`mailto:${footer.email}`}
+                className="flex items-center gap-2 hover:text-accent transition-colors"
+              >
+                <Mail size={14} className="text-accent shrink-0" />
+                <span className="truncate">{footer.email}</span>
+              </a>
+              {(footer.address || DEFAULT_FOOTER.address) && (
+                <div className="flex items-start gap-2">
+                  <MapPin size={14} className="text-accent shrink-0 mt-1" />
+                  <span className="leading-snug text-xs sm:text-sm">
+                    {footer.address || DEFAULT_FOOTER.address}
+                  </span>
+                </div>
+              )}
             </div>
-          )}
-          <h4 className="text-base font-bold mb-2.5">{t('subscribeNewsletter')}</h4>
-          <form onSubmit={handleSubscribe} className="flex">
-            <input
-              type="email"
-              required
-              placeholder="Your email address..."
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 min-w-0 px-3 py-2.5 border border-frameBorder bg-white text-sm outline-none"
-            />
-            <button
-              type="submit"
-              disabled={status === 'loading'}
-              className="bg-accent text-white px-4 py-2.5 text-sm font-semibold hover:bg-accent-hover"
-            >
-              {status === 'loading' ? '...' : t('subscribeBtn')}
-            </button>
-          </form>
-          {status === 'done' && (
-            <p className="text-xs text-green-700 mt-1.5">Thank you for subscribing!</p>
-          )}
-          {status === 'error' && (
-            <p className="text-xs text-red-700 mt-1.5">Subscription failed. Please try again.</p>
-          )}
+          </div>
+
+          <div className="bg-white/75 border border-frameBorder rounded-[4px] p-3.5 shadow-sm">
+            <h4 className="text-sm font-bold text-brandText">{t('subscribeNewsletter')}</h4>
+            <p className="text-[11px] text-brandMuted mt-0.5 mb-2.5">
+              First access to new loom releases &amp; private atelier previews.
+            </p>
+            <form onSubmit={handleSubscribe} className="flex">
+              <input
+                type="email"
+                required
+                placeholder="Your email address..."
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="flex-1 min-w-0 px-3 py-2 border border-frameBorder bg-white text-xs sm:text-sm rounded-l-[3px] outline-none"
+              />
+              <button
+                type="submit"
+                disabled={status === 'loading'}
+                className="bg-accent text-white px-4 py-2 text-xs sm:text-sm font-semibold rounded-r-[3px] hover:bg-accent-hover transition-colors shrink-0"
+              >
+                {status === 'loading' ? '...' : t('subscribeBtn')}
+              </button>
+            </form>
+            {status === 'done' && (
+              <p className="text-xs text-emerald-800 mt-1.5 inline-flex items-center gap-1">
+                <CheckCircle2 size={12} /> Thank you for subscribing!
+              </p>
+            )}
+            {status === 'error' && (
+              <p className="text-xs text-red-700 mt-1.5">
+                Subscription failed. Please try again.
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="border-t border-frameBorder py-4 text-[13px] text-brandMuted">
-        <div className="max-w-site mx-auto px-6 flex items-center justify-between gap-4 flex-wrap">
-          <p>{footer.copyright}</p>
-          <div className="flex gap-2.5 flex-wrap items-center">
-            {/* VISA */}
-            <span className="h-9 px-3 bg-white border border-cardBorder rounded-[4px] flex items-center justify-center shadow-sm" aria-label="Visa">
-              <svg width="38" height="14" viewBox="0 0 32 11" fill="none">
-                <text x="0" y="10" fill="#1A1F71" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="12" fontStyle="italic">VISA</text>
-              </svg>
+      {/* Bottom Legal & Official Payment Strip */}
+      <div className="border-t border-frameBorder bg-white/35 py-4 text-[13px] text-brandMuted">
+        <div className="max-w-site mx-auto px-4 sm:px-6 lg:pr-16 flex flex-col md:flex-row items-center justify-between gap-3.5">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 text-xs">
+            <p className="font-medium text-brandText">{footer.copyright}</p>
+            <span className="hidden sm:inline text-frameBorder">|</span>
+            <span>Handcrafted in Bhadohi, Uttar Pradesh</span>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap justify-center">
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-brandMuted mr-1 hidden sm:inline">
+              Accepted Payments
             </span>
-            {/* Mastercard */}
-            <span className="h-9 px-3 bg-white border border-cardBorder rounded-[4px] flex items-center justify-center shadow-sm" aria-label="Mastercard">
-              <svg width="30" height="19" viewBox="0 0 26 16" fill="none">
-                <circle cx="9" cy="8" r="6.5" fill="#EB001B" />
-                <circle cx="17" cy="8" r="6.5" fill="#F79E1B" fillOpacity="0.88" />
-              </svg>
-            </span>
-            {/* UPI */}
-            <span className="h-9 px-3 bg-white border border-cardBorder rounded-[4px] flex items-center justify-center shadow-sm" aria-label="UPI">
-              <img src="/payments/upi.png" alt="UPI" className="h-6 w-auto object-contain" />
-            </span>
-            {/* RuPay */}
-            <span className="h-9 px-3 bg-white border border-cardBorder rounded-[4px] flex items-center justify-center shadow-sm" aria-label="RuPay">
-              <img src="/payments/rupay.png" alt="RuPay" className="h-5 w-auto object-contain" />
-            </span>
-            {/* Apple Pay */}
-            <span className="h-9 px-3 bg-white border border-cardBorder rounded-[4px] flex items-center justify-center shadow-sm" aria-label="Apple Pay">
-              <img src="/payments/apple-pay.png" alt="Apple Pay" className="h-6 w-auto object-contain" />
-            </span>
+            {PAYMENT_LOGOS.map((pay) => (
+              <span
+                key={pay.name}
+                title={pay.name}
+                className="h-8 w-[50px] bg-white border border-cardBorder rounded-[4px] flex items-center justify-center overflow-hidden shadow-sm p-0.5"
+              >
+                <img
+                  src={pay.src}
+                  alt={pay.name}
+                  loading="lazy"
+                  className={pay.imgClass}
+                />
+              </span>
+            ))}
           </div>
         </div>
       </div>

@@ -26,8 +26,8 @@ const config: Config = {
         starRed: '#800D18',
       },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'sans-serif'],
-        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+        sans: ['Poppins', 'sans-serif'],
+        serif: ['Poppins', 'sans-serif'],
       },
       maxWidth: {
         site: '1320px',
