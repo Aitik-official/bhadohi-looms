@@ -40,15 +40,31 @@ const MATERIAL_OPTIONS = ['NZ Wool', 'Wool', 'Silk', 'Wool & Silk', 'Jute', 'Woo
 const WEAVE_OPTIONS = ['Hand-Tufted', 'Hand-Knotted', 'Handwoven', 'Handloom', 'Flatweave'];
 const ROOM_OPTIONS = ['Living Room', 'Bedroom', 'Dining Room', 'Hallway & Entryway', 'Office'];
 
+const COLLECTION_SUMMARIES: Record<string, string> = {
+  all: 'Explore our complete Bhadohi-loomed collection across hand-knotted heirlooms, plush New Zealand wool tufted carpets, and organic jute flatweaves.',
+  'hand-knotted-rugs': 'Heirloom single-knot rugs woven strand by strand on vertical looms for lifelong durability and intricate patina.',
+  'hand-tufted-rugs': 'Plush, dense New Zealand & Indian wool pile backed with organic canvas—ideal comfort underfoot for living rooms and bedrooms.',
+  'hand-woven-rugs': 'Reversible low-profile flatweaves built for dining chairs, coastal warmth, and easy everyday care.',
+  'handloom-rugs': 'Shuttle-loomed solid and subtle tonal textures tailored to calm contemporary interiors.',
+  'wool-rugs': 'Naturally stain-resistant virgin wool carpets that insulate acoustics and bounce back cleanly beneath furniture.',
+  'silk-rugs': 'Hand-spun mulberry & bamboo silk highlights prized for shifting directional sheen in formal salons.',
+  'jute-rugs': 'Braided & handwoven natural plant fibers bringing grounded organic warmth to lounges and studies.',
+  'living-room-rugs': 'Statement weaves proportioned cleanly for 3-seat sofas, sectionals, and coffee table groupings.',
+  'bedroom-rugs': 'Soft-step wool and silk blends scaled to extend comfortably beneath Queen and King beds.',
+  'dining-room-rugs': 'Tight-weave carpets designed for smooth chair pull-out clearance and low-fuss maintenance.',
+  'hallway-entryway-rugs': 'Durable runners and entry pieces framed cleanly with 4–6 inches of visible corridor floor.',
+};
+
 export const CollectionClient: React.FC<Props> = ({ slug, categories, products }) => {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
-  const { formatPrice } = useStore();
+  const initialSize = searchParams.get('size');
+  const { formatPrice, t } = useStore();
 
   const [searchText, setSearchText] = useState(initialQuery);
   const [inStockOnly, setInStockOnly] = useState<boolean | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<string | null>(initialSize);
   const [selectedMaterial, setSelectedMaterial] = useState<string | null>(null);
   const [selectedWeave, setSelectedWeave] = useState<string | null>(null);
   const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
@@ -186,11 +202,44 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
   const currentPage = Math.min(page, totalPages);
   const paginated = filtered.slice((currentPage - 1) * perPage, currentPage * perPage);
 
+  const fallbackAlternatives = useMemo(
+    () =>
+      [...products]
+        .sort(
+          (a, b) =>
+            Number(Boolean(b.isTrending || b.isFeatured)) -
+            Number(Boolean(a.isTrending || a.isFeatured))
+        )
+        .slice(0, 4),
+    [products]
+  );
+
+  const collectionSubtitle =
+    activeCategory?.description?.trim() ||
+    COLLECTION_SUMMARIES[slug] ||
+    'Handcrafted carpets woven in Bhadohi across multiple standard dimensions, materials, and color palettes.';
+
   return (
     <div>
-      <div className="bg-geometric-pattern py-5 md:py-6 text-center">
-        <div className="max-w-site mx-auto px-6">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{activeCategory ? activeCategory.title : 'Products'}</h1>
+      <div className="bg-geometric-pattern py-6 md:py-8 text-center">
+        <div className="max-w-site mx-auto px-4 sm:px-6 space-y-1.5">
+          <span className="inline-block text-[10px] uppercase tracking-[0.2em] font-bold text-accent">
+            Bhadohi Looms Collection
+          </span>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-brandText">
+            {activeCategory ? activeCategory.title : slug === 'all' ? t('allCarpets') : 'Carpets Collection'}
+          </h1>
+          <p className="text-xs sm:text-sm text-brandMuted max-w-2xl mx-auto">
+            {collectionSubtitle}
+          </p>
+          <div className="pt-1 flex items-center justify-center gap-4 text-[11px] font-semibold">
+            <Link href="/pages/size-guide" className="text-accent hover:underline">
+              Need sizing help? Room Size Guide &rarr;
+            </Link>
+            <Link href="/pages/custom-rugs" className="text-brandText hover:text-accent hover:underline">
+              Request Custom Dimensions &rarr;
+            </Link>
+          </div>
         </div>
       </div>
       <div className="fringe-divider" />
@@ -220,14 +269,14 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
 
           {/* Categories */}
           <div className="border-b border-cardBorder pb-4">
-            <h3 className="text-[15px] font-bold mb-2.5">Product Categories</h3>
+            <h3 className="text-[15px] font-bold mb-2.5">{t('productCategories')}</h3>
             <ul className="flex flex-col gap-1.5 text-[13px]">
               <li>
                 <Link
                   href="/collections/all"
                   className={slug === 'all' ? 'text-accent font-bold' : 'text-brandMuted hover:text-accent'}
                 >
-                  All Carpets ({products.length})
+                  {t('allCarpets')} ({products.length})
                 </Link>
               </li>
               {categories
@@ -581,7 +630,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
               </div>
 
               <div className="flex items-center gap-2 text-xs sm:text-[13px]">
-                <label htmlFor="sortSelect" className="hidden sm:inline">Sort by:</label>
+                <label htmlFor="sortSelect" className="hidden sm:inline">{t('sortBy')}</label>
                 <select
                   id="sortSelect"
                   value={sortBy}
@@ -626,11 +675,40 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
           )}
 
           {paginated.length === 0 ? (
-            <div className="text-center py-14 px-5 bg-white border border-cardBorder flex flex-col items-center gap-3.5">
-              <p>No carpets match your selected filters.</p>
-              <button type="button" className="btn-primary" onClick={clearAll}>
-                Clear All Filters
-              </button>
+            <div className="space-y-8">
+              <div className="text-center py-10 px-6 bg-white border border-cardBorder rounded-[4px] flex flex-col items-center gap-3">
+                <h2 className="text-xl font-bold text-brandText">
+                  No Carpets Match Your Current Selection
+                </h2>
+                <p className="text-xs sm:text-sm text-brandMuted max-w-md">
+                  Try clearing one or more active filters, browse our full catalog, or commission an
+                  exact custom weave &amp; dimension directly from our Bhadohi looms.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2.5 pt-1">
+                  <button type="button" className="btn-primary text-xs px-5 py-2.5" onClick={clearAll}>
+                    {t('clearAll')}
+                  </button>
+                  <Link href="/collections/all" className="btn-outline text-xs px-4 py-2.5">
+                    {t('browseAllCarpets')}
+                  </Link>
+                  <Link href="/pages/custom-rugs" className="btn-dark text-xs px-4 py-2.5">
+                    Request Custom Size
+                  </Link>
+                </div>
+              </div>
+
+              {fallbackAlternatives.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-bold text-brandText mb-3">
+                    Popular Weaves in This Collection
+                  </h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {fallbackAlternatives.map((p) => (
+                      <ProductCard key={p.id} product={p} />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div

@@ -34,6 +34,7 @@ import {
   TEXTURE_SWATCH_PRICE,
 } from '@/data/catalog';
 import { useStore } from '@/context/StoreContext';
+import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 import { ProductCard } from '@/components/ProductCard';
 
 interface Props {
@@ -43,7 +44,8 @@ interface Props {
 
 export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
   const router = useRouter();
-  const { addToCart, toggleWishlist, wishlist, formatPrice } = useStore();
+  const { addToCart, toggleWishlist, wishlist, formatPrice, currencies, t } = useStore();
+  const inrRate = currencies.find((c) => c.code === 'INR')?.rateFromUsd || 84;
 
   const sizeOptions =
     product.sizes && product.sizes.length > 0
@@ -320,7 +322,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           {/* Color Selector */}
           <div className="mb-4">
             <label className="block text-[13px] mb-2">
-              Color: <strong>{selectedColor}</strong>
+              {t('colorLabel')}: <strong>{selectedColor}</strong>
             </label>
             <div className="flex gap-2">
               {product.colors.map((c) => (
@@ -404,7 +406,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               }
               className="w-full py-3 bg-[#e9e6e1] border border-frameBorder text-sm font-bold uppercase hover:bg-accent hover:text-white hover:border-accent transition-colors"
             >
-              {product.inStock ? 'Add To Cart' : 'Out Of Stock'}
+              {product.inStock ? t('addToCart') : t('outOfStock')}
             </button>
             <button
               type="button"
@@ -423,7 +425,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               }}
               className="btn-dark w-full"
             >
-              BUY IT NOW
+              {t('buyItNow')}
             </button>
             <button
               type="button"
@@ -440,7 +442,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               }
               className="btn-outline w-full text-xs py-2.5"
             >
-              <Layers size={14} /> Order a 12×12&quot; Texture Swatch ({formatPrice(TEXTURE_SWATCH_PRICE)})
+              <Layers size={14} /> {t('orderSwatch')} ({formatPrice(TEXTURE_SWATCH_PRICE)})
             </button>
           </div>
 
@@ -525,7 +527,15 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
             {[
               {
                 label: 'Rate / Sq.Ft.',
-                value: product.psft ? product.psft : formatPrice(perSqFt),
+                value: (() => {
+                  if (!product.psft) return `${formatPrice(perSqFt)} / SQFT`;
+                  const match = product.psft.match(/[\d,.]+/);
+                  const numericInr = match ? Number(match[0].replace(/,/g, '')) : NaN;
+                  if (Number.isFinite(numericInr) && numericInr > 0) {
+                    return `${formatPrice(numericInr / inrRate)} / SQFT`;
+                  }
+                  return product.psft;
+                })(),
               },
               { label: 'Fiber Material', value: product.material || 'Wool' },
               { label: 'Weave Craft', value: product.weave || 'Hand-Tufted' },
@@ -1038,7 +1048,12 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-frameBorder shadow-2xl py-2.5 z-30">
           <div className="max-w-site mx-auto px-4 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-4">
             <div className="hidden md:flex items-center gap-3">
-              <img src={product.image} alt={product.title} className="w-11 h-12 object-cover" />
+              <img
+                src={optimizeCloudinaryUrl(product.image, 160)}
+                alt={product.title}
+                loading="lazy"
+                className="w-11 h-12 object-cover"
+              />
               <div>
                 <strong className="block text-sm">{product.title}</strong>
                 <span className="text-[13px] text-accent font-bold">

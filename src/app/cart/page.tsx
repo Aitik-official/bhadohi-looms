@@ -86,11 +86,14 @@ export default function CartPage() {
     toggleRugPad,
     removeFromCart,
     clearCart,
+    orderNote,
+    setOrderNote,
     cartCount,
     cartSubtotal,
     currencies,
     currency,
     formatPrice,
+    t,
   } = useStore();
 
   const [step, setStep] = useState<'bag' | 'address' | 'payment'>('bag');
@@ -109,7 +112,8 @@ export default function CartPage() {
   const [catalogProducts, setCatalogProducts] = useState<ProductItem[]>(PRODUCTS);
 
   useEffect(() => {
-    fetch('/api/products')
+    if (wishlist.length === 0) return;
+    fetch(`/api/products?ids=${encodeURIComponent(wishlist.join(','))}`)
       .then((r) => r.json())
       .then((d) => {
         if (Array.isArray(d?.products) && d.products.length > 0) {
@@ -117,7 +121,7 @@ export default function CartPage() {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [wishlist]);
 
   const activeCurrencyObj = useMemo(
     () => currencies.find((c) => c.code === currency) || currencies[0] || DEFAULT_CURRENCIES[0],
@@ -133,14 +137,19 @@ export default function CartPage() {
       .slice(0, 3);
   }, [catalogProducts, wishlist, cart]);
 
+  const inrRate = useMemo(
+    () => currencies.find((c) => c.code === 'INR')?.rateFromUsd || 84,
+    [currencies]
+  );
+
   // Compute estimate aligned with /api/orders server calculation
   const estimatedDiscountBase = useMemo(() => {
     if (appliedPromo === 'WELCOME10') return cartSubtotal * 0.1;
-    if (appliedPromo === 'LOOM500') return Math.min(cartSubtotal, 500 / 84);
+    if (appliedPromo === 'LOOM500') return Math.min(cartSubtotal, 500 / inrRate);
     return 0;
-  }, [appliedPromo, cartSubtotal]);
+  }, [appliedPromo, cartSubtotal, inrRate]);
 
-  const codFeeBase = paymentMethod === 'cod' && step === 'payment' ? 50 / 84 : 0;
+  const codFeeBase = paymentMethod === 'cod' && step === 'payment' ? 50 / inrRate : 0;
   const estimatedFinalBase = Math.max(0, cartSubtotal - estimatedDiscountBase + codFeeBase);
 
   useEffect(() => {
@@ -192,6 +201,7 @@ export default function CartPage() {
           shippingAddress,
           paymentMethod,
           promoCode: appliedPromo || promoCode,
+          orderNote,
           currency,
           items: cart.map((line) => ({
             productId: line.product.id,
@@ -252,7 +262,7 @@ export default function CartPage() {
             Bhadohi Looms • Insured Express Checkout
           </span>
           <h1 className="text-3xl sm:text-4xl font-bold text-brandText">
-            {receipt ? 'Order Confirmed' : 'Shopping Bag & Checkout'}
+            {receipt ? t('orderConfirmed') : t('shoppingBagTitle')}
           </h1>
         </div>
       </div>
@@ -362,9 +372,9 @@ export default function CartPage() {
             {/* Stepper */}
             <div className="grid grid-cols-3 gap-2 max-w-2xl mx-auto text-center text-[11px] sm:text-xs font-bold">
               {[
-                { key: 'bag' as const, label: '1. Bag & Coupon' },
-                { key: 'address' as const, label: '2. Shipping Address' },
-                { key: 'payment' as const, label: '3. Payment & Review' },
+                { key: 'bag' as const, label: t('stepBag') },
+                { key: 'address' as const, label: t('stepAddress') },
+                { key: 'payment' as const, label: t('stepPayment') },
               ].map((s) => {
                 const disabled =
                   (s.key === 'address' && !customer) ||
@@ -768,6 +778,20 @@ export default function CartPage() {
                       />
                     </div>
 
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase text-brandMuted mb-1">
+                        Delivery / Gift / Loom Note (Optional)
+                      </label>
+                      <textarea
+                        rows={2}
+                        maxLength={500}
+                        placeholder="Gate code, preferred delivery window, or special handling instructions..."
+                        value={orderNote}
+                        onChange={(e) => setOrderNote(e.target.value)}
+                        className="w-full p-2.5 border border-frameBorder text-sm rounded-[3px]"
+                      />
+                    </div>
+
                     <div className="flex justify-between pt-2">
                       <button
                         type="button"
@@ -829,7 +853,7 @@ export default function CartPage() {
                         {
                           id: 'cod' as const,
                           label: 'Cash on Delivery (COD)',
-                          sub: `Small carrier COD handling fee applies (+${formatPrice(50 / 84)})`,
+                          sub: `Small carrier COD handling fee applies (+${formatPrice(50 / inrRate)})`,
                         },
                       ].map((pm) => (
                         <label
@@ -1011,7 +1035,7 @@ export default function CartPage() {
                 </div>
 
                 <div className="flex justify-between pt-3 border-t border-cardBorder text-base font-bold text-brandText">
-                  <span>Estimated Total</span>
+                  <span>{t('estimatedTotal')}</span>
                   <span className="text-accent">{formatPrice(estimatedFinalBase)}</span>
                 </div>
 

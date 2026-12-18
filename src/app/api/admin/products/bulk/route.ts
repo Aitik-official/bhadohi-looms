@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { ProductModel } from '@/models/Product';
 import { CategoryModel } from '@/models/Category';
@@ -268,6 +269,7 @@ export async function POST(req: NextRequest) {
       createdCount += 1;
     }
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ createdCount, errors }, { status: 201 });
   } catch (error) {
     return NextResponse.json(

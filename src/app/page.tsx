@@ -14,8 +14,9 @@ import { CategoryModel } from '@/models/Category';
 import { ProductModel } from '@/models/Product';
 import { BlogPostModel } from '@/models/BlogPost';
 import { SiteMediaModel } from '@/models/SiteMedia';
+import { PRODUCT_CARD_PROJECTION } from '@/lib/catalogQueries';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   let categories: CategoryItem[] = CATEGORIES;
@@ -27,7 +28,7 @@ export default async function HomePage() {
     await connectDB();
     const [dbCats, dbProds, dbBlogs, dbMedia] = await Promise.all([
       CategoryModel.find().sort({ homeOrder: 1, createdAt: 1 }).lean(),
-      ProductModel.find().lean(),
+      ProductModel.find({}, PRODUCT_CARD_PROJECTION).lean(),
       BlogPostModel.find().lean(),
       SiteMediaModel.findOne({ key: 'default' }).lean(),
     ]);

@@ -1,5 +1,3 @@
-import * as XLSX from 'xlsx';
-
 export interface ParsedBulkResult {
   rows: Record<string, string>[];
   detectedCurrency: 'INR' | 'USD';
@@ -126,6 +124,7 @@ export async function parseBulkProductFile(file: File): Promise<ParsedBulkResult
   let rows: Record<string, string>[] = [];
 
   if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
+    const XLSX = await import('xlsx');
     const buffer = await file.arrayBuffer();
     const wb = XLSX.read(buffer, { type: 'array' });
     const preferredSheet =
@@ -193,7 +192,8 @@ export async function parseBulkProductFile(file: File): Promise<ParsedBulkResult
 /**
  * Generates and downloads an Excel (.xlsx) bulk-import template with size-based pricing.
  */
-export function downloadBulkExcelTemplate() {
+export async function downloadBulkExcelTemplate() {
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const sampleProducts = [
     {

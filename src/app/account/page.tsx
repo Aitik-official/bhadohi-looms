@@ -98,6 +98,7 @@ export default function AccountPage() {
     wishlist,
     formatPrice,
     setIsCartOpen,
+    t,
   } = useStore();
 
   const [tab, setTab] = useState<AccountTab>('overview');
@@ -248,11 +249,11 @@ export default function AccountPage() {
   }
 
   const navItems: { key: AccountTab; label: string; badge?: number; icon: React.ReactNode }[] = [
-    { key: 'overview', label: 'Account Overview', icon: <Compass size={15} /> },
-    { key: 'orders', label: 'Order History', badge: orders.length, icon: <Package size={15} /> },
-    { key: 'custom', label: 'Custom Loom Quotes', badge: customRequests.length, icon: <Scissors size={15} /> },
-    { key: 'addresses', label: 'Delivery Addresses', badge: customer.addresses.length, icon: <MapPin size={15} /> },
-    { key: 'profile', label: 'Profile Settings', icon: <UserIcon size={15} /> },
+    { key: 'overview', label: t('accountOverview'), icon: <Compass size={15} /> },
+    { key: 'orders', label: t('orderHistory'), badge: orders.length, icon: <Package size={15} /> },
+    { key: 'custom', label: t('customLoomQuotes'), badge: customRequests.length, icon: <Scissors size={15} /> },
+    { key: 'addresses', label: t('deliveryAddresses'), badge: customer.addresses.length, icon: <MapPin size={15} /> },
+    { key: 'profile', label: t('profileSettings'), icon: <UserIcon size={15} /> },
   ];
 
   return (
@@ -294,7 +295,7 @@ export default function AccountPage() {
               }}
               className="btn-outline bg-white/80 py-2.5 px-4 text-xs"
             >
-              <LogOut size={14} /> Sign Out
+              <LogOut size={14} /> {t('signOut')}
             </button>
           </div>
         </div>

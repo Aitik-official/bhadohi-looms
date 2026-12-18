@@ -4,7 +4,7 @@ import { connectDB } from '@/lib/mongodb';
 import { SiteMediaModel } from '@/models/SiteMedia';
 import { CustomRugsClient } from '@/components/CustomRugsClient';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Custom Rugs & Bespoke Loom Atelier | Bhadohi Looms',

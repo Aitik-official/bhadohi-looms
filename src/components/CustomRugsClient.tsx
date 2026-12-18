@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { ASSETS, PolicyFaqItem } from '@/data/catalog';
+import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
 const GALLERY_PIECES = [
@@ -335,7 +336,7 @@ export function CustomRugsClient({
           <div className="bg-white border border-frameBorder p-3.5 shadow-md">
             <div className="relative aspect-[4/3] overflow-hidden bg-cardBg border border-cardBorder">
               <img
-                src={activeGallery.url}
+                src={optimizeCloudinaryUrl(activeGallery.url, 960)}
                 alt={activeGallery.title}
                 className="w-full h-full object-cover transition-all duration-500"
                 onError={(e) => {
@@ -363,7 +364,12 @@ export function CustomRugsClient({
                   }`}
                   aria-label={`View ${item.title}`}
                 >
-                  <img src={item.url} alt={item.title} className="w-full h-full object-cover" />
+                  <img
+                    src={optimizeCloudinaryUrl(item.url, 240)}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
                 </button>
               ))}
             </div>
@@ -443,8 +449,9 @@ export function CustomRugsClient({
           </div>
           <div className="aspect-[4/3] bg-white border border-frameBorder p-2">
             <img
-              src={activeStage.image}
+              src={optimizeCloudinaryUrl(activeStage.image, 760)}
               alt={activeStage.title}
+              loading="lazy"
               className="w-full h-full object-cover"
             />
           </div>

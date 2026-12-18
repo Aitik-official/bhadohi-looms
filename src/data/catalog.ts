@@ -155,6 +155,10 @@ export interface LanguageOption {
 
 export const DEFAULT_CURRENCIES: CurrencyOption[] = [
   { code: 'INR', label: 'India (INR ₹)', symbol: '₹', rateFromUsd: 84 },
+  { code: 'USD', label: 'United States (USD $)', symbol: '$', rateFromUsd: 1 },
+  { code: 'EUR', label: 'Europe (EUR €)', symbol: '€', rateFromUsd: 0.92 },
+  { code: 'GBP', label: 'United Kingdom (GBP £)', symbol: '£', rateFromUsd: 0.79 },
+  { code: 'AED', label: 'UAE (AED د.إ)', symbol: 'AED ', rateFromUsd: 3.67 },
 ];
 
 export const DEFAULT_LANGUAGES: LanguageOption[] = [

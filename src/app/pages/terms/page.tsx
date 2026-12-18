@@ -2,7 +2,7 @@ import { Award, CheckCircle2, FileText } from 'lucide-react';
 import { getPolicyContext } from '@/lib/getPolicy';
 import { PolicyPageLayout } from '@/components/PolicyPageLayout';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function TermsPage() {
   const { policy, allPolicies, supportPhone, supportEmail } = await getPolicyContext('terms');

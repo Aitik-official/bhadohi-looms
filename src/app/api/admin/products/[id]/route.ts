@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { ProductModel } from '@/models/Product';
 import { isAdminRequest, unauthorizedResponse } from '@/lib/adminAuth';
@@ -103,6 +104,7 @@ export async function PATCH(
     if (!updated) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
+    revalidatePath('/', 'layout');
     return NextResponse.json({ product: updated });
   } catch (error) {
     return NextResponse.json(
@@ -126,6 +128,7 @@ export async function DELETE(
     if (!deleted) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true });
   } catch (error) {
     return NextResponse.json(

@@ -74,6 +74,9 @@ const StoreSettingsSchema = new Schema(
   {
     key: { type: String, required: true, unique: true, default: 'default' },
     currencies: { type: [CurrencySchema], default: DEFAULT_CURRENCIES },
+    currenciesVersion: { type: Number, default: 2 },
+    fxLastSyncedAt: { type: Date, default: null },
+    fxSource: { type: String, default: '' },
     languages: { type: [LanguageSchema], default: DEFAULT_LANGUAGES },
     tags: {
       type: [String],

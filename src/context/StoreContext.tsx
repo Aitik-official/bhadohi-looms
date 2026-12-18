@@ -2,10 +2,15 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
+  CATEGORIES,
+  CategoryItem,
   CurrencyOption,
   DEFAULT_CURRENCIES,
+  DEFAULT_FOOTER,
   DEFAULT_LANGUAGES,
+  DEFAULT_POLICIES,
   LanguageOption,
+  PolicyItem,
   ProductItem,
   RUG_PAD_PRICE,
   TEXTURE_SWATCH_PRICE,
@@ -16,6 +21,7 @@ const CART_STORAGE_KEY = 'carpet_haven_cart';
 const WISHLIST_STORAGE_KEY = 'carpet_haven_wishlist';
 const CURRENCY_STORAGE_KEY = 'carpet_haven_currency';
 const LANGUAGE_STORAGE_KEY = 'carpet_haven_language';
+const ORDER_NOTE_STORAGE_KEY = 'carpet_haven_order_note';
 
 export interface CartLine {
   product: ProductItem;
@@ -85,10 +91,16 @@ interface StoreContextValue {
   toggleRugPad: (productId: string, color: string, size: string) => void;
   removeFromCart: (productId: string, color: string, size: string, isSwatch?: boolean) => void;
   clearCart: () => void;
+  orderNote: string;
+  setOrderNote: (note: string) => void;
   cartCount: number;
   cartSubtotal: number;
   currencies: CurrencyOption[];
   languages: LanguageOption[];
+  policies: PolicyItem[];
+  navCategories: CategoryItem[];
+  footerConfig: typeof DEFAULT_FOOTER;
+  announcementText: string;
   currency: string;
   setCurrency: (c: string) => void;
   language: string;
@@ -105,12 +117,17 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [orderNote, setOrderNote] = useState<string>('');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<ProductItem | null>(null);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [currencies, setCurrencies] = useState<CurrencyOption[]>(DEFAULT_CURRENCIES);
   const [languages, setLanguages] = useState<LanguageOption[]>(DEFAULT_LANGUAGES);
+  const [policies, setPolicies] = useState<PolicyItem[]>(DEFAULT_POLICIES);
+  const [navCategories, setNavCategories] = useState<CategoryItem[]>(CATEGORIES);
+  const [footerConfig, setFooterConfig] = useState<typeof DEFAULT_FOOTER>(DEFAULT_FOOTER);
+  const [announcementText, setAnnouncementText] = useState<string>('');
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCIES[0].code);
   const [language, setLanguage] = useState<string>(DEFAULT_LANGUAGES[0].code);
   const [customer, setCustomer] = useState<CustomerUser | null>(null);
@@ -160,6 +177,35 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             : data.languages[0].code
         );
       }
+      if (Array.isArray(data.policies) && data.policies.length > 0) {
+        setPolicies(data.policies);
+      }
+    } catch {
+      // Keep defaults
+    }
+  };
+
+  const refreshSiteChrome = async () => {
+    try {
+      const [catRes, mediaRes] = await Promise.all([
+        fetch('/api/categories'),
+        fetch('/api/media'),
+      ]);
+      if (catRes.ok) {
+        const d = await catRes.json();
+        if (Array.isArray(d.categories) && d.categories.length > 0) {
+          setNavCategories(d.categories);
+        }
+      }
+      if (mediaRes.ok) {
+        const d = await mediaRes.json();
+        if (d?.media?.footer) {
+          setFooterConfig({ ...DEFAULT_FOOTER, ...d.media.footer });
+        }
+        if (d?.media?.announcementText) {
+          setAnnouncementText(d.media.announcementText);
+        }
+      }
     } catch {
       // Keep defaults
     }
@@ -181,12 +227,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (savedCurrency) setCurrency(savedCurrency);
       const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
       if (savedLanguage) setLanguage(savedLanguage);
+      const savedNote = localStorage.getItem(ORDER_NOTE_STORAGE_KEY);
+      if (savedNote) setOrderNote(savedNote);
     } catch {
       // Ignore storage errors
     } finally {
       setHydrated(true);
     }
     refreshStoreSettings();
+    refreshSiteChrome();
     refreshCustomer();
   }, []);
 
@@ -198,6 +247,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // Ignore storage errors
     }
   }, [cart, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(ORDER_NOTE_STORAGE_KEY, orderNote);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [orderNote, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -223,6 +281,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
     } catch {
       // Ignore storage errors
+    }
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language.toLowerCase();
     }
   }, [language, hydrated]);
 
@@ -327,7 +388,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     );
   };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => {
+    setCart([]);
+    setOrderNote('');
+  };
 
   const toggleWishlist = (id: string) => {
     setWishlist((prev) => {
@@ -352,9 +416,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const formatPrice = (price: number) => {
     const active = currencies.find((c) => c.code === currency) || currencies[0] || DEFAULT_CURRENCIES[0];
-    const converted = active.rateFromUsd === 1 ? price : Math.round(price * active.rateFromUsd);
-    const decimals = active.rateFromUsd === 1 ? 2 : 0;
-    return `${active.symbol}${converted.toLocaleString('en-US', {
+    const isWholeCurrency = active.rateFromUsd >= 10 || active.code === 'INR';
+    const converted = isWholeCurrency ? Math.round(price * active.rateFromUsd) : Number((price * active.rateFromUsd).toFixed(2));
+    const decimals = isWholeCurrency ? 0 : 2;
+    const numberLocale = active.code === 'INR' ? 'en-IN' : 'en-US';
+    return `${active.symbol}${converted.toLocaleString(numberLocale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     })}`;
@@ -377,10 +443,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         toggleRugPad,
         removeFromCart,
         clearCart,
+        orderNote,
+        setOrderNote,
         cartCount,
         cartSubtotal,
         currencies,
         languages,
+        policies,
+        navCategories,
+        footerConfig,
+        announcementText,
         currency,
         setCurrency,
         language,

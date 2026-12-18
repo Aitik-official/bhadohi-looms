@@ -10,6 +10,7 @@ const OrderSchema = new Schema(
     paymentMethod: { type: String, default: 'cod' },
     promoCode: { type: String, default: '' },
     discountAmount: { type: Number, default: 0 },
+    orderNote: { type: String, default: '' },
     items: [
       {
         productId: { type: String, required: true },
@@ -27,5 +28,8 @@ const OrderSchema = new Schema(
   },
   { timestamps: true }
 );
+
+OrderSchema.index({ userId: 1, createdAt: -1 });
+OrderSchema.index({ customerEmail: 1, createdAt: -1 });
 
 export const OrderModel = models.Order || model('Order', OrderSchema);

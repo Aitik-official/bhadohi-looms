@@ -14,11 +14,12 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ASSETS, ProductItem, buildDefaultSizes } from '@/data/catalog';
+import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 import { useStore } from '@/context/StoreContext';
 import { ProductCard } from '@/components/ProductCard';
 
 function WishlistItemCard({ product }: { product: ProductItem }) {
-  const { toggleWishlist, addToCart, setQuickViewProduct, formatPrice } = useStore();
+  const { toggleWishlist, addToCart, setQuickViewProduct, formatPrice, t } = useStore();
 
   const sizeOptions = useMemo(
     () =>
@@ -35,9 +36,11 @@ function WishlistItemCard({ product }: { product: ProductItem }) {
   const [selectedSizeIdx, setSelectedSizeIdx] = useState(defaultSizeIdx);
   const [selectedColor, setSelectedColor] = useState(product.colors[0] || 'Brown');
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [hasHovered, setHasHovered] = useState(false);
 
   const activeSize = sizeOptions[selectedSizeIdx] || sizeOptions[0];
-  const flatSrc = product.flatLayImage || product.gallery?.[1] || product.image;
+  const primarySrc = optimizeCloudinaryUrl(product.image, 700);
+  const flatSrc = optimizeCloudinaryUrl(product.flatLayImage || product.gallery?.[1] || product.image, 700);
 
   const handleMoveToCart = () => {
     if (!product.inStock) return;
@@ -47,7 +50,11 @@ function WishlistItemCard({ product }: { product: ProductItem }) {
   };
 
   return (
-    <div className="group bg-white border border-cardBorder rounded-md overflow-hidden flex flex-col transition-all duration-300 hover:border-gold/70 hover:shadow-lg">
+    <div
+      onMouseEnter={() => setHasHovered(true)}
+      onFocus={() => setHasHovered(true)}
+      className="group bg-white border border-cardBorder rounded-md overflow-hidden flex flex-col transition-all duration-300 hover:border-gold/70 hover:shadow-lg"
+    >
       {/* Image */}
       <div className="relative aspect-[4/3] bg-cardBg overflow-hidden">
         {product.discountPercent && (
@@ -63,19 +70,21 @@ function WishlistItemCard({ product }: { product: ProductItem }) {
 
         <Link href={`/products/${product.slug}`} className="block relative w-full h-full">
           <Image
-            src={product.image}
+            src={primarySrc}
             alt={product.title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="object-cover transition-opacity duration-300 group-hover:opacity-0"
           />
-          <Image
-            src={flatSrc}
-            alt={`${product.title} flat-lay`}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:scale-105"
-          />
+          {hasHovered && (
+            <Image
+              src={flatSrc}
+              alt={`${product.title} flat-lay`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="object-cover opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:scale-105"
+            />
+          )}
         </Link>
 
         <div className="absolute top-2.5 right-2.5 flex gap-1.5 z-20">
@@ -179,11 +188,11 @@ function WishlistItemCard({ product }: { product: ProductItem }) {
           >
             {addedFeedback ? (
               <>
-                <Check size={14} /> Added to Bag
+                <Check size={14} /> {t('addedToBag')}
               </>
             ) : (
               <>
-                <ShoppingBag size={14} /> {product.inStock ? 'Move to Bag' : 'Out of Stock'}
+                <ShoppingBag size={14} /> {product.inStock ? t('moveToBag') : t('outOfStock')}
               </>
             )}
           </button>
@@ -209,7 +218,7 @@ function WishlistItemCard({ product }: { product: ProductItem }) {
 }
 
 export function WishlistClient({ products }: { products: ProductItem[] }) {
-  const { wishlist, toggleWishlist, addToCart, formatPrice } = useStore();
+  const { wishlist, toggleWishlist, addToCart, formatPrice, t } = useStore();
   const [copied, setCopied] = useState(false);
 
   const items = useMemo(
@@ -264,7 +273,7 @@ export function WishlistClient({ products }: { products: ProductItem[] }) {
             Curated For Your Space
           </p>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-brandText">
-            Your Wishlist
+            {t('yourWishlist')}
           </h1>
           <p className="text-xs sm:text-sm text-brandMuted mt-1.5 max-w-xl mx-auto">
             Compare saved weaves, choose your room dimensions, or move pieces straight into your bag.
@@ -288,10 +297,10 @@ export function WishlistClient({ products }: { products: ProductItem[] }) {
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/collections/all" className="btn-primary py-2.5 px-6 text-xs sm:text-sm">
-                Explore All Carpets
+                {t('exploreCarpets')}
               </Link>
               <Link href="/pages/custom-rugs" className="btn-outline py-2.5 px-6 text-xs sm:text-sm">
-                Design a Custom Rug
+                {t('designCustomRug')}
               </Link>
             </div>
           </div>
@@ -317,7 +326,7 @@ export function WishlistClient({ products }: { products: ProductItem[] }) {
                     onClick={handleAddAllToBag}
                     className="btn-primary py-2 px-4 text-xs"
                   >
-                    <ShoppingBag size={14} /> Add All to Bag ({inStockItems.length})
+                    <ShoppingBag size={14} /> {t('addAllToBag')} ({inStockItems.length})
                   </button>
                 )}
                 <button

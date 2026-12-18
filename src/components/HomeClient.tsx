@@ -5,7 +5,9 @@ import Link from 'next/link';
 import {
   ChevronLeft,
   ChevronRight,
-  Gift,
+  Award,
+  Ruler,
+  Scissors,
   ShieldCheck,
   Headphones,
   Truck,
@@ -13,6 +15,7 @@ import {
   Star,
   Calendar,
   MessageSquare,
+  ArrowRight,
 } from 'lucide-react';
 import {
   ASSETS,
@@ -26,6 +29,7 @@ import {
 import { ProductCard } from '@/components/ProductCard';
 import { AnimatedCount, AnimatedTextNumbers, ScrollReveal } from '@/components/ScrollReveal';
 import { HeroSlider } from '@/components/HeroSlider';
+import { useStore } from '@/context/StoreContext';
 
 interface HomeClientProps {
   categories: CategoryItem[];
@@ -40,6 +44,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   blogs,
   siteMedia = DEFAULT_SITE_MEDIA,
 }) => {
+  const { t, language } = useStore();
   const featuredCfg = siteMedia.featuredSection || DEFAULT_SITE_MEDIA.featuredSection!;
   const trendingCfg = siteMedia.trendingSection || DEFAULT_SITE_MEDIA.trendingSection!;
   const testimonialsCfg =
@@ -114,9 +119,9 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <section className="max-w-site mx-auto px-6 py-8 md:py-9">
         <ScrollReveal variant="blurRise" className="text-center max-w-[640px] mx-auto mb-6">
           <h2 className="text-3xl md:text-[34px] font-bold text-brandText">
-            {siteMedia.categorySectionTitle || 'Shop By'}{' '}
+            {language === 'HI' ? t('shopBy') : siteMedia.categorySectionTitle || t('shopBy')}{' '}
             <span className="text-accent underline underline-offset-8 decoration-2">
-              {siteMedia.categorySectionHighlight || 'Categories'}
+              {language === 'HI' ? t('categoriesWord') : siteMedia.categorySectionHighlight || t('categoriesWord')}
             </span>
           </h2>
         </ScrollReveal>
@@ -150,7 +155,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                     return live || cat.count;
                   })()}
                 />{' '}
-                Items
+                {t('itemsSuffix')}
               </span>
               </Link>
             </ScrollReveal>
@@ -245,7 +250,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
             <ChevronLeft size={17} />
           </button>
           <Link href={featuredCfg.ctaLink || '/collections/all'} className="btn-primary">
-            {featuredCfg.ctaLabel || 'See All Products'}
+            {language === 'HI' ? t('seeAllProducts') : featuredCfg.ctaLabel || t('seeAllProducts')}
           </Link>
           <button
             type="button"
@@ -284,7 +289,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                     <span className="text-xs tracking-[1.5px] mb-1.5 block">{banner.eyebrow}</span>
                     <h3 className="text-2xl font-bold mb-4">{banner.title}</h3>
                     <span className="inline-block border border-white px-5 py-2 text-[13px] font-semibold group-hover:bg-white group-hover:text-headerBg transition-colors">
-                      {banner.ctaLabel || 'View Collection'}
+                      {language === 'HI' ? t('viewCollection') : banner.ctaLabel || t('viewCollection')}
                     </span>
                   </div>
                 </div>
@@ -361,7 +366,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
             <ChevronLeft size={17} />
           </button>
           <Link href={trendingCfg.ctaLink || '/collections/all'} className="btn-primary">
-            {trendingCfg.ctaLabel || 'See All Products'}
+            {language === 'HI' ? t('seeAllProducts') : trendingCfg.ctaLabel || t('seeAllProducts')}
           </Link>
           <button
             type="button"
@@ -379,12 +384,25 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       {/* 6. Marquee Ticker */}
       <div className="bg-[#eae6e1] border-y border-cardBorder py-2.5 overflow-hidden">
         <div className="marquee-track">
-          {[...Array(10)].map((_, i) => (
-            <div key={i} className="inline-flex items-center gap-2 text-sm font-semibold mx-9">
-              <Gift size={16} />
-              <span>Gift cards available</span>
-            </div>
-          ))}
+          {[...Array(3)].flatMap((_, loopIdx) =>
+            [
+              { icon: Truck, text: t('marqueeDelivery') },
+              { icon: RotateCcw, text: t('marqueeTrial') },
+              { icon: Scissors, text: t('marqueeCustom') },
+              { icon: Award, text: t('marqueeWool') },
+            ].map((item, j) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={`${loopIdx}-${j}`}
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold mx-8 text-brandText"
+                >
+                  <Icon size={15} className="text-accent" />
+                  <span>{item.text}</span>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -392,14 +410,13 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <section className="max-w-site mx-auto px-6 py-8 md:py-10">
         <ScrollReveal variant="pop" className="text-center max-w-[640px] mx-auto mb-6">
           <p className="text-xs font-semibold tracking-[1.5px] uppercase text-accent mb-1.5">
-            WHY CHOOSE US
+            {t('whyChooseUs')}
           </p>
           <h2 className="text-2xl sm:text-3xl md:text-[34px] font-bold text-brandText mb-2">
-            Explore Exceptional Features
+            {t('exploreFeatures')}
           </h2>
           <p className="text-sm text-brandMuted">
-            Discover our curated selection of premium carpets, designed to elevate your space with
-            style and comfort..
+            {t('exploreFeaturesSub')}
           </p>
         </ScrollReveal>
 
@@ -407,23 +424,23 @@ export const HomeClient: React.FC<HomeClientProps> = ({
           {[
             {
               icon: <ShieldCheck size={22} />,
-              title: '100% Secures Payments',
-              desc: 'Shop with complete peace of mind using encrypted checkout and verified global payment methods.',
+              title: t('featSecureTitle'),
+              desc: t('featSecureDesc'),
             },
             {
               icon: <Headphones size={22} />,
-              title: 'Customer Support 24/7',
-              desc: 'Our dedicated carpet specialists are available around the clock to help with sizing and styling.',
+              title: t('featSupportTitle'),
+              desc: t('featSupportDesc'),
             },
             {
               icon: <Truck size={22} />,
-              title: 'Free Shipping',
-              desc: 'Get free delivery on all carpet orders, carefully rolled and insured right to your doorstep.',
+              title: t('featShippingTitle'),
+              desc: t('featShippingDesc'),
             },
             {
               icon: <RotateCcw size={22} />,
-              title: 'Money-Back Guarantee',
-              desc: 'Try your carpet at home with our hassle-free 30-day return and exchange guarantee.',
+              title: t('featTrialTitle'),
+              desc: t('featTrialDesc'),
             },
           ].map((feat, idx) => (
             <ScrollReveal
@@ -474,7 +491,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
               ))}
             </div>
             <Link href="/collections/living-room-rugs" className="btn-primary py-2.5 px-6">
-              Explore Now
+              {t('exploreNow')}
             </Link>
           </ScrollReveal>
         </div>
@@ -549,6 +566,51 @@ export const HomeClient: React.FC<HomeClientProps> = ({
         </div>
       </section>
 
+      {/* 9B. Tailored Studios: Custom Rugs Atelier & Size Recommender */}
+      <section className="max-w-site mx-auto px-6 pt-2 pb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="bg-headerBg text-white rounded-[4px] p-6 sm:p-7 flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-gold font-bold">
+                <Scissors size={13} /> {t('customAtelierBadge')}
+              </span>
+              <h3 className="text-2xl font-bold text-white">
+                {t('customAtelierTitle')}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#E9DCC5] leading-relaxed">
+                {t('customAtelierDesc')}
+              </p>
+            </div>
+            <Link
+              href="/pages/custom-rugs"
+              className="self-start btn-primary bg-gold border-gold text-headerBg hover:bg-[#d89c45] hover:border-[#d89c45] text-xs px-5 py-2.5"
+            >
+              {t('designCustomRug')} <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          <div className="bg-cardBg border border-cardBorder rounded-[4px] p-6 sm:p-7 flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-accent font-bold">
+                <Ruler size={13} /> {t('sizeStudioBadge')}
+              </span>
+              <h3 className="text-2xl font-bold text-brandText">
+                {t('sizeStudioTitle')}
+              </h3>
+              <p className="text-xs sm:text-sm text-brandMuted leading-relaxed">
+                {t('sizeStudioDesc')}
+              </p>
+            </div>
+            <Link
+              href="/pages/size-guide"
+              className="self-start btn-outline bg-white text-xs px-5 py-2.5"
+            >
+              {t('openSizeGuide')} <ArrowRight size={13} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* 10. Our Blogs */}
       <section className="max-w-site mx-auto px-6 py-8 md:py-10">
         <ScrollReveal variant="blurRise" className="text-center max-w-[640px] mx-auto mb-6">
@@ -589,7 +651,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                     <Calendar size={12} /> {post.date}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <MessageSquare size={12} /> {post.comments} Comments
+                    <MessageSquare size={12} /> {post.comments} {t('commentsSuffix')}
                   </span>
                 </div>
                 <h3 className="text-[15px] font-bold leading-snug mb-2">
@@ -602,7 +664,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                   href={`/blogs/news/${post.slug}`}
                   className="self-start border border-accent text-accent px-4 py-1.5 text-xs font-semibold hover:bg-accent hover:text-white transition-colors"
                 >
-                  Read more
+                  {t('readMore')}
                 </Link>
               </div>
               </article>

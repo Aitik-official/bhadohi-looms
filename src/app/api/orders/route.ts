@@ -59,6 +59,8 @@ export async function POST(req: NextRequest) {
       body?.paymentMethod === 'upi' || body?.paymentMethod === 'card' ? body.paymentMethod : 'cod';
     const promoCode =
       typeof body?.promoCode === 'string' ? body.promoCode.trim().toUpperCase() : '';
+    const orderNote =
+      typeof body?.orderNote === 'string' ? body.orderNote.trim().slice(0, 500) : '';
     const userId = getCustomerIdFromRequest(req);
     if (!userId) {
       return NextResponse.json(
@@ -188,13 +190,15 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const inrRate =
+      configuredCurrencies.find((c: { code: string }) => c.code === 'INR')?.rateFromUsd || 84;
     let discountAmount = 0;
     if (promoCode === 'WELCOME10') {
       discountAmount = Math.round(serverSubtotal * 0.1);
     } else if (promoCode === 'LOOM500') {
-      discountAmount = Math.min(serverSubtotal, Math.round((500 / 84) * activeCurrency.rateFromUsd));
+      discountAmount = Math.min(serverSubtotal, Math.round((500 / inrRate) * activeCurrency.rateFromUsd));
     }
-    const codFee = paymentMethod === 'cod' ? Math.round((50 / 84) * activeCurrency.rateFromUsd) : 0;
+    const codFee = paymentMethod === 'cod' ? Math.round((50 / inrRate) * activeCurrency.rateFromUsd) : 0;
     const finalTotal = Math.max(0, serverSubtotal - discountAmount + codFee);
 
     const order = await OrderModel.create({
@@ -206,6 +210,7 @@ export async function POST(req: NextRequest) {
       paymentMethod,
       promoCode: discountAmount > 0 ? promoCode : '',
       discountAmount,
+      orderNote,
       items: verifiedItems,
       subtotal: finalTotal,
       currency,

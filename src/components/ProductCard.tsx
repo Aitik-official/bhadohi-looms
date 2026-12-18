@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Heart, Eye, Share2, Check } from 'lucide-react';
 import { ProductItem, ASSETS } from '@/data/catalog';
+import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 import { useStore } from '@/context/StoreContext';
 
 interface Props {
@@ -13,15 +14,20 @@ interface Props {
 }
 
 export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
-  const { addToCart, toggleWishlist, wishlist, setQuickViewProduct, formatPrice } = useStore();
-  const [imgSrc, setImgSrc] = useState(product.image);
-  const [flatSrc, setFlatSrc] = useState(product.flatLayImage || product.gallery[1] || product.image);
+  const { addToCart, toggleWishlist, wishlist, setQuickViewProduct, formatPrice, t } = useStore();
+  const [imgSrc, setImgSrc] = useState(optimizeCloudinaryUrl(product.image, 700));
+  const [flatSrc, setFlatSrc] = useState(
+    optimizeCloudinaryUrl(product.flatLayImage || product.gallery[1] || product.image, 700)
+  );
+  const [hasHovered, setHasHovered] = useState(false);
   const [copied, setCopied] = useState(false);
   const isWishlisted = wishlist.includes(product.id);
   const isList = layout === 'list';
 
   return (
     <div
+      onMouseEnter={() => setHasHovered(true)}
+      onFocus={() => setHasHovered(true)}
       className={`group bg-white border border-cardBorder rounded-md overflow-hidden flex transition-all duration-300 hover:border-gold/60 hover:shadow-xl hover:-translate-y-1 ${
         isList ? 'flex-col sm:flex-row items-stretch' : 'flex-col h-full'
       }`}
@@ -38,7 +44,7 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
         )}
         {!product.inStock && (
           <span className="absolute top-2.5 left-2.5 bg-headerBg/90 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-sm z-20">
-            Sold Out
+            {t('soldOut')}
           </span>
         )}
 
@@ -52,17 +58,19 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
             className="object-cover transition-opacity duration-300 group-hover:opacity-0"
             onError={() => setImgSrc(ASSETS.fallbackCarpet)}
           />
-          {/* Hover Top-Down Flat-Lay View */}
-          <Image
-            src={flatSrc}
-            alt={`${product.title} flat-lay view`}
-            fill
-            sizes="(max-width: 768px) 50vw, 25vw"
-            className="object-cover opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:scale-105"
-            onError={() => setFlatSrc(ASSETS.fallbackCarpet)}
-          />
+          {/* Hover Top-Down Flat-Lay View (mounted on hover/focus to halve initial grid image requests) */}
+          {hasHovered && (
+            <Image
+              src={flatSrc}
+              alt={`${product.title} flat-lay view`}
+              fill
+              sizes="(max-width: 768px) 50vw, 25vw"
+              className="object-cover opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:scale-105"
+              onError={() => setFlatSrc(ASSETS.fallbackCarpet)}
+            />
+          )}
           <span className="absolute bottom-2.5 left-2.5 bg-white/90 text-brandText text-[10px] font-semibold px-2 py-0.5 rounded-[2px] opacity-0 group-hover:opacity-100 transition-opacity z-10">
-            Flat-Lay View
+            {t('flatLayView')}
           </span>
         </Link>
 
@@ -122,7 +130,7 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
           {product.title}
         </Link>
         <div className="text-xs text-brandMuted truncate">
-          Size: {product.size} &bull; {product.material || 'Wool'}
+          {t('sizeLabel')}: {product.size} &bull; {product.material || 'Wool'}
         </div>
         <div className="mt-auto pt-1.5 flex items-baseline justify-between gap-1.5">
           <div className="flex items-baseline gap-1.5 min-w-0">
@@ -137,7 +145,7 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
           </div>
           {product.colors.length > 0 && (
             <span className="text-[11px] text-brandMuted whitespace-nowrap shrink-0">
-              {product.colors.length} {product.colors.length === 1 ? 'color' : 'colors'}
+              {product.colors.length} {t('colorsSuffix')}
             </span>
           )}
         </div>
@@ -151,7 +159,7 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
               onClick={() => addToCart(product)}
               disabled={!product.inStock}
             >
-              {product.inStock ? 'ADD TO CART' : 'OUT OF STOCK'}
+              {product.inStock ? t('addToCart') : t('outOfStock')}
             </button>
           </div>
         )}

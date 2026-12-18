@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { ProductModel } from '@/models/Product';
 import { buildDefaultSizes } from '@/data/catalog';
@@ -85,6 +86,7 @@ export async function POST(req: NextRequest) {
       isTrending: Boolean(body.isTrending),
     });
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ product: created }, { status: 201 });
   } catch (error) {
     return NextResponse.json(

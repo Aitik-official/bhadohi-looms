@@ -3,7 +3,7 @@ import { getPolicyContext } from '@/lib/getPolicy';
 import { PolicyPageLayout } from '@/components/PolicyPageLayout';
 import { FaqAccordion } from '@/components/FaqAccordion';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function FaqsPage() {
   const { policy, allPolicies, supportPhone, supportEmail } = await getPolicyContext('faqs');

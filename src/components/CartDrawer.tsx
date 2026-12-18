@@ -2,23 +2,27 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { X, Trash2, FileText, Truck, Check } from 'lucide-react';
+import { X, Trash2, FileText, Truck, Check, Heart, Ruler, Scissors, ShoppingBag, Sparkles } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { ASSETS, RUG_PAD_PRICE } from '@/data/catalog';
+import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 
 export const CartDrawer: React.FC = () => {
   const {
     cart,
+    wishlist,
     isCartOpen,
     setIsCartOpen,
     updateQty,
     toggleRugPad,
     removeFromCart,
     cartSubtotal,
+    orderNote,
+    setOrderNote,
     formatPrice,
+    t,
   } = useStore();
   const [activeTool, setActiveTool] = useState<'note' | 'shipping' | null>(null);
-  const [note, setNote] = useState('');
 
   if (!isCartOpen) return null;
 
@@ -32,7 +36,7 @@ export const CartDrawer: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-cardBorder">
-          <h3 className="text-base font-bold">Shopping Cart</h3>
+          <h3 className="text-base font-bold">{t('shoppingCart')}</h3>
           <button type="button" onClick={() => setIsCartOpen(false)} aria-label="Close Cart">
             <X size={20} />
           </button>
@@ -49,15 +53,71 @@ export const CartDrawer: React.FC = () => {
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {cart.length === 0 ? (
-            <div className="text-center py-10 flex flex-col gap-4 items-center text-brandMuted">
-              <p>Your shopping cart is currently empty.</p>
+            <div className="py-8 flex flex-col gap-5 items-center text-center text-brandMuted">
+              <div className="w-12 h-12 rounded-full bg-cardBg border border-cardBorder flex items-center justify-center text-accent">
+                <ShoppingBag size={22} />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-brandText">{t('cartEmpty')}</p>
+                <p className="text-xs text-brandMuted max-w-[260px]">
+                  Discover hand-knotted New Zealand wool weaves or revisit your saved favorites.
+                </p>
+              </div>
               <Link
                 href="/collections/all"
-                className="btn-primary"
+                className="btn-primary w-full text-xs py-2.5"
                 onClick={() => setIsCartOpen(false)}
               >
-                Explore Carpets
+                {t('exploreCarpets')}
               </Link>
+
+              <div className="w-full border-t border-cardBorder pt-4 space-y-2 text-left text-xs">
+                <span className="block text-[10px] uppercase tracking-wider font-bold text-brandMuted">
+                  Quick Shortcuts
+                </span>
+                {wishlist.length > 0 && (
+                  <Link
+                    href="/pages/wishlist"
+                    onClick={() => setIsCartOpen(false)}
+                    className="flex items-center justify-between p-2.5 bg-pageBg border border-cardBorder rounded-[3px] text-brandText hover:border-accent font-semibold"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Heart size={13} className="text-accent" /> Saved in Wishlist
+                    </span>
+                    <span className="text-accent">{wishlist.length} &rarr;</span>
+                  </Link>
+                )}
+                <Link
+                  href="/collections/best-seller"
+                  onClick={() => setIsCartOpen(false)}
+                  className="flex items-center justify-between p-2.5 bg-pageBg border border-cardBorder rounded-[3px] text-brandText hover:border-accent font-semibold"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Sparkles size={13} className="text-accent" /> Browse Bestsellers
+                  </span>
+                  <span>&rarr;</span>
+                </Link>
+                <Link
+                  href="/pages/size-guide"
+                  onClick={() => setIsCartOpen(false)}
+                  className="flex items-center justify-between p-2.5 bg-pageBg border border-cardBorder rounded-[3px] text-brandText hover:border-accent font-semibold"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Ruler size={13} className="text-accent" /> Room Size Guide
+                  </span>
+                  <span>&rarr;</span>
+                </Link>
+                <Link
+                  href="/pages/custom-rugs"
+                  onClick={() => setIsCartOpen(false)}
+                  className="flex items-center justify-between p-2.5 bg-pageBg border border-cardBorder rounded-[3px] text-brandText hover:border-accent font-semibold"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Scissors size={13} className="text-accent" /> Design a Custom Rug
+                  </span>
+                  <span>&rarr;</span>
+                </Link>
+              </div>
             </div>
           ) : (
             cart.map((line) => (
@@ -66,8 +126,9 @@ export const CartDrawer: React.FC = () => {
                 className="flex gap-3.5 pb-4 mb-4 border-b border-[#f0ece6]"
               >
                 <img
-                  src={line.product.image}
+                  src={optimizeCloudinaryUrl(line.product.image, 200)}
                   alt={line.product.title}
+                  loading="lazy"
                   className="w-20 h-24 object-cover bg-cardBg shrink-0"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src = ASSETS.fallbackCarpet;
@@ -181,9 +242,9 @@ export const CartDrawer: React.FC = () => {
               <div className="mb-3">
                 <textarea
                   rows={2}
-                  placeholder="Add delivery instructions or custom sizing notes..."
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Add delivery instructions, gift message, or weave notes (syncs to checkout)..."
+                  value={orderNote}
+                  onChange={(e) => setOrderNote(e.target.value)}
                   className="w-full p-2 border border-frameBorder text-xs"
                 />
               </div>
@@ -196,7 +257,7 @@ export const CartDrawer: React.FC = () => {
             )}
 
             <div className="flex justify-between items-center text-sm py-2.5">
-              <span>SUBTOTAL:</span>
+              <span className="uppercase">{t('subtotalLabel')}:</span>
               <strong>{formatPrice(cartSubtotal)}</strong>
             </div>
 
@@ -206,14 +267,14 @@ export const CartDrawer: React.FC = () => {
                 className="btn-outline w-full text-center"
                 onClick={() => setIsCartOpen(false)}
               >
-                VIEW CART
+                {t('viewCart')}
               </Link>
               <Link
                 href="/cart"
                 className="btn-dark w-full text-center"
                 onClick={() => setIsCartOpen(false)}
               >
-                CHECK OUT
+                {t('checkoutBtn')}
               </Link>
             </div>
           </div>

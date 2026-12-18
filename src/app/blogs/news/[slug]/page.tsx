@@ -6,7 +6,7 @@ import { ASSETS, BLOG_POSTS, BlogPost } from '@/data/catalog';
 import { connectDB } from '@/lib/mongodb';
 import { BlogPostModel } from '@/models/BlogPost';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 async function loadPosts(): Promise<BlogPost[]> {
   try {

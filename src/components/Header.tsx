@@ -19,9 +19,7 @@ import {
 } from 'lucide-react';
 import {
   ASSETS,
-  CATEGORIES,
   CategoryItem,
-  DEFAULT_FOOTER,
   PRODUCTS,
   ProductItem,
 } from '@/data/catalog';
@@ -37,6 +35,9 @@ export const Header: React.FC = () => {
     setIsSearchOpen,
     currencies,
     languages,
+    navCategories,
+    footerConfig: socials,
+    announcementText,
     currency,
     setCurrency,
     language,
@@ -50,9 +51,6 @@ export const Header: React.FC = () => {
   const [hoveredSubCat, setHoveredSubCat] = useState<CategoryItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<ProductItem[]>([]);
-  const [navCategories, setNavCategories] = useState<CategoryItem[]>(CATEGORIES);
-  const [socials, setSocials] = useState(DEFAULT_FOOTER);
-  const [announcementText, setAnnouncementText] = useState('');
   const [logoError, setLogoError] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
@@ -63,28 +61,6 @@ export const Header: React.FC = () => {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    fetch('/api/categories')
-      .then((r) => r.json())
-      .then((d) => {
-        if (Array.isArray(d.categories) && d.categories.length > 0) {
-          setNavCategories(d.categories);
-        }
-      })
-      .catch(() => {});
-    fetch('/api/media')
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.media?.footer) {
-          setSocials(d.media.footer);
-        }
-        if (d?.media?.announcementText) {
-          setAnnouncementText(d.media.announcementText);
-        }
-      })
-      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -149,7 +125,7 @@ export const Header: React.FC = () => {
       <div className="hidden lg:flex items-center h-9 bg-white border-b border-[#EBEBEB] text-xs text-brandText">
         <div className="w-full max-w-site mx-auto px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="text-brandMuted">Follow Us:</span>
+            <span className="text-brandMuted">{t('followUs')}</span>
             <div className="flex items-center gap-2.5">
               <a href={socials.twitter || '#twitter'} aria-label="Twitter" className="hover:text-accent transition-all duration-200 hover:scale-110">
                 <Twitter size={13} />
@@ -286,7 +262,7 @@ export const Header: React.FC = () => {
                     onClick={() => setShopMenuOpen(false)}
                     className={`inline-flex items-center gap-1 ${navLinkClass(isShopActive)}`}
                   >
-                    <span>Shop All</span>
+                    <span>{t('navShopAll')}</span>
                     <ChevronDown
                       size={14}
                       className={`transition-transform duration-300 ease-out shrink-0 ${
@@ -473,28 +449,28 @@ export const Header: React.FC = () => {
               href="/pages/custom-rugs"
               className={navLinkClass(pathname === '/pages/custom-rugs')}
             >
-              Custom Rugs
+              {t('navCustomRugs')}
             </Link>
 
             <Link
               href="/blogs/news"
               className={navLinkClass(pathname.startsWith('/blogs'))}
             >
-              Journal
+              {t('navJournal')}
             </Link>
 
             <Link
               href="/pages/about-us"
               className={navLinkClass(pathname === '/pages/about-us')}
             >
-              About
+              {t('navAbout')}
             </Link>
 
             <Link
               href="/pages/contact"
               className={navLinkClass(pathname === '/pages/contact')}
             >
-              Contact
+              {t('navContact')}
             </Link>
           </nav>
 
@@ -555,7 +531,7 @@ export const Header: React.FC = () => {
           >
             <div className="flex justify-between items-center text-xs font-bold tracking-wider mb-4">
               <span className="flex items-center gap-1.5 text-accent">
-                <Sparkles size={14} /> SEARCH BHADOHI LOOMS
+                <Sparkles size={14} /> {t('searchTitle')}
               </span>
               <button
                 type="button"
@@ -572,7 +548,7 @@ export const Header: React.FC = () => {
               <input
                 type="text"
                 autoFocus
-                placeholder="Search hand-knotted wool, Persian rugs, silk..."
+                placeholder={t('searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -691,7 +667,7 @@ export const Header: React.FC = () => {
                 className="text-sm font-semibold py-1.5 border-b border-[#f0ece6]"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Shop All Carpets
+                {t('shopAllCarpets')}
               </Link>
               {navCategories
                 .filter((c) => c.showInNavbar !== false && !c.parentSlug)
@@ -723,39 +699,39 @@ export const Header: React.FC = () => {
                 className="text-sm font-semibold py-1.5 border-b border-[#f0ece6] text-accent"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Custom Rugs
+                {t('navCustomRugs')}
               </Link>
               <Link
                 href="/blogs/news"
                 className="text-sm font-semibold py-1.5 border-b border-[#f0ece6]"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Blog
+                {t('navJournal')}
               </Link>
               <Link
                 href="/pages/about-us"
                 className="text-sm font-semibold py-1.5 border-b border-[#f0ece6]"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                About Us
+                {t('navAbout')}
               </Link>
               <Link
                 href="/pages/size-guide"
                 className="text-sm font-semibold py-1.5 border-b border-[#f0ece6]"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Size Guide
+                {t('sizeGuideNav')}
               </Link>
               <Link
                 href="/pages/contact"
                 className="text-sm font-semibold py-1.5 border-b border-[#f0ece6]"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Contact Us
+                {t('navContact')}
               </Link>
               <div className="pt-3 mt-2 border-t border-cardBorder flex flex-col gap-2">
                 <label className="text-[11px] font-semibold text-brandMuted uppercase">
-                  Language &amp; Currency
+                  {t('languageAndCurrency')}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <select

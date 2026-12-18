@@ -2,7 +2,7 @@ import { CalendarCheck, RefreshCw, ShieldCheck } from 'lucide-react';
 import { getPolicyContext } from '@/lib/getPolicy';
 import { PolicyPageLayout } from '@/components/PolicyPageLayout';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function ReturnsPage() {
   const { policy, allPolicies, supportPhone, supportEmail } = await getPolicyContext('returns');

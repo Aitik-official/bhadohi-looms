@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { isAdminRequest, unauthorizedResponse } from '@/lib/adminAuth';
 import { DEFAULT_FOOTER, DEFAULT_SITE_MEDIA, SiteMediaData } from '@/data/catalog';
@@ -84,6 +85,7 @@ export async function PATCH(req: NextRequest) {
         },
         { new: true, upsert: true }
       ).lean<SiteMediaData | null>();
+      revalidatePath('/', 'layout');
       return NextResponse.json({ media: resetDoc || DEFAULT_SITE_MEDIA });
     }
 
@@ -212,6 +214,7 @@ export async function PATCH(req: NextRequest) {
       upsert: true,
     }).lean<SiteMediaData | null>();
 
+    revalidatePath('/', 'layout');
     return NextResponse.json({ media: updated || DEFAULT_SITE_MEDIA });
   } catch (error) {
     return NextResponse.json(

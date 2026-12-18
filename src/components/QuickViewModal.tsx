@@ -82,7 +82,7 @@ export const QuickViewModal: React.FC = () => {
               )}
             </div>
             <p className="text-[13px] text-brandMuted mb-2.5">
-              {quickViewProduct.description[0]}
+              {quickViewProduct.description?.[0] || ''}
             </p>
             <div className="mb-3.5">
               <span className="block text-[13px] font-semibold mb-2">

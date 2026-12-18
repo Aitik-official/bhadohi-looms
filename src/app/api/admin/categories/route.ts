@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { CategoryModel } from '@/models/Category';
 import { ASSETS } from '@/data/catalog';
@@ -54,6 +55,7 @@ export async function POST(req: NextRequest) {
       homeOrder: typeof body?.homeOrder === 'number' ? body.homeOrder : count,
       parentSlug,
     });
+    revalidatePath('/', 'layout');
     return NextResponse.json({ category: created }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
@@ -92,6 +94,7 @@ export async function PATCH(req: NextRequest) {
     if (!updated) {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
+    revalidatePath('/', 'layout');
     return NextResponse.json({ category: updated });
   } catch (error) {
     return NextResponse.json(
@@ -115,6 +118,7 @@ export async function DELETE(req: NextRequest) {
     if (!deleted) {
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true });
   } catch (error) {
     return NextResponse.json(

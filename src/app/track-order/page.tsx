@@ -107,7 +107,7 @@ function estimateDeliveryWindow(createdAt: string): string {
 
 function TrackOrderInner() {
   const searchParams = useSearchParams();
-  const { customer } = useStore();
+  const { customer, t } = useStore();
 
   const [orderId, setOrderId] = useState(searchParams.get('orderId') || '');
   const [email, setEmail] = useState(searchParams.get('email') || '');
@@ -195,7 +195,7 @@ function TrackOrderInner() {
             Bhadohi Looms • Insured Dispatch
           </span>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-brandText">
-            Track Your Order
+            {t('trackYourOrder')}
           </h1>
           <p className="text-xs sm:text-sm text-brandMuted max-w-xl mx-auto mt-2">
             Follow your handcrafted carpet from artisan finishing in Bhadohi straight to your home.
@@ -256,7 +256,7 @@ function TrackOrderInner() {
 
               <button type="submit" disabled={loading} className="btn-primary w-full text-xs py-3">
                 <Search size={14} />
-                {loading ? 'Checking Shipment Status...' : 'Track Order'}
+                {loading ? '...' : t('trackOrderBtn')}
               </button>
             </form>
 

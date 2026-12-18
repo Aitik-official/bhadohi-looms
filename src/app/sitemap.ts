@@ -5,7 +5,7 @@ import { CategoryModel } from '@/models/Category';
 import { ProductModel } from '@/models/Product';
 import { BlogPostModel } from '@/models/BlogPost';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';

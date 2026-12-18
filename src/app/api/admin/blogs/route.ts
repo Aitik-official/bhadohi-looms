@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { BlogPostModel } from '@/models/BlogPost';
 import { ASSETS } from '@/data/catalog';
@@ -69,6 +70,7 @@ export async function POST(req: NextRequest) {
       image: (typeof body?.image === 'string' && body.image.trim()) || ASSETS.fallbackCarpet,
       content,
     });
+    revalidatePath('/', 'layout');
     return NextResponse.json({ blog: created }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
@@ -108,6 +110,7 @@ export async function PATCH(req: NextRequest) {
     if (!updated) {
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
+    revalidatePath('/', 'layout');
     return NextResponse.json({ blog: updated });
   } catch (error) {
     return NextResponse.json(
@@ -131,6 +134,7 @@ export async function DELETE(req: NextRequest) {
     if (!deleted) {
       return NextResponse.json({ error: 'Blog post not found' }, { status: 404 });
     }
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true });
   } catch (error) {
     return NextResponse.json(

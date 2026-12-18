@@ -51,4 +51,10 @@ const ProductSchema = new Schema(
   { timestamps: true }
 );
 
+ProductSchema.index({ categorySlug: 1 });
+ProductSchema.index({ categorySlugs: 1 });
+ProductSchema.index({ isFeatured: 1, createdAt: -1 });
+ProductSchema.index({ isTrending: 1, createdAt: -1 });
+ProductSchema.index({ createdAt: -1 });
+
 export const ProductModel = models.Product || model('Product', ProductSchema);

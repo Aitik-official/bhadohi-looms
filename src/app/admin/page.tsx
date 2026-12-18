@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -16,8 +17,12 @@ import {
 } from 'lucide-react';
 import { AdminSidebar, AdminTab } from './components/AdminSidebar';
 import { AdminHeader } from './components/AdminHeader';
-import { ProductEditorModal } from './components/ProductEditorModal';
 import { TablePagination } from './components/TablePagination';
+
+const ProductEditorModal = dynamic(
+  () => import('./components/ProductEditorModal').then((m) => m.ProductEditorModal),
+  { ssr: false }
+);
 import {
   BLOG_POSTS,
   BlogPost,
@@ -191,6 +196,9 @@ function AdminDashboardInner() {
   const [newCurrLabel, setNewCurrLabel] = useState('');
   const [newCurrSymbol, setNewCurrSymbol] = useState('');
   const [newCurrRate, setNewCurrRate] = useState('');
+  const [fxLastSyncedAt, setFxLastSyncedAt] = useState<string | null>(null);
+  const [fxSource, setFxSource] = useState('');
+  const [syncingFx, setSyncingFx] = useState(false);
   const [settingsError, setSettingsError] = useState<string | null>(null);
 
   // New Product Form
@@ -238,6 +246,8 @@ function AdminDashboardInner() {
       setCurrencies(sData.currencies || []);
       setLanguages(sData.languages || []);
       setTags(sData.tags || []);
+      setFxLastSyncedAt(sData.fxLastSyncedAt || null);
+      setFxSource(sData.fxSource || '');
       if (Array.isArray(sData.policies) && sData.policies.length > 0) {
         setPolicies(sData.policies);
       }
@@ -407,6 +417,8 @@ function AdminDashboardInner() {
     }
     setCurrencies(data.currencies || []);
     setLanguages(data.languages || []);
+    if ('fxLastSyncedAt' in data) setFxLastSyncedAt(data.fxLastSyncedAt || null);
+    if ('fxSource' in data) setFxSource(data.fxSource || '');
     await refreshStoreSettings();
     return true;
   };
@@ -4060,7 +4072,30 @@ function AdminDashboardInner() {
 
           {/* Currencies Management */}
           <div className="bg-white border border-cardBorder p-6">
-            <h2 className="text-base font-bold mb-4">Store Currencies</h2>
+            <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
+              <div>
+                <h2 className="text-base font-bold">Store Currencies (Live FX Synced)</h2>
+                <p className="text-[11px] text-brandMuted mt-0.5">
+                  INR catalog pricing stays fixed while USD/EUR/GBP/AED sync daily via open FX feeds
+                  {fxLastSyncedAt
+                    ? ` · Synced ${new Date(fxLastSyncedAt).toLocaleString()} (${fxSource || 'open-fx'})`
+                    : ''}
+                  .
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={syncingFx}
+                onClick={async () => {
+                  setSyncingFx(true);
+                  await mutateSettings({ action: 'sync_fx_rates' });
+                  setSyncingFx(false);
+                }}
+                className="btn-outline py-1.5 px-3 text-xs shrink-0"
+              >
+                {syncingFx ? 'Syncing...' : 'Sync Live FX Rates'}
+              </button>
+            </div>
             <div className="flex flex-col gap-2 mb-5">
               {currencies.map((curr) => (
                 <div
@@ -4091,7 +4126,7 @@ function AdminDashboardInner() {
                   code: newCurrCode,
                   label: newCurrLabel,
                   symbol: newCurrSymbol,
-                  rateFromUsd: Number(newCurrRate),
+                  rateFromUsd: newCurrRate.trim() ? Number(newCurrRate) : undefined,
                 });
                 if (ok) {
                   setNewCurrCode('');
@@ -4128,10 +4163,9 @@ function AdminDashboardInner() {
               />
               <input
                 type="number"
-                step="0.01"
-                min="0.01"
-                required
-                placeholder="Rate per 1 USD (e.g. 84)"
+                step="0.0001"
+                min="0.0001"
+                placeholder="Rate (optional — auto-fills live FX)"
                 value={newCurrRate}
                 onChange={(e) => setNewCurrRate(e.target.value)}
                 className="p-2 border border-frameBorder text-xs"

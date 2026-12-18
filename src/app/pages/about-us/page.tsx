@@ -6,7 +6,7 @@ import { SiteMediaModel } from '@/models/SiteMedia';
 import { ProductModel } from '@/models/Product';
 import { CategoryModel } from '@/models/Category';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function AboutPage() {
   let heroImage = DEFAULT_SITE_MEDIA.hero.image;

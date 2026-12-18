@@ -15,4 +15,6 @@ const CustomSizeSchema = new Schema(
   { timestamps: true }
 );
 
+CustomSizeSchema.index({ customerEmail: 1, createdAt: -1 });
+
 export const CustomSizeModel = models.CustomSize || model('CustomSize', CustomSizeSchema);

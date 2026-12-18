@@ -15,6 +15,7 @@ import {
   Twitter,
 } from 'lucide-react';
 import { DEFAULT_FOOTER } from '@/data/catalog';
+import { useStore } from '@/context/StoreContext';
 
 const INQUIRY_TOPICS = [
   'General Question',
@@ -24,6 +25,7 @@ const INQUIRY_TOPICS = [
 ];
 
 export default function ContactPage() {
+  const { footerConfig: contactInfo, customer } = useStore();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState(INQUIRY_TOPICS[0]);
@@ -31,18 +33,12 @@ export default function ContactPage() {
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [contactInfo, setContactInfo] = useState(DEFAULT_FOOTER);
 
   useEffect(() => {
-    fetch('/api/media')
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.media?.footer) {
-          setContactInfo({ ...DEFAULT_FOOTER, ...d.media.footer });
-        }
-      })
-      .catch(() => {});
-  }, []);
+    if (!customer) return;
+    setName((prev) => prev || customer.name || '');
+    setEmail((prev) => prev || customer.email || '');
+  }, [customer]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -212,6 +208,18 @@ export default function ContactPage() {
                   className="bg-white border border-cardBorder px-3 py-2 hover:border-accent hover:text-accent font-medium transition-colors"
                 >
                   30-Day Returns →
+                </Link>
+                <Link
+                  href="/pages/custom-rugs"
+                  className="bg-white border border-cardBorder px-3 py-2 hover:border-accent hover:text-accent font-medium transition-colors"
+                >
+                  Custom Loom Studio →
+                </Link>
+                <Link
+                  href="/pages/faqs"
+                  className="bg-white border border-cardBorder px-3 py-2 hover:border-accent hover:text-accent font-medium transition-colors"
+                >
+                  FAQs &amp; Care →
                 </Link>
               </div>
             </div>

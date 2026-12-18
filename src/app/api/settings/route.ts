@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { isAdminRequest, unauthorizedResponse } from '@/lib/adminAuth';
 import {
@@ -11,11 +12,16 @@ import {
   mergePoliciesWithDefaults,
 } from '@/data/catalog';
 import { StoreSettingsModel } from '@/models/StoreSettings';
+import { applyLiveFxToCurrencies, fetchLiveRatesFromInr } from '@/lib/fxRates';
 
 const DEFAULT_TAGS = ['Hand-Knotted', 'Best Seller', 'New Arrival', 'Limited Edition'];
+const FX_SYNC_TTL_MS = 24 * 60 * 60 * 1000;
 
 interface StoreSettingsDoc {
   currencies?: CurrencyOption[];
+  currenciesVersion?: number;
+  fxLastSyncedAt?: string | Date | null;
+  fxSource?: string;
   languages?: LanguageOption[];
   tags?: string[];
   policies?: PolicyItem[];
@@ -28,14 +34,46 @@ async function getOrCreateSettings() {
     const created = await StoreSettingsModel.create({
       key: 'default',
       currencies: DEFAULT_CURRENCIES,
+      currenciesVersion: 2,
       languages: DEFAULT_LANGUAGES,
       tags: DEFAULT_TAGS,
       policies: DEFAULT_POLICIES,
     });
     doc = created.toObject() as StoreSettingsDoc;
+  } else if (!doc.currenciesVersion || doc.currenciesVersion < 2) {
+    const shouldSeedGlobal = !doc.currencies?.length || (doc.currencies.length === 1 && doc.currencies[0]?.code === 'INR');
+    const nextCurrencies = shouldSeedGlobal ? DEFAULT_CURRENCIES : doc.currencies;
+    await StoreSettingsModel.updateOne(
+      { key: 'default' },
+      { currencies: nextCurrencies, currenciesVersion: 2 }
+    );
+    doc = { ...doc, currencies: nextCurrencies, currenciesVersion: 2 };
   }
+
+  let currencies = doc.currencies?.length ? doc.currencies : DEFAULT_CURRENCIES;
+  let fxLastSyncedAt = doc.fxLastSyncedAt ? new Date(doc.fxLastSyncedAt).toISOString() : null;
+  let fxSource = doc.fxSource || '';
+
+  const isStale =
+    !doc.fxLastSyncedAt || Date.now() - new Date(doc.fxLastSyncedAt).getTime() > FX_SYNC_TTL_MS;
+  if (isStale) {
+    const liveFx = await fetchLiveRatesFromInr();
+    if (liveFx) {
+      currencies = applyLiveFxToCurrencies(currencies, liveFx.ratesPerInr);
+      const now = new Date();
+      fxLastSyncedAt = now.toISOString();
+      fxSource = liveFx.source;
+      await StoreSettingsModel.updateOne(
+        { key: 'default' },
+        { currencies, fxLastSyncedAt: now, fxSource }
+      );
+    }
+  }
+
   return {
-    currencies: doc.currencies?.length ? doc.currencies : DEFAULT_CURRENCIES,
+    currencies,
+    fxLastSyncedAt,
+    fxSource,
     languages: doc.languages?.length ? doc.languages : DEFAULT_LANGUAGES,
     tags: doc.tags?.length ? doc.tags : DEFAULT_TAGS,
     policies: mergePoliciesWithDefaults(doc.policies),
@@ -65,11 +103,44 @@ export async function PATCH(req: NextRequest) {
     const action = body?.action as string;
     const current = await getOrCreateSettings();
 
+    if (action === 'sync_fx_rates') {
+      const liveFx = await fetchLiveRatesFromInr();
+      if (!liveFx) {
+        return NextResponse.json(
+          { error: 'Unable to reach live FX rate feeds right now. Stored rates kept.' },
+          { status: 502 }
+        );
+      }
+      const nextCurrencies = applyLiveFxToCurrencies(current.currencies, liveFx.ratesPerInr);
+      const now = new Date();
+      const updated = await StoreSettingsModel.findOneAndUpdate(
+        { key: 'default' },
+        { currencies: nextCurrencies, fxLastSyncedAt: now, fxSource: liveFx.source },
+        { new: true, upsert: true }
+      ).lean<StoreSettingsDoc | null>();
+      revalidatePath('/', 'layout');
+      return NextResponse.json({
+        currencies: updated?.currencies || nextCurrencies,
+        languages: updated?.languages || current.languages,
+        fxLastSyncedAt: now.toISOString(),
+        fxSource: liveFx.source,
+      });
+    }
+
     if (action === 'add_currency') {
       const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
       const label = typeof body.label === 'string' ? body.label.trim() : '';
       const symbol = typeof body.symbol === 'string' ? body.symbol.trim() : '';
-      const rateFromUsd = Number(body.rateFromUsd);
+      let rateFromUsd = Number(body.rateFromUsd);
+
+      if ((!Number.isFinite(rateFromUsd) || rateFromUsd <= 0) && code) {
+        const liveFx = await fetchLiveRatesFromInr();
+        const inrAnchor = current.currencies.find((c: { code: string; rateFromUsd: number }) => c.code === 'INR')?.rateFromUsd || 84;
+        const perInr = liveFx?.ratesPerInr[code];
+        if (perInr && perInr > 0) {
+          rateFromUsd = Number((inrAnchor * perInr).toFixed(4));
+        }
+      }
 
       if (!code || code.length > 10 || !label || !symbol || !Number.isFinite(rateFromUsd) || rateFromUsd <= 0) {
         return NextResponse.json({ error: 'Valid code, label, symbol, and rate are required' }, { status: 400 });
@@ -83,6 +154,7 @@ export async function PATCH(req: NextRequest) {
         { currencies: nextCurrencies },
         { new: true, upsert: true }
       ).lean<StoreSettingsDoc | null>();
+      revalidatePath('/', 'layout');
       return NextResponse.json({ currencies: updated?.currencies, languages: updated?.languages });
     }
 
@@ -216,6 +288,7 @@ export async function PATCH(req: NextRequest) {
         { policies: nextPolicies },
         { new: true, upsert: true }
       ).lean<StoreSettingsDoc | null>();
+      revalidatePath('/', 'layout');
       return NextResponse.json({
         currencies: updated?.currencies,
         languages: updated?.languages,

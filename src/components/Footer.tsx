@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -17,7 +17,7 @@ import {
   Truck,
   Twitter,
 } from 'lucide-react';
-import { DEFAULT_FOOTER, DEFAULT_POLICIES, PolicyItem } from '@/data/catalog';
+import { DEFAULT_FOOTER } from '@/data/catalog';
 import { useStore } from '@/context/StoreContext';
 
 const PAYMENT_LOGOS = [
@@ -60,28 +60,9 @@ const PAYMENT_LOGOS = [
 
 export const Footer: React.FC = () => {
   const pathname = usePathname();
-  const { t } = useStore();
+  const { t, footerConfig: footer, policies } = useStore();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
-  const [footer, setFooter] = useState(DEFAULT_FOOTER);
-  const [policies, setPolicies] = useState<PolicyItem[]>(DEFAULT_POLICIES);
-
-  useEffect(() => {
-    fetch('/api/media')
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.media?.footer) setFooter({ ...DEFAULT_FOOTER, ...d.media.footer });
-      })
-      .catch(() => {});
-    fetch('/api/settings')
-      .then((r) => r.json())
-      .then((d) => {
-        if (Array.isArray(d?.policies) && d.policies.length > 0) {
-          setPolicies(d.policies);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   if (pathname.startsWith('/admin')) return null;
 
@@ -114,23 +95,23 @@ export const Footer: React.FC = () => {
           {[
             {
               icon: Award,
-              title: 'Artisan Certified',
-              desc: 'Genuine Bhadohi hand-knotted & tufted looms',
+              title: t('artisanCertified'),
+              desc: t('artisanCertifiedDesc'),
             },
             {
               icon: Truck,
-              title: 'Insured Express Delivery',
-              desc: 'Protective roll packaging worldwide',
+              title: t('insuredExpressTitle'),
+              desc: t('insuredExpressDesc'),
             },
             {
               icon: RotateCcw,
-              title: '30-Day Home Trial',
-              desc: 'Complimentary pickup on standard sizes',
+              title: t('homeTrialTitle'),
+              desc: t('homeTrialDesc'),
             },
             {
               icon: Lock,
-              title: '256-Bit Secure Checkout',
-              desc: 'UPI, cards, wallets & net banking',
+              title: t('secureCheckoutTitle'),
+              desc: t('secureCheckoutDesc'),
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -160,7 +141,7 @@ export const Footer: React.FC = () => {
             {footer.description}
           </p>
           <p className="text-xs font-bold uppercase tracking-wider text-brandText mb-2.5">
-            Follow Us
+            {t('followUs').replace(':', '')}
           </p>
           <div className="flex gap-2">
             {[
@@ -262,7 +243,7 @@ export const Footer: React.FC = () => {
         {/* Col 4 — Policies */}
         <div>
           <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-brandText mb-4 pb-1.5 border-b border-frameBorder/60">
-            Policies
+            {t('policiesHeading')}
           </h4>
           <ul className="flex flex-col gap-2.5 text-sm text-brandMuted">
             {policies.map((pol) => (
@@ -315,13 +296,13 @@ export const Footer: React.FC = () => {
           <div className="bg-white/75 border border-frameBorder rounded-[4px] p-3.5 shadow-sm">
             <h4 className="text-sm font-bold text-brandText">{t('subscribeNewsletter')}</h4>
             <p className="text-[11px] text-brandMuted mt-0.5 mb-2.5">
-              First access to new loom releases &amp; private atelier previews.
+              {t('newsletterSubtext')}
             </p>
             <form onSubmit={handleSubscribe} className="flex">
               <input
                 type="email"
                 required
-                placeholder="Your email address..."
+                placeholder={t('newsletterPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="flex-1 min-w-0 px-3 py-2 border border-frameBorder bg-white text-xs sm:text-sm rounded-l-[3px] outline-none"
@@ -336,12 +317,12 @@ export const Footer: React.FC = () => {
             </form>
             {status === 'done' && (
               <p className="text-xs text-emerald-800 mt-1.5 inline-flex items-center gap-1">
-                <CheckCircle2 size={12} /> Thank you for subscribing!
+                <CheckCircle2 size={12} /> {t('subscribedThanks')}
               </p>
             )}
             {status === 'error' && (
               <p className="text-xs text-red-700 mt-1.5">
-                Subscription failed. Please try again.
+                {t('subscribeError')}
               </p>
             )}
           </div>
@@ -354,12 +335,12 @@ export const Footer: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 text-xs">
             <p className="font-medium text-brandText">{footer.copyright}</p>
             <span className="hidden sm:inline text-frameBorder">|</span>
-            <span>Handcrafted in Bhadohi, Uttar Pradesh</span>
+            <span>{t('handcraftedLocation')}</span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap justify-center">
             <span className="text-[11px] uppercase tracking-wider font-semibold text-brandMuted mr-1 hidden sm:inline">
-              Accepted Payments
+              {t('acceptedPayments')}
             </span>
             {PAYMENT_LOGOS.map((pay) => (
               <span
