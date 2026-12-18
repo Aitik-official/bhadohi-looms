@@ -223,7 +223,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                   sizes="120px"
                   className="object-cover"
                 />
-                <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[10px] py-0.5 text-center">
+                <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[10px] py-0.5 px-1 text-center truncate">
                   {item.label}
                 </span>
               </button>
@@ -251,7 +251,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 mb-3.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3.5">
             <span className="text-2xl font-bold">
               {formatPrice(currentPrice + (includeRugPad ? RUG_PAD_PRICE : 0))}
             </span>
@@ -324,7 +324,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
             <label className="block text-[13px] mb-2">
               {t('colorLabel')}: <strong>{selectedColor}</strong>
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {product.colors.map((c) => (
                 <button
                   key={c}
@@ -343,31 +343,33 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           </div>
 
           {/* 1-Click Non-Slip Rug Pad Upsell */}
-          <label className="flex items-center justify-between bg-cardBg border border-cardBorder p-3 mb-4 cursor-pointer">
-            <div className="flex items-center gap-2.5 text-[13px]">
+          <label className="flex items-center justify-between gap-3 bg-cardBg border border-cardBorder p-3 mb-4 cursor-pointer">
+            <div className="flex items-center gap-2.5 text-[13px] min-w-0">
               <input
                 type="checkbox"
                 checked={includeRugPad}
                 onChange={() => setIncludeRugPad(!includeRugPad)}
+                className="shrink-0"
               />
-              <div>
+              <div className="min-w-0">
                 <strong>Add Non-Slip Felt + Rubber Rug Pad</strong>
                 <span className="block text-[11px] text-brandMuted">
                   Prevents slipping &amp; adds plush cushion
                 </span>
               </div>
             </div>
-            <strong className="text-sm text-accent">+{formatPrice(RUG_PAD_PRICE)}</strong>
+            <strong className="text-sm text-accent shrink-0">+{formatPrice(RUG_PAD_PRICE)}</strong>
           </label>
 
-          <div className="flex items-center justify-between mb-3.5 text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5 text-[13px]">
             <span>
               Quantity: <strong>{product.inStock ? 'In Stock' : 'Out Of Stock'}</strong>
             </span>
-            <div className="inline-flex items-center border border-frameBorder h-[32px]">
+            <div className="inline-flex items-center border border-frameBorder h-[36px]">
               <button
                 type="button"
-                className="w-7 h-full font-bold"
+                aria-label="Decrease quantity"
+                className="w-8 h-full font-bold"
                 onClick={() => setQty(Math.max(1, qty - 1))}
               >
                 -
@@ -377,7 +379,8 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               </span>
               <button
                 type="button"
-                className="w-7 h-full font-bold"
+                aria-label="Increase quantity"
+                className="w-8 h-full font-bold"
                 onClick={() => setQty(qty + 1)}
               >
                 +
@@ -447,18 +450,18 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           </div>
 
           <div className="border-y border-cardBorder py-3.5 flex flex-col gap-2 text-[13px] text-brandMuted mb-3.5">
-            <p className="flex items-center gap-2 flex-wrap">
-              <Truck size={15} className="shrink-0" />{' '}
-              <span>
+            <p className="flex items-start gap-2">
+              <Truck size={15} className="shrink-0 mt-0.5" />
+              <span className="flex-1 min-w-0">
                 <strong>Estimated Delivery:</strong> 4–6 business days (insured express){' '}
                 <Link href="/pages/shipping" className="text-accent underline ml-1">
                   Shipping Policy
                 </Link>
               </span>
             </p>
-            <p className="flex items-center gap-2 flex-wrap">
-              <RotateCcw size={15} className="shrink-0" />{' '}
-              <span>
+            <p className="flex items-start gap-2">
+              <RotateCcw size={15} className="shrink-0 mt-0.5" />
+              <span className="flex-1 min-w-0">
                 30-day risk-free home trial.{' '}
                 <Link href="/pages/returns" className="text-accent underline ml-1">
                   Returns Policy
@@ -545,7 +548,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
             ].map((spec) => (
               <div
                 key={spec.label}
-                className="bg-cardBg/80 border border-cardBorder px-3 py-2.5 rounded-[2px]"
+                className="bg-cardBg/80 border border-cardBorder px-3 py-2.5 rounded-[2px] min-w-0"
               >
                 <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-brandMuted">
                   {spec.label}
@@ -621,8 +624,8 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
       </section>
 
       {/* Editorial 2-Column Atelier Dossier (Vertical Tab Rail + Reading Panel) */}
-      <section className="max-w-site mx-auto px-6 pb-14">
-        <div className="bg-white border border-cardBorder shadow-sm grid grid-cols-1 lg:grid-cols-[260px_1fr]">
+      <section className="max-w-site mx-auto px-4 sm:px-6 pb-14">
+        <div className="bg-white border border-cardBorder shadow-sm grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)]">
           {/* Left Vertical Tab Rail */}
           <div className="bg-cardBg border-b lg:border-b-0 lg:border-r border-cardBorder p-3 sm:p-4 flex lg:flex-col gap-1.5 overflow-x-auto">
             {[
@@ -656,7 +659,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           </div>
 
           {/* Right Editorial Panel */}
-          <div className="p-6 sm:p-8 text-sm text-brandMuted">
+          <div className="p-4 sm:p-6 md:p-8 text-sm text-brandMuted min-w-0">
             {activeTab === 'desc' && (
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold block mb-1">
@@ -921,10 +924,11 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           >
             <button
               type="button"
-              className="absolute top-5 right-6 text-white"
+              aria-label="Close zoom preview"
+              className="absolute top-4 right-4 sm:top-5 sm:right-6 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80"
               onClick={() => setZoomOpen(false)}
             >
-              <X size={24} />
+              <X size={22} />
             </button>
             <img
               src={activeImage}
@@ -941,16 +945,16 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-5 overflow-y-auto"
+            className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
             onClick={() => setCustomModalOpen(false)}
           >
             <div
-              className="bg-white max-w-lg w-full p-7 relative shadow-2xl border border-cardBorder my-auto"
+              className="bg-white max-w-lg w-full p-4 sm:p-7 relative shadow-2xl border border-cardBorder my-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
-                className="absolute top-4 right-4 text-brandMuted hover:text-brandText"
+                className="absolute top-2.5 right-2.5 p-2 rounded text-brandMuted hover:text-brandText hover:bg-pageBg"
                 onClick={() => setCustomModalOpen(false)}
                 aria-label="Close Custom Size Calculator"
               >
@@ -995,7 +999,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                     </div>
                   </div>
 
-                  <div className="bg-pageBg border border-cardBorder p-3 flex justify-between items-center text-sm">
+                  <div className="bg-pageBg border border-cardBorder p-3 flex flex-wrap justify-between items-center gap-2 text-sm">
                     <span>
                       Area: <strong>{customW * customL} sq ft</strong>
                     </span>
@@ -1045,28 +1049,39 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
 
       {/* Sticky Add-to-Cart Bar */}
       {showSticky && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-frameBorder shadow-2xl py-2.5 z-30">
-          <div className="max-w-site mx-auto px-4 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-4">
-            <div className="hidden md:flex items-center gap-3">
+        <div
+          data-sticky-atc="true"
+          className="fixed bottom-0 left-0 right-0 bg-white border-t border-frameBorder shadow-2xl py-2.5 z-30"
+        >
+          <div className="max-w-site mx-auto px-3 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-4">
+            <div className="hidden md:flex items-center gap-3 min-w-0">
               <img
                 src={optimizeCloudinaryUrl(product.image, 160)}
                 alt={product.title}
                 loading="lazy"
-                className="w-11 h-12 object-cover"
+                className="w-11 h-12 object-cover shrink-0"
               />
-              <div>
-                <strong className="block text-sm">{product.title}</strong>
+              <div className="min-w-0">
+                <strong className="block text-sm truncate">{product.title}</strong>
                 <span className="text-[13px] text-accent font-bold">
                   {formatPrice(currentPrice)} &bull; {selectedSize.label}
                 </span>
               </div>
             </div>
             <div className="flex items-center gap-2 w-full md:w-auto justify-between">
+              <div className="md:hidden shrink-0 leading-tight pr-1">
+                <span className="block text-xs font-bold text-accent whitespace-nowrap">
+                  {formatPrice(currentPrice)}
+                </span>
+                <span className="block text-[10px] text-brandMuted whitespace-nowrap">
+                  {selectedSize.label}
+                </span>
+              </div>
               <select
                 value={selectedColor}
                 onChange={(e) => setSelectedColor(e.target.value)}
                 aria-label="Select Color"
-                className="h-[36px] min-w-0 flex-1 md:flex-initial px-2.5 border border-frameBorder text-xs bg-white"
+                className="h-[36px] min-w-0 flex-1 md:flex-initial px-2 border border-frameBorder text-xs bg-white"
               >
                 {product.colors.map((c) => (
                   <option key={c} value={c}>
@@ -1076,7 +1091,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               </select>
               <button
                 type="button"
-                className="btn-dark py-2 px-4 sm:px-5 text-xs shrink-0"
+                className="btn-dark py-2 px-3.5 sm:px-5 text-xs shrink-0 whitespace-nowrap"
                 onClick={() =>
                   addToCart(
                     product,

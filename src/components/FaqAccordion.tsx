@@ -65,7 +65,7 @@ export function FaqAccordion({ items = DEFAULT_FAQ_ITEMS }: { items?: PolicyFaqI
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white border border-cardBorder p-8 text-center text-sm text-brandMuted">
+        <div className="bg-white border border-cardBorder p-5 sm:p-8 text-center text-sm text-brandMuted">
           No matching questions found. Try another keyword or reach out via Contact Us.
         </div>
       ) : (

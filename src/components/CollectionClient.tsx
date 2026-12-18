@@ -232,7 +232,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
           <p className="text-xs sm:text-sm text-brandMuted max-w-2xl mx-auto">
             {collectionSubtitle}
           </p>
-          <div className="pt-1 flex items-center justify-center gap-4 text-[11px] font-semibold">
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold">
             <Link href="/pages/size-guide" className="text-accent hover:underline">
               Need sizing help? Room Size Guide &rarr;
             </Link>
@@ -794,6 +794,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Close Filters"
+                className="p-2 -mr-2 rounded hover:bg-white/70"
               >
                 <X size={20} />
               </button>
@@ -948,6 +949,91 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                     {rm}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* Tags & Style */}
+            {(() => {
+              const tagCounts = new Map<string, number>();
+              for (const p of products) {
+                for (const t of p.tags || []) {
+                  const clean = t.trim();
+                  if (clean) tagCounts.set(clean, (tagCounts.get(clean) || 0) + 1);
+                }
+              }
+              const topTags = Array.from(tagCounts.entries())
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 16)
+                .map(([t]) => t);
+              if (topTags.length === 0) return null;
+              return (
+                <div className="border-b border-cardBorder pb-4">
+                  <h3 className="text-sm font-bold mb-2">Tags &amp; Style</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {topTags.map((tg) => (
+                      <button
+                        key={tg}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTag(selectedTag === tg ? null : tg);
+                          setPage(1);
+                        }}
+                        className={`px-2.5 py-1 border text-xs ${
+                          selectedTag === tg
+                            ? 'bg-headerBg text-white border-headerBg'
+                            : 'bg-white border-frameBorder'
+                        }`}
+                      >
+                        {tg}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Price */}
+            <div className="border-b border-cardBorder pb-4">
+              <h3 className="text-sm font-bold mb-2">Price</h3>
+              <div className="flex flex-col gap-2.5">
+                <p className="text-xs text-brandMuted">
+                  Up to {formatPrice(highestPrice)}
+                </p>
+                <input
+                  type="range"
+                  min={0}
+                  max={highestPrice}
+                  value={effectiveMaxPrice}
+                  onChange={(e) => {
+                    setMaxPrice(Number(e.target.value));
+                    setPage(1);
+                  }}
+                  className="w-full accent-accent"
+                />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] text-brandMuted mb-1">From</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={effectiveMaxPrice}
+                      value={minPrice}
+                      onChange={(e) => setMinPrice(Number(e.target.value) || 0)}
+                      className="w-full min-w-0 p-1.5 border border-frameBorder bg-white text-base sm:text-[13px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-brandMuted mb-1">To</label>
+                    <input
+                      type="number"
+                      min={minPrice}
+                      max={highestPrice}
+                      value={effectiveMaxPrice}
+                      onChange={(e) => setMaxPrice(Number(e.target.value) || highestPrice)}
+                      className="w-full min-w-0 p-1.5 border border-frameBorder bg-white text-base sm:text-[13px]"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 

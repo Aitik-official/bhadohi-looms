@@ -35,24 +35,24 @@ export const QuickViewModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-5"
+      className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-5"
       onClick={() => setQuickViewProduct(null)}
     >
       <div
-        className="bg-white max-w-[820px] w-full relative p-7 max-h-[90vh] overflow-y-auto"
+        className="bg-white max-w-[820px] w-full relative p-4 sm:p-7 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
-          className="absolute top-3.5 right-3.5"
+          className="absolute top-2.5 right-2.5 p-2 rounded hover:bg-pageBg z-10"
           aria-label="Close Quick View"
           onClick={() => setQuickViewProduct(null)}
         >
           <X size={20} />
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-          <div className="aspect-[4/5] bg-cardBg">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-7">
+          <div className="aspect-[4/3] md:aspect-[4/5] bg-cardBg overflow-hidden">
             <img
               src={quickViewProduct.image}
               alt={quickViewProduct.title}
@@ -108,7 +108,7 @@ export const QuickViewModal: React.FC = () => {
 
             <div className="mb-4">
               <span className="block text-[13px] font-semibold mb-2">Color: {activeColor}</span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {quickViewProduct.colors.map((c) => (
                   <button
                     key={c}
@@ -126,11 +126,12 @@ export const QuickViewModal: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex gap-3 items-center mb-3.5">
-              <div className="inline-flex items-center border border-frameBorder h-[38px]">
+            <div className="flex flex-wrap gap-3 items-center mb-3.5">
+              <div className="inline-flex items-center border border-frameBorder h-[40px]">
                 <button
                   type="button"
-                  className="w-8 h-full font-bold"
+                  aria-label="Decrease quantity"
+                  className="w-9 h-full font-bold"
                   onClick={() => setQty(Math.max(1, qty - 1))}
                 >
                   -
@@ -140,7 +141,8 @@ export const QuickViewModal: React.FC = () => {
                 </span>
                 <button
                   type="button"
-                  className="w-8 h-full font-bold"
+                  aria-label="Increase quantity"
+                  className="w-9 h-full font-bold"
                   onClick={() => setQty(qty + 1)}
                 >
                   +
@@ -148,7 +150,7 @@ export const QuickViewModal: React.FC = () => {
               </div>
               <button
                 type="button"
-                className="btn-dark"
+                className="btn-dark flex-1 sm:flex-initial px-5 sm:px-7 py-2.5 sm:py-3"
                 disabled={!quickViewProduct.inStock}
                 onClick={() => {
                   addToCart(quickViewProduct, activeColor, qty, activeSize.label, activeSize.price);

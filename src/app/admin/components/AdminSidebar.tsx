@@ -128,10 +128,18 @@ export function AdminSidebar({
           </div>
 
           <div className="border-t border-cardBorder pt-4 px-3 flex flex-col gap-2.5 text-[13px] font-medium text-brandMuted">
-            <Link href="/" className="inline-flex items-center gap-2 hover:text-accent">
+            <Link
+              href="/"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="inline-flex items-center gap-2 hover:text-accent"
+            >
               <ExternalLink size={14} /> Preview Homepage
             </Link>
-            <Link href="/collections/all" className="inline-flex items-center gap-2 hover:text-accent">
+            <Link
+              href="/collections/all"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="inline-flex items-center gap-2 hover:text-accent"
+            >
               <ExternalLink size={14} /> View Catalog
             </Link>
           </div>

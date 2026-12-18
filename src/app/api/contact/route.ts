@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     await connectDB();
     const body = await req.json();
     const name = asTrimmedString(body?.name, 120);
-    const email = isValidEmail(body?.email) ? body.email.trim() : null;
+    const email = isValidEmail(body?.email) ? body.email.trim().toLowerCase() : null;
     const message = asTrimmedString(body?.message, 2000);
 
     if (!name || !email || !message) {

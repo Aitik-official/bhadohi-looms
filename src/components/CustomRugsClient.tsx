@@ -291,7 +291,7 @@ export function CustomRugsClient({
     <div className="pb-14">
       {/* 1. Heritage Atelier Split Hero */}
       <section className="bg-geometric-pattern border-b border-cardBorder">
-        <div className="max-w-site mx-auto px-6 py-9 md:py-12 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-8 lg:gap-12 items-center">
+        <div className="max-w-site mx-auto px-4 sm:px-6 py-8 md:py-12 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-7 lg:gap-12 items-center">
           <div className="flex flex-col gap-4">
             <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[1.8px] text-accent">
               <Sparkles size={14} /> Bhadohi Looms Bespoke Atelier
@@ -305,7 +305,7 @@ export function CustomRugsClient({
               <strong className="text-brandText">zero extra customization fees</strong>.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-2.5 pt-1">
               {[
                 { icon: <SwatchBook size={15} />, label: 'Free CAD Mock-up' },
                 { icon: <Ruler size={15} />, label: 'Any Size & Shape' },
@@ -380,7 +380,7 @@ export function CustomRugsClient({
       <div className="fringe-divider" />
 
       {/* 2. Interactive 4-Stage Bespoke Atelier Timeline */}
-      <section className="max-w-site mx-auto px-6 py-10 md:py-12">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-8 md:py-12">
         <div className="text-center max-w-[660px] mx-auto mb-7">
           <p className="text-[11px] font-bold uppercase tracking-[1.8px] text-accent mb-1">
             Loom-to-Living Process
@@ -461,7 +461,7 @@ export function CustomRugsClient({
       <div className="fringe-divider" />
 
       {/* 3. Interactive Bespoke Configurator & Commission Form */}
-      <section id="commission-form" className="max-w-site mx-auto px-6 py-10 md:py-12">
+      <section id="commission-form" className="max-w-site mx-auto px-4 sm:px-6 py-8 md:py-12">
         <div className="text-center max-w-[680px] mx-auto mb-8">
           <p className="text-[11px] font-bold uppercase tracking-[1.8px] text-accent mb-1">
             Interactive Bespoke Builder
@@ -477,7 +477,7 @@ export function CustomRugsClient({
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-7 items-start">
           {/* Left: Interactive Specification Builder */}
-          <div className="bg-white border border-cardBorder p-5 sm:p-6 flex flex-col gap-5">
+          <div className="bg-white border border-cardBorder p-4 sm:p-6 flex flex-col gap-5">
             {/* Shape */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-brandText mb-2">
@@ -503,7 +503,7 @@ export function CustomRugsClient({
 
             {/* Dimensions */}
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-brandText">
                   02. Exact Dimensions (Feet)
                 </label>
@@ -610,7 +610,7 @@ export function CustomRugsClient({
                       key={wv.id}
                       type="button"
                       onClick={() => setWeaveId(wv.id)}
-                      className={`flex items-center justify-between px-3 py-2 border text-xs ${
+                      className={`flex items-center justify-between gap-2 px-3 py-2 border text-xs ${
                         weaveId === wv.id
                           ? 'bg-headerBg text-white border-headerBg font-semibold'
                           : 'bg-white border-frameBorder text-brandText'
@@ -685,8 +685,8 @@ export function CustomRugsClient({
               <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold block">
                 Live Atelier Estimate
               </span>
-              <div className="flex items-baseline justify-between gap-3 mt-1.5 pb-3 border-b border-white/15">
-                <strong className="font-serif text-3xl sm:text-4xl font-bold text-white">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 sm:gap-3 mt-1.5 pb-3 border-b border-white/15">
+                <strong className="font-serif text-2xl sm:text-4xl font-bold text-white">
                   {formatPrice(estimatedBaseUsd)}
                 </strong>
                 <span className="text-xs text-[#E9DCC5]">{activeWeave.leadTime}</span>
@@ -821,8 +821,8 @@ export function CustomRugsClient({
       <div className="fringe-divider" />
 
       {/* 4. Why Commission Custom & Materials */}
-      <section className="max-w-site mx-auto px-6 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {[
             {
               icon: <Ruler size={18} />,

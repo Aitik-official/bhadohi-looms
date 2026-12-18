@@ -28,7 +28,7 @@ export function TablePagination({
         <strong className="text-brandText">{end}</strong> of{' '}
         <strong className="text-brandText">{total}</strong>
       </span>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
         <select
           aria-label="Rows per page"
           value={pageSize}
@@ -51,7 +51,7 @@ export function TablePagination({
           >
             Prev
           </button>
-          <span className="px-2.5 font-semibold text-brandText">
+          <span className="px-2 sm:px-2.5 font-semibold text-brandText whitespace-nowrap">
             {current} / {totalPages}
           </span>
           <button

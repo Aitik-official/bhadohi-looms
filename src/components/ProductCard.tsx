@@ -74,15 +74,16 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
           </span>
         </Link>
 
-        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5 opacity-0 translate-x-1.5 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 z-20">
+        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5 opacity-100 md:opacity-0 md:translate-x-1.5 transition-all duration-200 md:group-hover:opacity-100 md:group-hover:translate-x-0 z-20">
           <button
             type="button"
             title="Wishlist"
+            aria-label="Toggle wishlist"
             onClick={() => toggleWishlist(product.id)}
-            className={`w-8 h-8 rounded-full border border-cardBorder flex items-center justify-center transition-colors ${
+            className={`w-8 h-8 rounded-full border border-cardBorder shadow-sm flex items-center justify-center transition-colors ${
               isWishlisted
                 ? 'bg-accent border-accent text-white'
-                : 'bg-white text-brandText hover:bg-accent hover:border-accent hover:text-white'
+                : 'bg-white/95 text-brandText hover:bg-accent hover:border-accent hover:text-white'
             }`}
           >
             <Heart size={15} fill={isWishlisted ? 'currentColor' : 'none'} />
@@ -90,14 +91,16 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
           <button
             type="button"
             title="Quick View"
+            aria-label="Quick view"
             onClick={() => setQuickViewProduct(product)}
-            className="w-8 h-8 rounded-full bg-white border border-cardBorder flex items-center justify-center text-brandText hover:bg-accent hover:border-accent hover:text-white transition-colors"
+            className="w-8 h-8 rounded-full bg-white/95 border border-cardBorder shadow-sm flex items-center justify-center text-brandText hover:bg-accent hover:border-accent hover:text-white transition-colors"
           >
             <Eye size={15} />
           </button>
           <button
             type="button"
             title={copied ? 'Link Copied!' : 'Share'}
+            aria-label="Share product"
             onClick={async () => {
               const url = `${window.location.origin}/products/${product.slug}`;
               if (navigator.share) {
@@ -112,28 +115,28 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
               setCopied(true);
               setTimeout(() => setCopied(false), 1800);
             }}
-            className="w-8 h-8 rounded-full bg-white border border-cardBorder flex items-center justify-center text-brandText hover:bg-accent hover:border-accent hover:text-white transition-colors"
+            className="w-8 h-8 rounded-full bg-white/95 border border-cardBorder shadow-sm flex items-center justify-center text-brandText hover:bg-accent hover:border-accent hover:text-white transition-colors"
           >
             {copied ? <Check size={14} /> : <Share2 size={14} />}
           </button>
         </div>
       </div>
 
-      <div className={`flex flex-col gap-1 ${isList ? 'flex-1 p-5 justify-center' : 'p-3 flex-1'}`}>
+      <div className={`flex flex-col gap-1 ${isList ? 'flex-1 p-3.5 sm:p-5 justify-center' : 'p-2.5 sm:p-3 flex-1'}`}>
         <div className="text-[11px] text-brandMuted uppercase tracking-wider truncate">
           {product.vendor} &bull; {product.weave || 'Hand-Knotted'}
         </div>
         <Link
           href={`/products/${product.slug}`}
-          className="font-serif text-[15px] font-bold text-brandText hover:text-accent leading-snug line-clamp-1"
+          className="font-serif text-sm sm:text-[15px] font-bold text-brandText hover:text-accent leading-snug line-clamp-1"
         >
           {product.title}
         </Link>
         <div className="text-xs text-brandMuted truncate">
           {t('sizeLabel')}: {product.size} &bull; {product.material || 'Wool'}
         </div>
-        <div className="mt-auto pt-1.5 flex items-baseline justify-between gap-1.5">
-          <div className="flex items-baseline gap-1.5 min-w-0">
+        <div className="mt-auto pt-1.5 flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-0.5">
+          <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
             <span className="text-[13px] sm:text-sm font-bold text-accent whitespace-nowrap">
               {formatPrice(product.price)}
             </span>

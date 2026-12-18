@@ -91,7 +91,7 @@ export const Footer: React.FC = () => {
     <footer className="bg-geometric-pattern bg-footerBg border-t border-cardBorder text-brandText">
       {/* Heritage Assurance Strip */}
       <div className="border-b border-frameBorder/70 bg-white/45 backdrop-blur-[2px]">
-        <div className="max-w-site mx-auto px-4 sm:px-6 py-4 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="max-w-site mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {[
             {
               icon: Award,
@@ -131,7 +131,7 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* Main Footer Grid */}
-      <div className="max-w-site mx-auto px-4 sm:px-6 pt-10 md:pt-12 pb-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.9fr_0.95fr_0.9fr_1.45fr] gap-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 pt-8 sm:pt-10 md:pt-12 pb-8 sm:pb-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.9fr_0.95fr_0.9fr_1.45fr] gap-7 sm:gap-8">
         {/* Col 1 — Brand Story & Socials */}
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5 mb-3.5">
@@ -262,7 +262,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Col 5 — Contact & Framed Newsletter */}
-        <div className="space-y-4">
+        <div className="space-y-4 sm:col-span-2 lg:col-span-1">
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.14em] text-brandText mb-3.5 pb-1.5 border-b border-frameBorder/60">
               {t('contactUs')}
@@ -331,7 +331,7 @@ export const Footer: React.FC = () => {
 
       {/* Bottom Legal & Official Payment Strip */}
       <div className="border-t border-frameBorder bg-white/35 py-4 text-[13px] text-brandMuted">
-        <div className="max-w-site mx-auto px-4 sm:px-6 lg:pr-16 flex flex-col md:flex-row items-center justify-between gap-3.5">
+        <div className="max-w-site mx-auto px-4 sm:px-6 pb-12 md:pb-0 md:pr-16 flex flex-col md:flex-row items-center justify-between gap-3.5">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 text-xs">
             <p className="font-medium text-brandText">{footer.copyright}</p>
             <span className="hidden sm:inline text-frameBorder">|</span>

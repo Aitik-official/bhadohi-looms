@@ -102,9 +102,9 @@ export default function ContactPage() {
                   <div className="w-9 h-9 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0 mt-0.5">
                     <MapPin size={16} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <strong className="block text-brandText">Bhadohi Weaving Studio</strong>
-                    <span className="text-xs text-brandMuted">
+                    <span className="text-xs text-brandMuted break-words">
                       {contactInfo.address || DEFAULT_FOOTER.address}
                     </span>
                   </div>
@@ -114,7 +114,7 @@ export default function ContactPage() {
                   <div className="w-9 h-9 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0 mt-0.5">
                     <Phone size={16} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <strong className="block text-brandText">Phone &amp; WhatsApp</strong>
                     <a
                       href={`tel:${contactInfo.phone.replace(/\s+/g, '')}`}
@@ -129,11 +129,11 @@ export default function ContactPage() {
                   <div className="w-9 h-9 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0 mt-0.5">
                     <Mail size={16} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <strong className="block text-brandText">Email Support</strong>
                     <a
                       href={`mailto:${contactInfo.email}`}
-                      className="text-xs text-accent hover:underline font-medium"
+                      className="text-xs text-accent hover:underline font-medium break-all"
                     >
                       {contactInfo.email}
                     </a>
@@ -144,7 +144,7 @@ export default function ContactPage() {
                   <div className="w-9 h-9 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0 mt-0.5">
                     <Clock size={16} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <strong className="block text-brandText">Support Hours</strong>
                     <span className="text-xs text-brandMuted">
                       Monday – Saturday, 9:30 AM – 7:00 PM IST (Replies within 24 hrs)
@@ -228,7 +228,7 @@ export default function ContactPage() {
           {/* Right Column — Contact Inquiry Form */}
           <div>
             {sent ? (
-              <div className="bg-white border border-cardBorder p-8 sm:p-10 text-center flex flex-col items-center gap-3 shadow-sm">
+              <div className="bg-white border border-cardBorder p-5 sm:p-10 text-center flex flex-col items-center gap-3 shadow-sm">
                 <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
                   <CheckCircle2 size={26} />
                 </div>

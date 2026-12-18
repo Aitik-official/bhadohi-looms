@@ -116,7 +116,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <div className="fringe-divider" />
 
       {/* 2. Shop By Categories */}
-      <section className="max-w-site mx-auto px-6 py-8 md:py-9">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-9">
         <ScrollReveal variant="blurRise" className="text-center max-w-[640px] mx-auto mb-6">
           <h2 className="text-3xl md:text-[34px] font-bold text-brandText">
             {language === 'HI' ? t('shopBy') : siteMedia.categorySectionTitle || t('shopBy')}{' '}
@@ -166,7 +166,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <div className="fringe-divider" />
 
       {/* 3. Feature Products */}
-      <section className="max-w-site mx-auto px-6 py-8 md:py-10">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-10">
         <ScrollReveal variant="slideRight" className="text-center max-w-[640px] mx-auto mb-5 md:mb-6">
           <p className="text-xs font-semibold tracking-[1.5px] uppercase text-accent mb-1.5">
             {featuredCfg.eyebrow}
@@ -236,7 +236,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center justify-center gap-3 mt-6">
+        <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
           <button
             type="button"
             aria-label="Previous"
@@ -268,13 +268,13 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <div className="fringe-divider" />
 
       {/* 4. 3-Column Promo Banners */}
-      <section className="max-w-site mx-auto px-6 py-8 md:py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
           {(siteMedia.promoBanners || DEFAULT_SITE_MEDIA.promoBanners).map((banner, idx) => (
             <ScrollReveal key={banner.id} variant="loomUnroll" delayMs={idx * 130}>
               <Link
                 href={banner.link}
-                className="group relative aspect-[4/3] sm:aspect-[4/5] md:aspect-auto md:h-[clamp(300px,calc(100svh-210px),480px)] overflow-hidden block"
+                className="group relative aspect-[4/3] sm:aspect-[16/10] md:aspect-[4/5] lg:aspect-auto lg:h-[clamp(300px,calc(100svh-210px),480px)] overflow-hidden block"
               >
                 <img
                   src={banner.image}
@@ -284,11 +284,11 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                     (e.currentTarget as HTMLImageElement).src = ASSETS.fallbackCarpet;
                   }}
                 />
-                <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-center text-white p-6 transition-colors duration-500 group-hover:bg-black/50">
-                  <div className="border border-white/0 group-hover:border-gold/70 p-5 transition-all duration-500">
-                    <span className="text-xs tracking-[1.5px] mb-1.5 block">{banner.eyebrow}</span>
-                    <h3 className="text-2xl font-bold mb-4">{banner.title}</h3>
-                    <span className="inline-block border border-white px-5 py-2 text-[13px] font-semibold group-hover:bg-white group-hover:text-headerBg transition-colors">
+                <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-center text-white p-3.5 sm:p-5 lg:p-6 transition-colors duration-500 group-hover:bg-black/50">
+                  <div className="border border-white/0 group-hover:border-gold/70 p-3 sm:p-4 lg:p-5 transition-all duration-500 max-w-full">
+                    <span className="text-[11px] sm:text-xs tracking-[1.5px] mb-1 sm:mb-1.5 block">{banner.eyebrow}</span>
+                    <h3 className="text-xl lg:text-2xl font-bold mb-3 lg:mb-4">{banner.title}</h3>
+                    <span className="inline-block border border-white px-4 lg:px-5 py-1.5 lg:py-2 text-xs lg:text-[13px] font-semibold group-hover:bg-white group-hover:text-headerBg transition-colors">
                       {language === 'HI' ? t('viewCollection') : banner.ctaLabel || t('viewCollection')}
                     </span>
                   </div>
@@ -302,7 +302,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <div className="fringe-divider" />
 
       {/* 5. Trending Products */}
-      <section className="max-w-site mx-auto px-6 py-8 md:py-10">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-10">
         <ScrollReveal variant="blurRise" className="text-center max-w-[640px] mx-auto mb-5 md:mb-6">
           <p className="text-xs font-semibold tracking-[1.5px] uppercase text-accent mb-1.5">
             {trendingCfg.eyebrow}
@@ -352,7 +352,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center justify-center gap-3 mt-6">
+        <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
           <button
             type="button"
             aria-label="Previous"
@@ -407,7 +407,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       </div>
 
       {/* 7. Why Choose Us */}
-      <section className="max-w-site mx-auto px-6 py-8 md:py-10">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-10">
         <ScrollReveal variant="pop" className="text-center max-w-[640px] mx-auto mb-6">
           <p className="text-xs font-semibold tracking-[1.5px] uppercase text-accent mb-1.5">
             {t('whyChooseUs')}
@@ -463,17 +463,17 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <div className="fringe-divider" />
 
       {/* 8. Limited Time Offer Split */}
-      <section className="grid grid-cols-1 md:grid-cols-2 md:h-[clamp(360px,calc(100svh-165px),520px)] overflow-hidden">
-        <div className="bg-geometric-pattern flex items-center justify-center px-6 py-8 md:px-10 md:py-8 text-center min-h-0">
+      <section className="grid grid-cols-1 md:grid-cols-2 md:min-h-[clamp(360px,calc(100svh-165px),520px)] overflow-hidden">
+        <div className="bg-geometric-pattern flex items-center justify-center px-4 sm:px-6 py-7 sm:py-8 md:px-8 lg:px-10 text-center min-h-0">
           <ScrollReveal variant="slideRight" className="max-w-[480px] flex flex-col items-center">
             <p className="text-xs sm:text-sm font-semibold text-accent mb-1.5">{siteMedia.offer.eyebrow}</p>
-            <h2 className="text-3xl sm:text-4xl md:text-[42px] font-bold mb-1.5">
+            <h2 className="text-2xl sm:text-4xl md:text-[42px] font-bold mb-1.5">
               <AnimatedTextNumbers text={siteMedia.offer.title} />
             </h2>
             <h3 className="text-lg sm:text-[22px] font-semibold text-accent mb-4">
               {siteMedia.offer.subtitle}
             </h3>
-            <div className="flex gap-2.5 sm:gap-3 mb-5">
+            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-5">
               {[
                 { val: days, label: 'Days' },
                 { val: hours, label: 'Hours' },
@@ -498,7 +498,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
         <ScrollReveal
           variant="loomUnroll"
           delayMs={120}
-          className="relative h-[240px] sm:h-[300px] md:h-full overflow-hidden"
+          className="relative h-[240px] sm:h-[300px] md:h-auto md:min-h-full overflow-hidden"
         >
           <img
             src={siteMedia.offer.image}
@@ -514,7 +514,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <div className="fringe-divider" />
 
       {/* 9. Testimonials */}
-      <section className="max-w-site mx-auto px-6 py-8 md:py-10">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-10">
         <ScrollReveal variant="slideRight" className="text-center max-w-[640px] mx-auto mb-6">
           <p className="text-xs font-semibold tracking-[1.5px] uppercase text-accent mb-1.5">
             {testimonialsCfg.eyebrow}
@@ -567,9 +567,9 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       </section>
 
       {/* 9B. Tailored Studios: Custom Rugs Atelier & Size Recommender */}
-      <section className="max-w-site mx-auto px-6 pt-2 pb-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="bg-headerBg text-white rounded-[4px] p-6 sm:p-7 flex flex-col justify-between gap-4">
+      <section className="max-w-site mx-auto px-4 sm:px-6 pt-2 pb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <div className="bg-headerBg text-white rounded-[4px] p-5 sm:p-7 flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-gold font-bold">
                 <Scissors size={13} /> {t('customAtelierBadge')}
@@ -589,7 +589,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
             </Link>
           </div>
 
-          <div className="bg-cardBg border border-cardBorder rounded-[4px] p-6 sm:p-7 flex flex-col justify-between gap-4">
+          <div className="bg-cardBg border border-cardBorder rounded-[4px] p-5 sm:p-7 flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-accent font-bold">
                 <Ruler size={13} /> {t('sizeStudioBadge')}
@@ -612,7 +612,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       </section>
 
       {/* 10. Our Blogs */}
-      <section className="max-w-site mx-auto px-6 py-8 md:py-10">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-10">
         <ScrollReveal variant="blurRise" className="text-center max-w-[640px] mx-auto mb-6">
           <p className="text-xs font-semibold tracking-[1.5px] uppercase text-accent mb-1.5">
             {blogsCfg.eyebrow}
@@ -646,7 +646,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                 </span>
               </Link>
               <div className="p-4 flex flex-col flex-1">
-                <div className="flex gap-3.5 text-[11px] text-brandMuted mb-2.5">
+                <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-brandMuted mb-2.5">
                   <span className="inline-flex items-center gap-1">
                     <Calendar size={12} /> {post.date}
                   </span>

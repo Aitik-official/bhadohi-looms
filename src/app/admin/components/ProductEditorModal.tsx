@@ -223,12 +223,12 @@ export function ProductEditorModal({
       <form
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl p-6 relative flex flex-col gap-5"
+        className="bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl p-4 sm:p-6 relative flex flex-col gap-5"
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 text-brandMuted hover:text-brandText"
+          className="absolute top-3.5 right-3.5 p-2 -mr-1 text-brandMuted hover:text-brandText rounded hover:bg-pageBg"
           aria-label="Close"
         >
           <X size={20} />
@@ -502,7 +502,7 @@ export function ProductEditorModal({
                 placeholder="Add custom tag (e.g. Ombre, Premium Rugs)"
                 value={newTagInput}
                 onChange={(e) => setNewTagInput(e.target.value)}
-                className="flex-1 p-2 border border-frameBorder text-xs"
+                className="flex-1 min-w-0 p-2 border border-frameBorder text-xs"
               />
               <button
                 type="button"
@@ -513,7 +513,7 @@ export function ProductEditorModal({
                     setNewTagInput('');
                   }
                 }}
-                className="btn-outline py-1.5 px-3 text-xs"
+                className="btn-outline py-1.5 px-3 text-xs shrink-0"
               >
                 <Plus size={13} /> Add Tag
               </button>
@@ -554,7 +554,7 @@ export function ProductEditorModal({
               placeholder="Color Name (e.g. Royal Blue)"
               value={newColor}
               onChange={(e) => setNewColor(e.target.value)}
-              className="flex-1 p-2.5 border border-frameBorder text-sm"
+              className="flex-1 min-w-0 p-2.5 border border-frameBorder text-sm"
             />
             <button
               type="button"
@@ -565,7 +565,7 @@ export function ProductEditorModal({
                   setNewColor('');
                 }
               }}
-              className="btn-dark py-2 px-4 text-xs sm:text-[13px]"
+              className="btn-dark py-2 px-3 sm:px-4 text-xs sm:text-[13px] shrink-0"
             >
               <Plus size={14} /> Add Color
             </button>
@@ -599,7 +599,7 @@ export function ProductEditorModal({
               placeholder="Custom primary size (e.g. 10×14 ft)"
               value={newSize}
               onChange={(e) => setNewSize(e.target.value)}
-              className="flex-1 p-2.5 border border-frameBorder text-sm"
+              className="flex-1 min-w-0 p-2.5 border border-frameBorder text-sm"
             />
             <button
               type="button"
@@ -610,7 +610,7 @@ export function ProductEditorModal({
                   setNewSize('');
                 }
               }}
-              className="btn-outline py-2 px-4 text-xs sm:text-[13px]"
+              className="btn-outline py-2 px-3 sm:px-4 text-xs sm:text-[13px] shrink-0"
             >
               Set Size
             </button>
@@ -629,7 +629,7 @@ export function ProductEditorModal({
                       type="text"
                       value={sv.label}
                       onChange={(e) => updateSizeVariant(idx, { label: e.target.value })}
-                      className="col-span-2 sm:col-span-1 p-1.5 border border-frameBorder text-xs"
+                      className="col-span-2 sm:col-span-1 w-full min-w-0 p-1.5 border border-frameBorder text-xs"
                       placeholder="Size label"
                     />
                     <input
@@ -637,7 +637,7 @@ export function ProductEditorModal({
                       step="any"
                       value={sv.price}
                       onChange={(e) => updateSizeVariant(idx, { price: Number(e.target.value) })}
-                      className="p-1.5 border border-frameBorder text-xs"
+                      className="w-full min-w-0 p-1.5 border border-frameBorder text-xs"
                       placeholder="Price"
                     />
                     <input
@@ -649,7 +649,7 @@ export function ProductEditorModal({
                           compareAtPrice: e.target.value ? Number(e.target.value) : undefined,
                         })
                       }
-                      className="p-1.5 border border-frameBorder text-xs"
+                      className="w-full min-w-0 p-1.5 border border-frameBorder text-xs"
                       placeholder="MRP (opt)"
                     />
                     <button
@@ -660,7 +660,7 @@ export function ProductEditorModal({
                           sizes: (form.sizes || []).filter((_, i) => i !== idx),
                         })
                       }
-                      className="text-brandMuted hover:text-red-700 flex justify-center"
+                      className="col-span-2 sm:col-span-1 text-xs text-brandMuted hover:text-red-700 flex items-center justify-end sm:justify-center py-1"
                       aria-label="Remove size variant"
                     >
                       <X size={14} />
@@ -675,7 +675,7 @@ export function ProductEditorModal({
                 placeholder="Size (e.g. 8×10 ft)"
                 value={newVariantLabel}
                 onChange={(e) => setNewVariantLabel(e.target.value)}
-                className="col-span-2 sm:col-span-1 p-2 border border-frameBorder text-xs"
+                className="col-span-2 sm:col-span-1 w-full min-w-0 p-2 border border-frameBorder text-xs"
               />
               <input
                 type="number"
@@ -683,7 +683,7 @@ export function ProductEditorModal({
                 placeholder="Price"
                 value={newVariantPrice}
                 onChange={(e) => setNewVariantPrice(e.target.value)}
-                className="p-2 border border-frameBorder text-xs"
+                className="w-full min-w-0 p-2 border border-frameBorder text-xs"
               />
               <input
                 type="number"
@@ -691,7 +691,7 @@ export function ProductEditorModal({
                 placeholder="MRP"
                 value={newVariantCompare}
                 onChange={(e) => setNewVariantCompare(e.target.value)}
-                className="p-2 border border-frameBorder text-xs"
+                className="w-full min-w-0 p-2 border border-frameBorder text-xs"
               />
               <button
                 type="button"

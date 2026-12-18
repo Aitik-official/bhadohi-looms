@@ -773,7 +773,7 @@ export const SizeGuideClient: React.FC = () => {
 
                 {/* Dimensions Inputs + Sliders */}
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
                     <label className="text-xs font-bold uppercase tracking-wider text-brandMuted">
                       3. Room Floor Dimensions
                     </label>
@@ -873,7 +873,7 @@ export const SizeGuideClient: React.FC = () => {
                   </div>
 
                   {/* Compare Primary vs Alternate Toggle */}
-                  <div className="inline-flex bg-pageBg border border-cardBorder rounded-[3px] p-0.5">
+                  <div className="flex flex-wrap max-w-full bg-pageBg border border-cardBorder rounded-[3px] p-0.5 gap-0.5">
                     <button
                       type="button"
                       onClick={() => setPreviewAlt(false)}
@@ -1123,17 +1123,31 @@ export const SizeGuideClient: React.FC = () => {
                     </text>
 
                     {/* Carpet Centered Size Pill */}
-                    <rect x={165} y={138} width={110} height={24} rx="12" fill="#800D18" />
-                    <text
-                      x={220}
-                      y={154}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fontWeight="700"
-                      fill="#FFFFFF"
-                    >
-                      {displayedSize.label}
-                    </text>
+                    {(() => {
+                      const pillW = Math.min(260, Math.max(120, displayedSize.label.length * 7 + 24));
+                      return (
+                        <>
+                          <rect
+                            x={220 - pillW / 2}
+                            y={138}
+                            width={pillW}
+                            height={24}
+                            rx="12"
+                            fill="#800D18"
+                          />
+                          <text
+                            x={220}
+                            y={154}
+                            textAnchor="middle"
+                            fontSize="10"
+                            fontWeight="700"
+                            fill="#FFFFFF"
+                          >
+                            {displayedSize.label}
+                          </text>
+                        </>
+                      );
+                    })()}
                   </svg>
 
                   {/* Margin Telemetry Pills */}
@@ -1442,7 +1456,7 @@ export const SizeGuideClient: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-cardBorder flex items-center justify-between">
+                  <div className="mt-4 pt-3 border-t border-cardBorder flex flex-wrap items-center justify-between gap-2">
                     <Link
                       href={`/collections/${item.slug}`}
                       className="text-xs font-bold text-accent hover:underline inline-flex items-center gap-1"

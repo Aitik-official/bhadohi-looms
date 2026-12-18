@@ -83,14 +83,14 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ siteMedia }) => {
 
   return (
     <section
-      className="relative grid grid-cols-1 md:grid-cols-2 md:h-[clamp(380px,calc(100svh-160px),540px)] overflow-hidden"
+      className="relative grid grid-cols-1 md:grid-cols-2 md:min-h-[clamp(400px,calc(100svh-160px),540px)] overflow-hidden"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       aria-roledescription="carousel"
       aria-label="Featured carpet collections"
     >
       {/* Left Column — Fixed Geometric Panel with Character-by-Character Animated Text */}
-      <div className="bg-geometric-pattern flex flex-col items-center justify-center px-6 py-8 md:px-10 md:py-8 text-center min-h-0">
+      <div className="bg-geometric-pattern flex flex-col items-center justify-center px-4 sm:px-6 py-7 sm:py-8 md:px-8 lg:px-10 text-center min-h-0">
         <div className="max-w-[490px] w-full flex flex-col items-center">
           <svg
             width="38"
@@ -133,16 +133,16 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ siteMedia }) => {
           </div>
 
           {slides.length > 1 && (
-            <div className="mt-5 flex items-center gap-3">
+            <div className="mt-5 flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous slide"
-                className="w-7 h-7 rounded-full border border-brandText/25 bg-white/60 hover:bg-accent hover:text-white hover:border-accent flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-full border border-brandText/25 bg-white/75 hover:bg-accent hover:text-white hover:border-accent flex items-center justify-center transition-colors"
               >
-                <ChevronLeft size={14} />
+                <ChevronLeft size={16} />
               </button>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 {slides.map((slide, idx) => (
                   <button
                     key={slide.id || idx}
@@ -150,21 +150,25 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ siteMedia }) => {
                     onClick={() => setActiveIndex(idx)}
                     aria-label={`Go to slide ${idx + 1}: ${slide.eyebrow}`}
                     aria-current={idx === safeIndex ? 'true' : undefined}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      idx === safeIndex
-                        ? 'w-7 bg-accent'
-                        : 'w-2 bg-brandText/30 hover:bg-brandText/55'
-                    }`}
-                  />
+                    className="py-2 px-0.5 flex items-center justify-center"
+                  >
+                    <span
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        idx === safeIndex
+                          ? 'w-7 bg-accent'
+                          : 'w-2.5 bg-brandText/30 hover:bg-brandText/55'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={goNext}
                 aria-label="Next slide"
-                className="w-7 h-7 rounded-full border border-brandText/25 bg-white/60 hover:bg-accent hover:text-white hover:border-accent flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-full border border-brandText/25 bg-white/75 hover:bg-accent hover:text-white hover:border-accent flex items-center justify-center transition-colors"
               >
-                <ChevronRight size={14} />
+                <ChevronRight size={16} />
               </button>
             </div>
           )}
@@ -172,7 +176,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ siteMedia }) => {
       </div>
 
       {/* Right Column — Only the Image Track Slides Horizontally */}
-      <div className="group relative h-[260px] sm:h-[320px] md:h-full w-full overflow-hidden bg-[#DFD4C1]">
+      <div className="group relative h-[260px] sm:h-[320px] md:h-auto md:min-h-full w-full overflow-hidden bg-[#DFD4C1]">
         <div
           className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
           style={{ transform: `translateX(-${safeIndex * 100}%)` }}
@@ -214,7 +218,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ siteMedia }) => {
             >
               <ChevronRight size={18} />
             </button>
-            <div className="hidden md:flex items-center gap-1.5 absolute bottom-4 right-5 bg-brandText/70 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-full">
+            <div className="flex items-center gap-1.5 absolute bottom-3 right-3 sm:bottom-4 sm:right-5 bg-brandText/75 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-full">
               <span>{String(safeIndex + 1).padStart(2, '0')}</span>
               <span className="opacity-50">/</span>
               <span className="opacity-75">{String(slides.length).padStart(2, '0')}</span>

@@ -75,9 +75,9 @@ export default async function BlogDetailPage({
       </div>
       <div className="fringe-divider" />
 
-      <div className="max-w-site mx-auto px-6 py-7 md:py-9 grid grid-cols-1 lg:grid-cols-[1fr_310px] gap-8 items-start">
+      <div className="max-w-site mx-auto px-4 sm:px-6 py-6 md:py-9 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-6 lg:gap-8 items-start">
         {/* Main Editorial Article */}
-        <article className="bg-white border border-cardBorder p-5 sm:p-7 md:p-8 flex flex-col gap-5">
+        <article className="bg-white border border-cardBorder p-4 sm:p-7 md:p-8 flex flex-col gap-5 min-w-0">
           {/* Meta Strip */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-brandMuted border-b border-cardBorder pb-3.5">
             <span className="inline-flex items-center gap-1.5 font-semibold text-brandText">

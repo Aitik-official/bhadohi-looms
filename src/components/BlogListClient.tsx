@@ -107,12 +107,12 @@ export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
                 alt={spotlightPost.title}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <span className="absolute top-3.5 left-3.5 bg-headerBg text-gold text-[10px] font-bold uppercase tracking-wider px-2.5 py-1">
+              <span className="absolute top-3.5 left-3.5 max-w-[calc(100%-28px)] truncate bg-headerBg text-gold text-[10px] font-bold uppercase tracking-wider px-2.5 py-1">
                 Featured Guide &bull; {spotlightPost.tag}
               </span>
             </Link>
 
-            <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-4">
+            <div className="lg:col-span-6 p-4 sm:p-8 flex flex-col justify-between gap-4">
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-4 text-xs text-brandMuted">
                   <span className="inline-flex items-center gap-1.5">
@@ -160,7 +160,7 @@ export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
 
         {/* Remaining / Filtered Articles Grid */}
         {filtered.length === 0 ? (
-          <div className="bg-white border border-cardBorder rounded-[4px] p-10 text-center space-y-3">
+          <div className="bg-white border border-cardBorder rounded-[4px] p-6 sm:p-10 text-center space-y-3">
             <p className="text-sm font-semibold text-brandText">
               No articles match your current search or topic filter.
             </p>

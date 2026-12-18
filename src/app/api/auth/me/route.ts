@@ -3,6 +3,7 @@ import { connectDB } from '@/lib/mongodb';
 import { UserModel } from '@/models/User';
 import { OrderModel } from '@/models/Order';
 import { CustomSizeModel } from '@/models/CustomSize';
+import { ContactModel } from '@/models/Contact';
 import {
   CUSTOMER_COOKIE_NAME,
   getCustomerIdFromRequest,
@@ -63,7 +64,7 @@ function serializeUser(user: LeanUserDoc) {
 export async function GET(req: NextRequest) {
   const userId = getCustomerIdFromRequest(req);
   if (!userId) {
-    return NextResponse.json({ user: null, orders: [], customRequests: [] });
+    return NextResponse.json({ user: null, orders: [], customRequests: [], inquiries: [] });
   }
 
   try {
@@ -72,10 +73,13 @@ export async function GET(req: NextRequest) {
       .select('-passwordHash')
       .lean<LeanUserDoc | null>();
     if (!user) {
-      return NextResponse.json({ user: null, orders: [], customRequests: [] });
+      return NextResponse.json({ user: null, orders: [], customRequests: [], inquiries: [] });
     }
 
-    const [orders, customRequests] = await Promise.all([
+    const escapedEmail = user.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const emailMatcher = new RegExp(`^${escapedEmail}$`, 'i');
+
+    const [orders, customRequests, inquiries] = await Promise.all([
       OrderModel.find({
         $or: [{ userId }, { customerEmail: user.email }],
       })
@@ -84,15 +88,20 @@ export async function GET(req: NextRequest) {
       CustomSizeModel.find({ customerEmail: user.email })
         .sort({ createdAt: -1 })
         .lean(),
+      ContactModel.find({ email: emailMatcher })
+        .select('_id message status createdAt')
+        .sort({ createdAt: -1 })
+        .lean(),
     ]);
 
     return NextResponse.json({
       user: serializeUser(user),
       orders,
       customRequests,
+      inquiries,
     });
   } catch {
-    return NextResponse.json({ user: null, orders: [], customRequests: [] });
+    return NextResponse.json({ user: null, orders: [], customRequests: [], inquiries: [] });
   }
 }
 

@@ -121,7 +121,7 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40">
-      {/* Top Utility Bar */}
+      {/* Top Utility Bar (Desktop) */}
       <div className="hidden lg:flex items-center h-9 bg-white border-b border-[#EBEBEB] text-xs text-brandText">
         <div className="w-full max-w-site mx-auto px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -179,34 +179,68 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
+      {/* Compact Mobile & Tablet Utility Strip */}
+      <div className="lg:hidden flex items-center justify-between gap-2 min-h-[32px] px-3 sm:px-6 py-1 bg-white border-b border-[#EBEBEB] text-[11px] text-brandText">
+        <Link href="/pages/faqs" className="truncate font-medium hover:text-accent min-w-0">
+          {language === 'HI' ? t('announcement') : announcementText || t('announcement')}
+        </Link>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <select
+            aria-label="Select Language Mobile Strip"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            className="bg-transparent text-[11px] font-medium outline-none cursor-pointer max-w-[76px]"
+          >
+            {languages.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.code}
+              </option>
+            ))}
+          </select>
+          <span className="text-gray-300">|</span>
+          <select
+            aria-label="Select Currency Mobile Strip"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
+            className="bg-transparent text-[11px] font-medium outline-none cursor-pointer max-w-[92px]"
+          >
+            {currencies.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       {/* Main Header */}
       <div
-        className={`text-brandText h-[86px] lg:h-[92px] flex items-center border-b border-gold/40 backdrop-blur-md transition-all duration-300 ${
+        className={`text-brandText h-[72px] sm:h-[86px] lg:h-[92px] flex items-center border-b border-gold/40 backdrop-blur-md transition-all duration-300 ${
           scrolled ? 'bg-bannerBg/95 shadow-md' : 'bg-bannerBg shadow-sm'
         }`}
       >
-        <div className="w-full max-w-site mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-5 relative">
+        <div className="w-full max-w-site mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-5 relative">
           <button
             type="button"
-            className="lg:hidden text-brandText transition-transform duration-200 hover:scale-110 active:scale-95"
+            className="lg:hidden text-brandText p-2 -ml-2 rounded hover:bg-white/40 transition-transform duration-200 active:scale-95"
             aria-label="Open Menu"
             onClick={() => setMobileMenuOpen(true)}
           >
             <Menu size={22} />
           </button>
 
-          <Link href="/" className="group flex items-center gap-2.5 shrink-0">
+          <Link href="/" className="group flex items-center gap-2.5 shrink-0 min-w-0">
             {!logoError ? (
               <img
                 src={ASSETS.logoWhite}
                 alt="Bhadohi Looms"
-                className="h-16 sm:h-[72px] w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105"
+                className="h-12 sm:h-[72px] w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105"
                 onError={() => setLogoError(true)}
               />
             ) : (
               <div className="flex flex-col leading-tight transition-transform duration-300 group-hover:scale-105">
-                <span className="text-lg font-bold tracking-[1.5px] text-brandText">BHADOHI LOOMS</span>
-                <span className="text-[10px] tracking-[1.2px] text-brandMuted">
+                <span className="text-base sm:text-lg font-bold tracking-[1.5px] text-brandText">BHADOHI LOOMS</span>
+                <span className="text-[9px] sm:text-[10px] tracking-[1.2px] text-brandMuted">
                   ELEGANCE UNDERFOOT, ALWAYS
                 </span>
               </div>
@@ -474,12 +508,12 @@ export const Header: React.FC = () => {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             <Link
               href={customer ? '/account' : '/login'}
               aria-label={customer ? 'My Account' : 'Sign In'}
               title={customer ? customer.name : 'Sign In'}
-              className="hover:text-accent transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 text-xs"
+              className="p-2 -m-0.5 hover:text-accent transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1 text-xs"
             >
               <User size={19} />
               {customer && <span className="hidden xl:inline">{customer.name.split(' ')[0]}</span>}
@@ -487,11 +521,11 @@ export const Header: React.FC = () => {
             <Link
               href="/pages/wishlist"
               aria-label="Wishlist"
-              className="relative hover:text-accent transition-all duration-200 hover:scale-110 active:scale-95"
+              className="relative p-2 -m-0.5 hover:text-accent transition-all duration-200 hover:scale-110 active:scale-95"
             >
               <Heart size={19} />
               {wishlist.length > 0 && (
-                <span className="absolute -top-2 -right-2.5 bg-accent text-white text-[10px] font-bold w-[18px] h-[18px] rounded-full flex items-center justify-center">
+                <span className="absolute top-0.5 right-0 bg-accent text-white text-[10px] font-bold w-[18px] h-[18px] rounded-full flex items-center justify-center">
                   {wishlist.length}
                 </span>
               )}
@@ -500,7 +534,7 @@ export const Header: React.FC = () => {
               type="button"
               aria-label="Search"
               onClick={() => setIsSearchOpen(true)}
-              className="hover:text-accent transition-all duration-200 hover:scale-110 active:scale-95"
+              className="p-2 -m-0.5 hover:text-accent transition-all duration-200 hover:scale-110 active:scale-95"
             >
               <Search size={19} />
             </button>
@@ -508,10 +542,10 @@ export const Header: React.FC = () => {
               type="button"
               aria-label="Cart"
               onClick={() => setIsCartOpen(true)}
-              className="relative hover:text-accent transition-all duration-200 hover:scale-110 active:scale-95"
+              className="relative p-2 -m-0.5 hover:text-accent transition-all duration-200 hover:scale-110 active:scale-95"
             >
               <ShoppingBag size={19} />
-              <span className="absolute -top-2 -right-2.5 bg-accent text-white text-[10px] font-bold w-[18px] h-[18px] rounded-full flex items-center justify-center">
+              <span className="absolute top-0.5 right-0 bg-accent text-white text-[10px] font-bold w-[18px] h-[18px] rounded-full flex items-center justify-center">
                 {cartCount}
               </span>
             </button>
@@ -522,11 +556,11 @@ export const Header: React.FC = () => {
       {/* Search Modal */}
       {isSearchOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-16 sm:pt-24"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-start justify-center p-3 sm:p-4 pt-12 sm:pt-24"
           onClick={() => setIsSearchOpen(false)}
         >
           <div
-            className="bg-white text-brandText w-full max-w-3xl rounded-md shadow-2xl border border-gold/40 p-6 animate-pageIn"
+            className="bg-white text-brandText w-full max-w-3xl rounded-md shadow-2xl border border-gold/40 p-4 sm:p-6 animate-pageIn"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center text-xs font-bold tracking-wider mb-4">
@@ -537,13 +571,13 @@ export const Header: React.FC = () => {
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
                 aria-label="Close"
-                className="p-1 rounded hover:bg-pageBg"
+                className="p-2 -mr-2 rounded hover:bg-pageBg"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="flex items-center gap-3 border border-frameBorder bg-pageBg/60 rounded px-3.5 py-2.5 focus-within:border-accent">
+            <div className="flex items-center gap-2.5 sm:gap-3 border border-frameBorder bg-pageBg/60 rounded px-3 sm:px-3.5 py-2 sm:py-2.5 focus-within:border-accent">
               <Search size={18} className="text-brandMuted shrink-0" />
               <input
                 type="text"
@@ -557,13 +591,13 @@ export const Header: React.FC = () => {
                     router.push(`/collections/all?q=${encodeURIComponent(searchQuery)}`);
                   }
                 }}
-                className="flex-1 bg-transparent outline-none text-base"
+                className="flex-1 min-w-0 bg-transparent outline-none text-base"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="text-xs text-brandMuted hover:text-brandText"
+                  className="text-xs text-brandMuted hover:text-brandText shrink-0 px-1.5 py-1"
                 >
                   Clear
                 </button>
@@ -650,7 +684,12 @@ export const Header: React.FC = () => {
           >
             <div className="flex justify-between items-center font-bold pb-3.5 border-b border-cardBorder mb-3">
               <span>BHADOHI LOOMS</span>
-              <button type="button" onClick={() => setMobileMenuOpen(false)}>
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2 -mr-2 rounded hover:bg-pageBg"
+              >
                 <X size={20} />
               </button>
             </div>
@@ -686,7 +725,7 @@ export const Header: React.FC = () => {
                         <Link
                           key={sub.id}
                           href={`/collections/${sub.slug}`}
-                          className="text-xs pl-7 text-brandMuted py-1 border-b border-[#f0ece6]"
+                          className="text-xs pl-7 text-brandMuted py-2 border-b border-[#f0ece6]"
                           onClick={() => setMobileMenuOpen(false)}
                         >
                           ↳ {sub.navbarAlias || sub.title}
@@ -738,7 +777,7 @@ export const Header: React.FC = () => {
                     aria-label="Mobile Language"
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="p-2 border border-frameBorder text-xs bg-white"
+                    className="w-full min-w-0 p-2 border border-frameBorder text-xs bg-white"
                   >
                     {languages.map((l) => (
                       <option key={l.code} value={l.code}>
@@ -750,7 +789,7 @@ export const Header: React.FC = () => {
                     aria-label="Mobile Currency"
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value)}
-                    className="p-2 border border-frameBorder text-xs bg-white"
+                    className="w-full min-w-0 p-2 border border-frameBorder text-xs bg-white"
                   >
                     {currencies.map((c) => (
                       <option key={c.code} value={c.code}>

@@ -35,23 +35,28 @@ export const CartDrawer: React.FC = () => {
         className="w-[410px] max-w-full h-full bg-white flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-cardBorder">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-cardBorder">
           <h3 className="text-base font-bold">{t('shoppingCart')}</h3>
-          <button type="button" onClick={() => setIsCartOpen(false)} aria-label="Close Cart">
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(false)}
+            aria-label="Close Cart"
+            className="p-2 -mr-2 rounded hover:bg-pageBg"
+          >
             <X size={20} />
           </button>
         </div>
 
-        <div className="px-5 py-3 bg-pageBg border-b border-cardBorder">
+        <div className="px-4 sm:px-5 py-3 bg-pageBg border-b border-cardBorder">
           <p className="flex items-center gap-1.5 text-xs font-semibold mb-2">
-            <Check size={14} /> Congratulations! You&apos;ve got Free Shipping!
+            <Check size={14} className="shrink-0" /> Congratulations! You&apos;ve got Free Shipping!
           </p>
           <div className="w-full h-1.5 bg-[#ded9d2] rounded-full overflow-hidden">
             <div className="h-full bg-accent w-full" />
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4">
           {cart.length === 0 ? (
             <div className="py-8 flex flex-col gap-5 items-center text-center text-brandMuted">
               <div className="w-12 h-12 rounded-full bg-cardBg border border-cardBorder flex items-center justify-center text-accent">
@@ -134,10 +139,10 @@ export const CartDrawer: React.FC = () => {
                     (e.currentTarget as HTMLImageElement).src = ASSETS.fallbackCarpet;
                   }}
                 />
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <Link
                     href={`/products/${line.product.slug}`}
-                    className="text-sm font-bold block mb-0.5 hover:text-accent"
+                    className="text-sm font-bold block mb-0.5 hover:text-accent break-words"
                     onClick={() => setIsCartOpen(false)}
                   >
                     {line.product.title} {line.isSwatch ? '(Texture Swatch)' : ''}
@@ -162,11 +167,12 @@ export const CartDrawer: React.FC = () => {
                     </label>
                   )}
 
-                  <div className="flex items-center justify-between">
-                    <div className="inline-flex items-center border border-frameBorder h-[30px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="inline-flex items-center border border-frameBorder h-[34px]">
                       <button
                         type="button"
-                        className="w-7 h-full font-bold"
+                        aria-label="Decrease quantity"
+                        className="w-8 h-full font-bold"
                         onClick={() =>
                           updateQty(
                             line.product.id,
@@ -184,7 +190,8 @@ export const CartDrawer: React.FC = () => {
                       </span>
                       <button
                         type="button"
-                        className="w-7 h-full font-bold"
+                        aria-label="Increase quantity"
+                        className="w-8 h-full font-bold"
                         onClick={() =>
                           updateQty(
                             line.product.id,
@@ -204,7 +211,7 @@ export const CartDrawer: React.FC = () => {
                       onClick={() =>
                         removeFromCart(line.product.id, line.color, line.size, line.isSwatch)
                       }
-                      className="text-brandMuted hover:text-red-700"
+                      className="p-2 -mr-1 text-brandMuted hover:text-red-700"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -216,7 +223,7 @@ export const CartDrawer: React.FC = () => {
         </div>
 
         {cart.length > 0 && (
-          <div className="border-t border-cardBorder px-5 pt-4 pb-5 bg-white">
+          <div className="border-t border-cardBorder px-4 sm:px-5 pt-4 pb-5 bg-white">
             <div className="grid grid-cols-2 gap-2 mb-3">
               {[
                 { key: 'note' as const, label: 'Note', icon: <FileText size={15} /> },

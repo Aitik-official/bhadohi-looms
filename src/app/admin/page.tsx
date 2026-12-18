@@ -84,6 +84,7 @@ interface ContactInquiry {
   name: string;
   email: string;
   message: string;
+  status?: 'pending' | 'in-review' | 'resolved';
   createdAt: string;
 }
 
@@ -429,7 +430,7 @@ function AdminDashboardInner() {
 
   if (!authenticated) {
     return (
-      <div className="admin-shell max-w-md mx-auto my-20 bg-white border border-cardBorder p-8 shadow-sm">
+      <div className="admin-shell max-w-md mx-4 sm:mx-auto my-12 sm:my-20 bg-white border border-cardBorder p-5 sm:p-8 shadow-sm">
         <div className="flex items-center gap-2.5 mb-2">
           <Lock size={20} className="text-accent" />
           <h1 className="text-2xl font-bold text-brandText">Admin Dashboard Login</h1>
@@ -951,7 +952,7 @@ function AdminDashboardInner() {
       {tab === 'taxonomy' && (
         <div className="flex flex-col gap-6">
           {/* Sub-tabs */}
-          <div className="flex gap-2 border-b border-cardBorder pb-3">
+          <div className="flex flex-wrap gap-2 border-b border-cardBorder pb-3">
             <button
               type="button"
               onClick={() => setTaxonomySubTab('categories')}
@@ -1056,7 +1057,7 @@ function AdminDashboardInner() {
                       className="p-2 border border-frameBorder text-xs"
                     />
                   </div>
-                  <div className="flex items-center justify-between pt-1 mt-auto">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 mt-auto">
                     <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
                       <input
                         type="checkbox"
@@ -1160,7 +1161,7 @@ function AdminDashboardInner() {
                           className="p-2 border border-frameBorder text-xs"
                         />
                       </div>
-                      <div className="flex items-center justify-between pt-1 mt-auto">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 mt-auto">
                         <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
@@ -1362,9 +1363,9 @@ function AdminDashboardInner() {
                   placeholder="New Tag (e.g. Hand-Tufted)"
                   value={newTag}
                   onChange={(e) => setNewTag(e.target.value)}
-                  className="flex-1 p-2 border border-frameBorder text-xs"
+                  className="flex-1 min-w-0 p-2 border border-frameBorder text-xs"
                 />
-                <button type="submit" className="btn-primary py-2 px-4 text-xs">
+                <button type="submit" className="btn-primary py-2 px-4 text-xs shrink-0">
                   Add Tag
                 </button>
               </form>
@@ -1469,9 +1470,9 @@ function AdminDashboardInner() {
                     setEditingPolicy(null);
                   }
                 }}
-                className="bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl border-l border-cardBorder p-6 flex flex-col gap-5"
+                className="bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl border-l border-cardBorder p-4 sm:p-6 flex flex-col gap-5"
               >
-                <div className="flex items-center justify-between border-b border-cardBorder pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cardBorder pb-3">
                   <div>
                     <h3 className="text-base font-bold">
                       Edit Policy Page: /pages/{editingPolicy.slug}
@@ -1620,7 +1621,7 @@ function AdminDashboardInner() {
                 {editingPolicy.slug === 'faqs' ? (
                   /* FAQs Editor */
                   <div className="border border-cardBorder p-4 flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-accent">
                         03. FAQ Questions &amp; Answers ({(editingPolicy.faqItems || []).length})
                       </span>
@@ -1660,7 +1661,7 @@ function AdminDashboardInner() {
                                 next[fIdx] = { ...faq, category: e.target.value };
                                 setEditingPolicy({ ...editingPolicy, faqItems: next });
                               }}
-                              className="p-1.5 border border-frameBorder text-xs bg-white flex-1"
+                              className="p-1.5 border border-frameBorder text-xs bg-white flex-1 min-w-0"
                             />
                             <button
                               type="button"
@@ -1724,7 +1725,7 @@ function AdminDashboardInner() {
                     </div>
 
                     <div className="border border-cardBorder p-4 flex flex-col gap-3">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs font-bold uppercase tracking-wider text-accent">
                           04. Structured Section Rows ({(editingPolicy.sectionItems || []).length})
                         </span>
@@ -1773,7 +1774,7 @@ function AdminDashboardInner() {
                                   next[rIdx] = { ...row, label: e.target.value };
                                   setEditingPolicy({ ...editingPolicy, sectionItems: next });
                                 }}
-                                className="flex-1 p-1.5 border border-frameBorder text-xs font-semibold bg-white"
+                                className="flex-1 min-w-0 p-1.5 border border-frameBorder text-xs font-semibold bg-white"
                               />
                               <button
                                 type="button"
@@ -2072,7 +2073,7 @@ function AdminDashboardInner() {
           )}
 
           {/* Category Banner A */}
-          <div className="bg-pageBg/80 border-l-4 border-accent px-4 py-2.5 flex items-center justify-between">
+          <div className="bg-pageBg/80 border-l-4 border-accent px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-[0.09em] text-accent">
               Part I — Header, Hero &amp; Category Navigation
             </span>
@@ -2491,7 +2492,7 @@ function AdminDashboardInner() {
           </div>
 
           {/* Offer Section */}
-          <div className="bg-pageBg/80 border-l-4 border-accent px-4 py-2.5 flex items-center justify-between">
+          <div className="bg-pageBg/80 border-l-4 border-accent px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-[0.09em] text-accent">
               Part II — Promotions, Merchandising &amp; Carousels
             </span>
@@ -2883,7 +2884,7 @@ function AdminDashboardInner() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                     <span className="text-[11px] font-semibold text-brandMuted">
                       Curated Featured Carpets ({products.filter((p) => p.isFeatured).length} active)
                     </span>
@@ -3055,7 +3056,7 @@ function AdminDashboardInner() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                     <span className="text-[11px] font-semibold text-brandMuted">
                       Trending Products Selection ({products.filter((p) => p.isTrending).length} selected)
                     </span>
@@ -3102,7 +3103,7 @@ function AdminDashboardInner() {
           })()}
 
           {/* Testimonials CMS */}
-          <div className="bg-pageBg/80 border-l-4 border-accent px-4 py-2.5 flex items-center justify-between">
+          <div className="bg-pageBg/80 border-l-4 border-accent px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-[0.09em] text-accent">
               Part III — Social Proof, Journal &amp; Global Footer
             </span>
@@ -3279,7 +3280,7 @@ function AdminDashboardInner() {
                         </label>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
                           type="text"
                           placeholder="Customer Name"
@@ -3293,7 +3294,7 @@ function AdminDashboardInner() {
                               testimonialsSection: { ...testSec, items: next },
                             });
                           }}
-                          className="p-1.5 border border-frameBorder text-xs bg-white"
+                          className="w-full min-w-0 p-1.5 border border-frameBorder text-xs bg-white"
                         />
                         <input
                           type="text"
@@ -3308,7 +3309,7 @@ function AdminDashboardInner() {
                               testimonialsSection: { ...testSec, items: next },
                             });
                           }}
-                          className="p-1.5 border border-frameBorder text-xs bg-white"
+                          className="w-full min-w-0 p-1.5 border border-frameBorder text-xs bg-white"
                         />
                       </div>
 
@@ -3769,9 +3770,9 @@ function AdminDashboardInner() {
                     }
                   }
                 }}
-                className="animate-drawerRight bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl border-l border-cardBorder p-6 relative flex flex-col gap-4"
+                className="animate-drawerRight bg-white w-full max-w-2xl h-full overflow-y-auto shadow-2xl border-l border-cardBorder p-4 sm:p-6 relative flex flex-col gap-4"
               >
-                <div className="flex items-center justify-between border-b border-cardBorder pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cardBorder pb-3">
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
                       Journal CMS
@@ -4046,7 +4047,7 @@ function AdminDashboardInner() {
                   setNewLangLabel('');
                 }
               }}
-              className="flex gap-2"
+              className="flex flex-wrap sm:flex-nowrap gap-2"
             >
               <input
                 type="text"
@@ -4054,7 +4055,7 @@ function AdminDashboardInner() {
                 placeholder="Code (e.g. FR)"
                 value={newLangCode}
                 onChange={(e) => setNewLangCode(e.target.value)}
-                className="w-24 p-2 border border-frameBorder text-xs uppercase"
+                className="w-20 sm:w-24 p-2 border border-frameBorder text-xs uppercase"
               />
               <input
                 type="text"
@@ -4062,16 +4063,16 @@ function AdminDashboardInner() {
                 placeholder="Label (e.g. French)"
                 value={newLangLabel}
                 onChange={(e) => setNewLangLabel(e.target.value)}
-                className="flex-1 p-2 border border-frameBorder text-xs"
+                className="flex-1 min-w-[140px] sm:min-w-0 p-2 border border-frameBorder text-xs"
               />
-              <button type="submit" className="btn-primary py-2 px-4 text-xs">
+              <button type="submit" className="btn-primary py-2 px-4 text-xs shrink-0">
                 Add
               </button>
             </form>
           </div>
 
           {/* Currencies Management */}
-          <div className="bg-white border border-cardBorder p-6">
+          <div className="bg-white border border-cardBorder p-4 sm:p-6">
             <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
               <div>
                 <h2 className="text-base font-bold">Store Currencies (Live FX Synced)</h2>
@@ -4100,9 +4101,9 @@ function AdminDashboardInner() {
               {currencies.map((curr) => (
                 <div
                   key={curr.code}
-                  className="flex items-center justify-between border border-cardBorder px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 border border-cardBorder px-3 py-2 text-xs"
                 >
-                  <span>
+                  <span className="min-w-0">
                     <strong>{curr.code}</strong> ({curr.symbol}) — {curr.label} &bull; Rate:{' '}
                     {curr.rateFromUsd} / USD
                   </span>
@@ -4135,7 +4136,7 @@ function AdminDashboardInner() {
                   setNewCurrRate('');
                 }
               }}
-              className="grid grid-cols-2 gap-2"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-2"
             >
               <input
                 type="text"
@@ -4143,7 +4144,7 @@ function AdminDashboardInner() {
                 placeholder="Code (e.g. USD)"
                 value={newCurrCode}
                 onChange={(e) => setNewCurrCode(e.target.value)}
-                className="p-2 border border-frameBorder text-xs uppercase"
+                className="w-full min-w-0 p-2 border border-frameBorder text-xs uppercase"
               />
               <input
                 type="text"
@@ -4151,7 +4152,7 @@ function AdminDashboardInner() {
                 placeholder="Symbol (e.g. $)"
                 value={newCurrSymbol}
                 onChange={(e) => setNewCurrSymbol(e.target.value)}
-                className="p-2 border border-frameBorder text-xs"
+                className="w-full min-w-0 p-2 border border-frameBorder text-xs"
               />
               <input
                 type="text"
@@ -4159,7 +4160,7 @@ function AdminDashboardInner() {
                 placeholder="Label (e.g. United States (USD $))"
                 value={newCurrLabel}
                 onChange={(e) => setNewCurrLabel(e.target.value)}
-                className="p-2 border border-frameBorder text-xs col-span-2"
+                className="w-full min-w-0 p-2 border border-frameBorder text-xs sm:col-span-2"
               />
               <input
                 type="number"
@@ -4168,7 +4169,7 @@ function AdminDashboardInner() {
                 placeholder="Rate (optional — auto-fills live FX)"
                 value={newCurrRate}
                 onChange={(e) => setNewCurrRate(e.target.value)}
-                className="p-2 border border-frameBorder text-xs"
+                className="w-full min-w-0 p-2 border border-frameBorder text-xs"
               />
               <button type="submit" className="btn-primary py-2 px-4 text-xs">
                 Add Currency
@@ -4206,37 +4207,77 @@ function AdminDashboardInner() {
                 </p>
               ) : (
                 <div className="divide-y divide-[#f0ece6]">
-                  {contacts.map((c) => (
-                    <div key={c._id} className="p-4 flex items-start justify-between gap-4 text-xs">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <strong className="text-sm text-brandText">{c.name}</strong>
-                          <span className="text-accent font-mono">{c.email}</span>
-                          <span className="text-brandMuted text-[11px]">
-                            {new Date(c.createdAt).toLocaleString()}
-                          </span>
+                  {contacts.map((c) => {
+                    const status = c.status || 'pending';
+                    const badgeClass =
+                      status === 'resolved'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : status === 'in-review'
+                        ? 'bg-sky-50 text-sky-800 border-sky-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200';
+                    return (
+                      <div key={c._id} className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 text-xs">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <strong className="text-sm text-brandText">{c.name}</strong>
+                            <span className="text-accent font-mono">{c.email}</span>
+                            <span className="text-brandMuted text-[11px]">
+                              {new Date(c.createdAt).toLocaleString()}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border ${badgeClass}`}
+                            >
+                              {status === 'in-review' ? 'In Review' : status}
+                            </span>
+                          </div>
+                          <p className="text-brandText mt-1.5 whitespace-pre-wrap leading-relaxed">
+                            {c.message}
+                          </p>
                         </div>
-                        <p className="text-brandText mt-1.5 whitespace-pre-wrap leading-relaxed">
-                          {c.message}
-                        </p>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <select
+                            aria-label={`Status for inquiry from ${c.name}`}
+                            value={status}
+                            onChange={async (e) => {
+                              const nextStatus = e.target.value as 'pending' | 'in-review' | 'resolved';
+                              const res = await fetch('/api/admin/inquiries', {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ id: c._id, status: nextStatus }),
+                              });
+                              if (res.ok) {
+                                setContacts((prev) =>
+                                  prev.map((item) =>
+                                    item._id === c._id ? { ...item, status: nextStatus } : item
+                                  )
+                                );
+                              }
+                            }}
+                            className="border border-borderColor bg-white px-2 py-1 text-[11px] font-medium text-brandText"
+                          >
+                            <option value="pending">Pending</option>
+                            <option value="in-review">In Review</option>
+                            <option value="resolved">Resolved</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const res = await fetch(`/api/admin/inquiries?id=${c._id}`, {
+                                method: 'DELETE',
+                              });
+                              if (res.ok) {
+                                setContacts((prev) => prev.filter((item) => item._id !== c._id));
+                              }
+                            }}
+                            className="text-brandMuted hover:text-red-700 shrink-0 p-1"
+                            title="Delete inquiry"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const res = await fetch(`/api/admin/inquiries?id=${c._id}`, {
-                            method: 'DELETE',
-                          });
-                          if (res.ok) {
-                            setContacts((prev) => prev.filter((item) => item._id !== c._id));
-                          }
-                        }}
-                        className="text-brandMuted hover:text-red-700 shrink-0 p-1"
-                        title="Delete inquiry"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -4691,17 +4732,17 @@ function AdminDashboardInner() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white max-w-2xl w-full max-h-[90vh] overflow-y-auto p-8 shadow-2xl border border-cardBorder print:shadow-none print:border-0 print:max-h-none print:w-full"
+            className="bg-white max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-8 shadow-2xl border border-cardBorder print:shadow-none print:border-0 print:max-h-none print:w-full"
           >
-            <div className="flex items-start justify-between border-b border-cardBorder pb-5 mb-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-cardBorder pb-4 sm:pb-5 mb-5 sm:mb-6">
               <div>
-                <img src="/logo.svg" alt="Bhadohi Looms" className="h-12 w-auto mb-2" />
+                <img src="/logo.svg" alt="Bhadohi Looms" className="h-10 sm:h-12 w-auto mb-2" />
                 <p className="text-xs text-brandMuted">
                   {siteMedia.footer?.phone || DEFAULT_FOOTER.phone} &bull;{' '}
                   {siteMedia.footer?.email || DEFAULT_FOOTER.email}
                 </p>
               </div>
-              <div className="text-right">
+              <div className="text-left sm:text-right">
                 <h2 className="text-xl font-bold uppercase tracking-wider text-accent">
                   Tax Invoice
                 </h2>
@@ -4712,15 +4753,15 @@ function AdminDashboardInner() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-6 mb-6 text-xs">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6 text-xs">
+              <div className="min-w-0">
                 <p className="font-bold uppercase text-brandMuted mb-1">Bill / Ship To</p>
                 <p className="font-bold text-sm">{printingOrder.customerName}</p>
-                <p>{printingOrder.customerEmail}</p>
+                <p className="break-all">{printingOrder.customerEmail}</p>
                 {printingOrder.customerPhone && <p>{printingOrder.customerPhone}</p>}
                 <p className="text-brandMuted mt-1">{printingOrder.shippingAddress}</p>
               </div>
-              <div className="text-right">
+              <div className="text-left sm:text-right">
                 <p className="font-bold uppercase text-brandMuted mb-1">Order Info</p>
                 <p>
                   Status: <strong className="uppercase">{printingOrder.status}</strong>
@@ -4734,34 +4775,36 @@ function AdminDashboardInner() {
               </div>
             </div>
 
-            <table className="w-full text-left text-xs border-collapse mb-6">
-              <thead>
-                <tr className="bg-pageBg border-y border-cardBorder">
-                  <th className="py-2.5 px-3">Carpet</th>
-                  <th className="py-2.5 px-3">Variant</th>
-                  <th className="py-2.5 px-3 text-right">Qty</th>
-                  <th className="py-2.5 px-3 text-right">Price</th>
-                  <th className="py-2.5 px-3 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-cardBorder">
-                {printingOrder.items.map((it, idx) => (
-                  <tr key={idx}>
-                    <td className="py-2.5 px-3 font-semibold">{it.title}</td>
-                    <td className="py-2.5 px-3 text-brandMuted">
-                      {it.size}, {it.color}
-                    </td>
-                    <td className="py-2.5 px-3 text-right">{it.quantity}</td>
-                    <td className="py-2.5 px-3 text-right">
-                      {printingOrder.currency} {it.price.toLocaleString()}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-semibold">
-                      {printingOrder.currency} {(it.price * it.quantity).toLocaleString()}
-                    </td>
+            <div className="overflow-x-auto mb-6 -mx-1 px-1">
+              <table className="w-full min-w-[460px] text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-pageBg border-y border-cardBorder">
+                    <th className="py-2.5 px-3">Carpet</th>
+                    <th className="py-2.5 px-3">Variant</th>
+                    <th className="py-2.5 px-3 text-right">Qty</th>
+                    <th className="py-2.5 px-3 text-right">Price</th>
+                    <th className="py-2.5 px-3 text-right">Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-cardBorder">
+                  {printingOrder.items.map((it, idx) => (
+                    <tr key={idx}>
+                      <td className="py-2.5 px-3 font-semibold">{it.title}</td>
+                      <td className="py-2.5 px-3 text-brandMuted">
+                        {it.size}, {it.color}
+                      </td>
+                      <td className="py-2.5 px-3 text-right">{it.quantity}</td>
+                      <td className="py-2.5 px-3 text-right">
+                        {printingOrder.currency} {it.price.toLocaleString()}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-semibold">
+                        {printingOrder.currency} {(it.price * it.quantity).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div className="flex justify-end border-t border-cardBorder pt-4 mb-6">
               <div className="w-56 text-xs space-y-1">

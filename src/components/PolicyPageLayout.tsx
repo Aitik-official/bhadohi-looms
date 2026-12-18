@@ -49,7 +49,7 @@ export function PolicyPageLayout({
     <div className="pb-12">
       {/* Compact Header Banner */}
       <div className="bg-geometric-pattern py-5 md:py-7 text-center">
-        <div className="max-w-site mx-auto px-6">
+        <div className="max-w-site mx-auto px-4 sm:px-6">
           <p className="text-[11px] font-bold uppercase tracking-[1.8px] text-accent mb-1">
             {eyebrow}
           </p>
@@ -59,9 +59,9 @@ export function PolicyPageLayout({
       </div>
       <div className="fringe-divider" />
 
-      <div className="max-w-site mx-auto px-6 py-8 md:py-10 grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-8 items-start">
-        {/* Left Navigation & Support Sidebar */}
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-28">
+      <div className="max-w-site mx-auto px-4 sm:px-6 py-6 md:py-10 grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
+        {/* Left Navigation & Support Sidebar (shows below content on mobile so primary policy text appears first) */}
+        <aside className="order-2 lg:order-1 flex flex-col gap-5 lg:sticky lg:top-28">
           <div className="bg-white border border-cardBorder p-4">
             <h2 className="text-xs font-bold uppercase tracking-wider text-brandMuted mb-3">
               Store Policies &amp; Care
@@ -73,7 +73,7 @@ export function PolicyPageLayout({
                   <Link
                     key={item.slug}
                     href={`/pages/${item.slug}`}
-                    className={`px-3 py-2 text-xs sm:text-[13px] font-semibold rounded-[2px] flex items-center justify-between transition-colors ${
+                    className={`px-3 py-2.5 text-xs sm:text-[13px] font-semibold rounded-[2px] flex items-center justify-between transition-colors ${
                       isActive
                         ? 'bg-accent text-white'
                         : 'text-brandText hover:bg-pageBg hover:text-accent'
@@ -123,7 +123,7 @@ export function PolicyPageLayout({
         </aside>
 
         {/* Right Policy Content */}
-        <div className="flex flex-col gap-6 min-w-0">
+        <div className="order-1 lg:order-2 flex flex-col gap-6 min-w-0">
           {highlights && highlights.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {highlights.map((h) => (
@@ -146,8 +146,8 @@ export function PolicyPageLayout({
           {children}
 
           {paragraphs && paragraphs.length > 0 && (
-            <div className="bg-white border border-cardBorder p-6 md:p-7 flex flex-col gap-4">
-              <div className="flex items-center justify-between gap-2 border-b border-cardBorder pb-3">
+            <div className="bg-white border border-cardBorder p-4 sm:p-6 md:p-7 flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cardBorder pb-3">
                 <h2 className="text-lg sm:text-xl font-bold text-brandText">Policy Overview</h2>
                 <span className="text-[11px] uppercase tracking-wider font-semibold text-accent">
                   Bhadohi Looms Standard
@@ -165,7 +165,7 @@ export function PolicyPageLayout({
             sections.map((sec) => (
               <div
                 key={sec.heading}
-                className="bg-white border border-cardBorder p-6 md:p-7 flex flex-col gap-4"
+                className="bg-white border border-cardBorder p-4 sm:p-6 md:p-7 flex flex-col gap-4"
               >
                 <h3 className="text-lg font-bold text-brandText border-b border-cardBorder pb-2.5">
                   {sec.heading}

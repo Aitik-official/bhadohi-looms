@@ -317,7 +317,7 @@ function TrackOrderInner() {
                   6–10 weeks depending on knot density, with loom progress updates.
                 </p>
               </div>
-              <div className="pt-2 border-t border-frameBorder/50 flex items-center justify-between">
+              <div className="pt-2 border-t border-frameBorder/50 flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href="/pages/shipping"
                   className="text-accent font-semibold hover:underline inline-flex items-center gap-1"
@@ -448,7 +448,7 @@ function TrackOrderInner() {
                       <h3 className="text-xs font-bold uppercase tracking-wider text-brandMuted">
                         Live Fulfillment Progress
                       </h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                         {TIMELINE_STAGES.map((stage, idx) => {
                           const Icon = stage.icon;
                           const completed = idx <= currentStepIdx;

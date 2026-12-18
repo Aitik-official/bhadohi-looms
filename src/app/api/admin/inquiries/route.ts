@@ -16,6 +16,28 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ contacts, subscribers });
 }
 
+export async function PATCH(req: NextRequest) {
+  if (!isAdminRequest(req)) {
+    return unauthorizedResponse();
+  }
+  await connectDB();
+  const body = await req.json();
+  const id = typeof body?.id === 'string' ? body.id.trim() : '';
+  const status = typeof body?.status === 'string' ? body.status.trim() : '';
+  if (!id || !['pending', 'in-review', 'resolved'].includes(status)) {
+    return NextResponse.json({ error: 'Valid id and status are required' }, { status: 400 });
+  }
+  const updated = await ContactModel.findByIdAndUpdate(
+    id,
+    { $set: { status } },
+    { new: true }
+  ).lean();
+  if (!updated) {
+    return NextResponse.json({ error: 'Inquiry not found' }, { status: 404 });
+  }
+  return NextResponse.json({ contact: updated });
+}
+
 export async function DELETE(req: NextRequest) {
   if (!isAdminRequest(req)) {
     return unauthorizedResponse();

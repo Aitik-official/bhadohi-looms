@@ -113,8 +113,8 @@ export default async function AboutPage() {
       </section>
 
       {/* Brand Pillars Strip (Compact) */}
-      <section className="max-w-site mx-auto px-6 pb-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="max-w-site mx-auto px-4 sm:px-6 pb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {pillars.map((item) => (
             <div
               key={item.label}
@@ -123,7 +123,7 @@ export default async function AboutPage() {
               <div className="w-10 h-10 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0">
                 {item.icon}
               </div>
-              <div>
+              <div className="min-w-0">
                 <strong className="block text-base sm:text-lg font-bold text-brandText">
                   {item.value}
                 </strong>
@@ -137,7 +137,7 @@ export default async function AboutPage() {
       <div className="fringe-divider" />
 
       {/* Loom-to-Home Craftsmanship Process */}
-      <section className="max-w-site mx-auto px-6 py-8 md:py-10">
+      <section className="max-w-site mx-auto px-4 sm:px-6 py-8 md:py-10">
         <div className="text-center max-w-[620px] mx-auto mb-6">
           <p className="text-xs font-semibold tracking-[1.5px] uppercase text-accent mb-1.5">
             FROM LOOM TO LIVING ROOM

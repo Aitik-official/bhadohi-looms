@@ -125,7 +125,7 @@ function WishlistItemCard({ product }: { product: ProductItem }) {
         </div>
 
         {/* Live Price */}
-        <div className="flex items-baseline gap-2">
+        <div className="flex flex-wrap items-baseline gap-2">
           <span className="text-base font-bold text-accent">{formatPrice(activeSize.price)}</span>
           {activeSize.compareAtPrice && activeSize.compareAtPrice > activeSize.price && (
             <span className="text-xs text-neutral-400 line-through">
@@ -284,7 +284,7 @@ export function WishlistClient({ products }: { products: ProductItem[] }) {
 
       <div className="max-w-site mx-auto px-4 sm:px-6 pt-7 sm:pt-9">
         {items.length === 0 ? (
-          <div className="bg-white border border-cardBorder p-8 sm:p-12 text-center max-w-xl mx-auto shadow-sm">
+          <div className="bg-white border border-cardBorder p-5 sm:p-12 text-center max-w-xl mx-auto shadow-sm">
             <div className="w-14 h-14 rounded-full bg-cardBg border border-frameBorder flex items-center justify-center mx-auto mb-4 text-accent">
               <Heart size={24} />
             </div>

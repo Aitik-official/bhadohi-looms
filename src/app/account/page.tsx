@@ -11,6 +11,7 @@ import {
   Heart,
   LogOut,
   MapPin,
+  MessageSquare,
   Package,
   Phone,
   Plus,
@@ -62,7 +63,14 @@ interface CustomRequestItem {
   createdAt: string;
 }
 
-type AccountTab = 'overview' | 'orders' | 'custom' | 'addresses' | 'profile';
+interface InquiryItem {
+  _id: string;
+  message: string;
+  status?: string;
+  createdAt: string;
+}
+
+type AccountTab = 'overview' | 'orders' | 'custom' | 'inquiries' | 'addresses' | 'profile';
 
 const STATUS_BADGE: Record<string, string> = {
   confirmed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
@@ -71,6 +79,8 @@ const STATUS_BADGE: Record<string, string> = {
   delivered: 'bg-emerald-100 text-emerald-900 border-emerald-300',
   cancelled: 'bg-red-50 text-red-800 border-red-200',
   pending: 'bg-amber-50 text-amber-800 border-amber-200',
+  'in-review': 'bg-sky-50 text-sky-800 border-sky-200',
+  resolved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   quoted: 'bg-sky-50 text-sky-800 border-sky-200',
 };
 
@@ -104,6 +114,7 @@ export default function AccountPage() {
   const [tab, setTab] = useState<AccountTab>('overview');
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [customRequests, setCustomRequests] = useState<CustomRequestItem[]>([]);
+  const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Address form state
@@ -131,6 +142,7 @@ export default function AccountPage() {
         }
         setOrders(data.orders || []);
         setCustomRequests(data.customRequests || []);
+        setInquiries(data.inquiries || []);
       })
       .finally(() => setLoading(false));
   }, [router]);
@@ -252,6 +264,7 @@ export default function AccountPage() {
     { key: 'overview', label: t('accountOverview'), icon: <Compass size={15} /> },
     { key: 'orders', label: t('orderHistory'), badge: orders.length, icon: <Package size={15} /> },
     { key: 'custom', label: t('customLoomQuotes'), badge: customRequests.length, icon: <Scissors size={15} /> },
+    { key: 'inquiries', label: 'Support Inquiries', badge: inquiries.length, icon: <MessageSquare size={15} /> },
     { key: 'addresses', label: t('deliveryAddresses'), badge: customer.addresses.length, icon: <MapPin size={15} /> },
     { key: 'profile', label: t('profileSettings'), icon: <UserIcon size={15} /> },
   ];
@@ -261,19 +274,19 @@ export default function AccountPage() {
       {/* Editorial Member Header */}
       <div className="bg-geometric-pattern py-6 md:py-9">
         <div className="max-w-site mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4 text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left min-w-0 max-w-full">
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-headerBg text-gold border-2 border-gold/50 flex items-center justify-center font-serif text-xl sm:text-2xl font-bold shrink-0 shadow-sm">
               {initials}
             </div>
-            <div>
+            <div className="min-w-0 max-w-full">
               <span className="inline-block text-[10px] uppercase tracking-[0.2em] text-accent font-bold">
                 Bhadohi Looms • Collector Account
               </span>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-brandText">
+              <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-brandText break-words">
                 Welcome back, {customer.name}
               </h1>
               <p className="text-xs sm:text-sm text-brandMuted mt-0.5 flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
-                <span>{customer.email}</span>
+                <span className="break-all">{customer.email}</span>
                 {customer.phone && (
                   <span className="inline-flex items-center gap-1">
                     · <Phone size={12} className="text-accent" /> {customer.phone}
@@ -283,7 +296,7 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             <Link href="/collections/all" className="btn-primary text-xs px-4 py-2.5">
               Browse Carpets <ArrowRight size={13} />
             </Link>
@@ -558,7 +571,7 @@ export default function AccountPage() {
                       )}
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-cardBorder flex items-center justify-between text-xs">
+                    <div className="mt-4 pt-3 border-t border-cardBorder flex flex-wrap items-center justify-between gap-2 text-xs">
                       <Link href="/track-order" className="text-accent font-semibold hover:underline inline-flex items-center gap-1">
                         <Truck size={13} /> Track Shipment Status
                       </Link>
@@ -813,7 +826,7 @@ export default function AccountPage() {
                         </div>
 
                         <div className="bg-pageBg/60 px-4 py-2.5 border-t border-cardBorder flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <div className="text-brandMuted truncate max-w-md">
+                          <div className="text-brandMuted truncate min-w-0 max-w-full sm:max-w-md">
                             {ord.shippingAddress ? `Ship to: ${ord.shippingAddress}` : ''}
                           </div>
                           <div className="flex items-center gap-4">
@@ -912,11 +925,78 @@ export default function AccountPage() {
               </div>
             )}
 
+            {/* SUPPORT INQUIRIES TAB (Status Only) */}
+            {tab === 'inquiries' && (
+              <div className="bg-white border border-cardBorder rounded-[4px] p-5 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-cardBorder">
+                  <div>
+                    <h2 className="text-xl font-bold text-brandText">Support Inquiries</h2>
+                    <p className="text-xs text-brandMuted">
+                      Track the review status of contact messages sent with {customer.email}.
+                    </p>
+                  </div>
+                  <Link href="/pages/contact" className="btn-primary text-xs px-4 py-2">
+                    <Plus size={13} /> New Inquiry
+                  </Link>
+                </div>
+
+                {inquiries.length === 0 ? (
+                  <div className="py-10 text-center space-y-3">
+                    <MessageSquare size={28} className="mx-auto text-brandMuted" />
+                    <p className="text-sm font-semibold text-brandText">
+                      No inquiries submitted yet.
+                    </p>
+                    <p className="text-xs text-brandMuted max-w-md mx-auto">
+                      Questions about sizing, custom weaving, or existing orders submitted via our Contact page will show their review status here.
+                    </p>
+                    <Link href="/pages/contact" className="btn-outline text-xs px-5 py-2.5">
+                      Contact Concierge
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {inquiries.map((inq) => {
+                      const statusKey = (inq.status || 'pending').toLowerCase();
+                      const statusLabel =
+                        statusKey === 'in-review'
+                          ? 'In Review'
+                          : statusKey === 'resolved'
+                          ? 'Resolved'
+                          : 'Pending';
+                      return (
+                        <div
+                          key={inq._id}
+                          className="border border-cardBorder rounded-[4px] p-4 space-y-2 text-xs bg-pageBg/40"
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="text-[11px] text-brandMuted">
+                              Submitted {formatOrderDate(inq.createdAt)}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-[2px] border text-[10px] font-bold uppercase ${
+                                STATUS_BADGE[statusKey] ||
+                                'bg-amber-50 text-amber-800 border-amber-200'
+                              }`}
+                            >
+                              {statusLabel}
+                            </span>
+                          </div>
+                          <p className="text-brandText whitespace-pre-wrap leading-relaxed bg-white border border-cardBorder p-3 rounded-[2px]">
+                            {inq.message}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* ADDRESSES TAB */}
             {tab === 'addresses' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className="lg:col-span-7 bg-white border border-cardBorder rounded-[4px] p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b border-cardBorder pb-3">
+                <div className="lg:col-span-7 bg-white border border-cardBorder rounded-[4px] p-4 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cardBorder pb-3">
                     <h2 className="text-lg font-bold text-brandText">Saved Delivery Addresses</h2>
                     <span className="text-xs text-brandMuted">
                       {customer.addresses.length} saved

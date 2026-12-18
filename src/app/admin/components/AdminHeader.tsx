@@ -17,7 +17,7 @@ export function AdminHeader({
   onOpenAddBlog,
 }: AdminHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 flex min-h-[72px] py-2.5 items-center justify-between border-b border-cardBorder bg-white/95 px-4 sm:px-6 lg:px-8 backdrop-blur">
+    <header className="sticky top-0 z-30 flex min-h-[72px] py-2.5 items-center justify-between gap-2 sm:gap-3 border-b border-cardBorder bg-white/95 px-3 sm:px-6 lg:px-8 backdrop-blur">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"

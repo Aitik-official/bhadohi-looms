@@ -335,8 +335,8 @@ export const AccountProfilePanel: React.FC<Props> = ({
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-brandMuted">
                   Primary Account Email
                 </span>
-                <span className="text-sm font-semibold text-brandText inline-flex items-center gap-1.5 mt-0.5">
-                  <Mail size={13} className="text-accent" /> {customer.email}
+                <span className="text-sm font-semibold text-brandText inline-flex items-center gap-1.5 mt-0.5 break-all">
+                  <Mail size={13} className="text-accent shrink-0" /> {customer.email}
                 </span>
               </div>
               <button
@@ -524,7 +524,7 @@ export const AccountProfilePanel: React.FC<Props> = ({
                 {emailMsg.text}
               </p>
             )}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button type="submit" disabled={savingEmail} className="btn-dark text-xs px-5 py-2">
                 {savingEmail ? 'Updating...' : 'Confirm Email Change'}
               </button>
@@ -560,7 +560,7 @@ export const AccountProfilePanel: React.FC<Props> = ({
             <label className="block text-xs font-bold text-brandMuted uppercase tracking-wider mb-2">
               Preferred Concierge Contact Channel
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {[
                 { id: 'whatsapp' as const, label: 'WhatsApp' },
                 { id: 'phone' as const, label: 'Phone Call' },
@@ -848,7 +848,7 @@ export const AccountProfilePanel: React.FC<Props> = ({
                 className="w-full p-2 border border-red-300 text-xs rounded-[3px]"
               />
               {deleteErr && <p className="text-[11px] text-red-700">{deleteErr}</p>}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="submit"
                   disabled={deleting}

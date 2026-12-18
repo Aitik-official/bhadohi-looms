@@ -377,5 +377,13 @@ textarea:focus-visible {
 .admin-shell input:not([type='checkbox']),
 .admin-shell select,
 .admin-shell textarea {
-  font-size: 0.875rem;
+  font-size: 16px;
+}
+
+@media (min-width: 640px) {
+  .admin-shell input:not([type='checkbox']),
+  .admin-shell select,
+  .admin-shell textarea {
+    font-size: 0.875rem;
+  }
 }

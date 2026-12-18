@@ -350,7 +350,7 @@ export default function CartPage() {
             </div>
           </div>
         ) : cart.length === 0 ? (
-          <div className="max-w-lg mx-auto bg-white border border-cardBorder rounded-[4px] p-10 text-center space-y-4 shadow-sm">
+          <div className="max-w-lg mx-auto bg-white border border-cardBorder rounded-[4px] p-5 sm:p-10 text-center space-y-4 shadow-sm">
             <div className="w-14 h-14 mx-auto rounded-full bg-cardBg border border-cardBorder flex items-center justify-center text-accent">
               <ShoppingBag size={24} />
             </div>
@@ -676,9 +676,9 @@ export default function CartPage() {
                 )}
 
                 {step === 'address' && customer && (
-                  <div className="bg-white border border-cardBorder rounded-[4px] p-5 sm:p-6 flex flex-col gap-4 shadow-sm">
-                    <div className="flex items-center justify-between border-b border-cardBorder pb-3">
-                      <div>
+                  <div className="bg-white border border-cardBorder rounded-[4px] p-4 sm:p-6 flex flex-col gap-4 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cardBorder pb-3">
+                      <div className="min-w-0">
                         <h2 className="text-lg font-bold text-brandText">2. Shipping Address</h2>
                         <p className="text-xs text-brandMuted">
                           Confirm recipient phone &amp; roll-safe doorstep delivery address.
@@ -686,7 +686,7 @@ export default function CartPage() {
                       </div>
                       <Link
                         href="/account"
-                        className="text-xs text-accent font-semibold hover:underline"
+                        className="text-xs text-accent font-semibold hover:underline shrink-0"
                       >
                         Manage Saved
                       </Link>
@@ -792,7 +792,7 @@ export default function CartPage() {
                       />
                     </div>
 
-                    <div className="flex justify-between pt-2">
+                    <div className="flex flex-wrap justify-between gap-2.5 pt-2">
                       <button
                         type="button"
                         onClick={() => goToStep('bag')}
@@ -804,7 +804,7 @@ export default function CartPage() {
                         type="button"
                         disabled={!canAdvanceAddress}
                         onClick={() => goToStep('payment')}
-                        className="btn-primary text-xs px-5 py-2.5"
+                        className="btn-primary text-xs px-4 sm:px-5 py-2.5"
                       >
                         Continue to Payment &rarr;
                       </button>
@@ -905,18 +905,18 @@ export default function CartPage() {
                       </p>
                     )}
 
-                    <div className="flex justify-between gap-3 pt-1">
+                    <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5 sm:gap-3 pt-1">
                       <button
                         type="button"
                         onClick={() => goToStep('address')}
-                        className="btn-outline text-xs px-4 py-3"
+                        className="btn-outline text-xs px-4 py-3 text-center"
                       >
                         &larr; Back to Address
                       </button>
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="btn-dark flex-1 text-xs py-3"
+                        className="btn-dark flex-1 text-xs px-4 py-3"
                       >
                         {submitting
                           ? 'Confirming Order...'

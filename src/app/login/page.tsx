@@ -224,7 +224,7 @@ function LoginInner() {
               </div>
             </div>
 
-            <div className="border-t border-frameBorder/60 pt-4 flex items-center justify-between text-xs">
+            <div className="border-t border-frameBorder/60 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-brandMuted inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-accent" /> 30-Day Home Trial on standard sizes
               </span>
