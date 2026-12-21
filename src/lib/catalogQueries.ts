@@ -22,6 +22,8 @@ export const PRODUCT_CARD_PROJECTION = {
   compareAtPrice: 1,
   discountPercent: 1,
   inStock: 1,
+  stockQty: 1,
+  lowStockThreshold: 1,
   colors: 1,
   rating: 1,
   reviewCount: 1,

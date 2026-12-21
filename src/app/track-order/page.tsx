@@ -41,6 +41,10 @@ interface TrackedOrder {
   shippingAddress?: string;
   promoCode?: string;
   discountAmount?: number;
+  courierName?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  refundStatus?: string;
   createdAt: string;
   items: TrackedOrderItem[];
 }
@@ -495,18 +499,49 @@ function TrackOrderInner() {
                     </div>
                   )}
 
-                  {/* Shipping Address */}
-                  {order.shippingAddress && (
-                    <div className="bg-pageBg border border-cardBorder rounded-[3px] p-4 flex items-start gap-3 text-xs">
-                      <MapPin size={16} className="text-accent shrink-0 mt-0.5" />
-                      <div>
-                        <strong className="text-brandText uppercase tracking-wider text-[11px]">
-                          Delivery Destination
-                        </strong>
-                        <p className="text-brandMuted mt-0.5 leading-relaxed">
-                          {order.shippingAddress}
-                        </p>
-                      </div>
+                  {/* Shipping Address & Tracking */}
+                  {(order.shippingAddress || order.trackingNumber) && (
+                    <div className="bg-pageBg border border-cardBorder rounded-[3px] p-4 space-y-2.5 text-xs">
+                      {order.shippingAddress && (
+                        <div className="flex items-start gap-3">
+                          <MapPin size={16} className="text-accent shrink-0 mt-0.5" />
+                          <div>
+                            <strong className="text-brandText uppercase tracking-wider text-[11px]">
+                              Delivery Destination
+                            </strong>
+                            <p className="text-brandMuted mt-0.5 leading-relaxed">
+                              {order.shippingAddress}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      {order.trackingNumber && (
+                        <div className="flex items-start gap-3 pt-2 border-t border-cardBorder/80">
+                          <Truck size={16} className="text-accent shrink-0 mt-0.5" />
+                          <div>
+                            <strong className="text-brandText uppercase tracking-wider text-[11px]">
+                              Courier &amp; Tracking
+                            </strong>
+                            <p className="text-brandText mt-0.5">
+                              {order.courierName ? `${order.courierName} · ` : ''}
+                              <span className="font-mono font-semibold">{order.trackingNumber}</span>
+                              {order.trackingUrl && (
+                                <>
+                                  {' · '}
+                                  <a
+                                    href={order.trackingUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-accent font-semibold underline"
+                                  >
+                                    Track Shipment ↗
+                                  </a>
+                                </>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 

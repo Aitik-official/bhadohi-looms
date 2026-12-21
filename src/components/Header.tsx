@@ -37,6 +37,7 @@ export const Header: React.FC = () => {
     languages,
     navCategories,
     footerConfig: socials,
+    siteMedia,
     announcementText,
     currency,
     setCurrency,
@@ -45,6 +46,9 @@ export const Header: React.FC = () => {
     t,
     formatPrice,
   } = useStore();
+  const brandLogo = siteMedia.branding?.logoUrl || ASSETS.logoWhite;
+  const brandName = siteMedia.branding?.brandName || 'BHADOHI LOOMS';
+  const brandTagline = siteMedia.branding?.tagline || 'ELEGANCE UNDERFOOT, ALWAYS';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shopMenuOpen, setShopMenuOpen] = useState(false);
   const [activeMegaSlug, setActiveMegaSlug] = useState<string>('');
@@ -232,16 +236,18 @@ export const Header: React.FC = () => {
           <Link href="/" className="group flex items-center gap-2.5 shrink-0 min-w-0">
             {!logoError ? (
               <img
-                src={ASSETS.logoWhite}
-                alt="Bhadohi Looms"
+                src={brandLogo}
+                alt={brandName}
                 className="h-12 sm:h-[72px] w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-105"
                 onError={() => setLogoError(true)}
               />
             ) : (
               <div className="flex flex-col leading-tight transition-transform duration-300 group-hover:scale-105">
-                <span className="text-base sm:text-lg font-bold tracking-[1.5px] text-brandText">BHADOHI LOOMS</span>
+                <span className="text-base sm:text-lg font-bold tracking-[1.5px] text-brandText">
+                  {brandName.toUpperCase()}
+                </span>
                 <span className="text-[9px] sm:text-[10px] tracking-[1.2px] text-brandMuted">
-                  ELEGANCE UNDERFOOT, ALWAYS
+                  {brandTagline}
                 </span>
               </div>
             )}

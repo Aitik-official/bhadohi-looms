@@ -47,6 +47,14 @@ export const ProductCard: React.FC<Props> = ({ product, layout = 'grid' }) => {
             {t('soldOut')}
           </span>
         )}
+        {product.inStock &&
+          typeof product.stockQty === 'number' &&
+          product.stockQty > 0 &&
+          product.stockQty <= (product.lowStockThreshold ?? 3) && (
+            <span className="absolute bottom-2.5 right-2.5 bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-sm shadow-sm z-20">
+              Only {product.stockQty} left
+            </span>
+          )}
 
         <Link href={`/products/${product.slug}`} className="block relative w-full h-full">
           {/* Primary Room View */}

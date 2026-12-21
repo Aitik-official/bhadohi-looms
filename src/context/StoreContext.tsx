@@ -4,15 +4,19 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   CATEGORIES,
   CategoryItem,
+  CommerceConfig,
   CurrencyOption,
+  DEFAULT_COMMERCE_CONFIG,
   DEFAULT_CURRENCIES,
   DEFAULT_FOOTER,
   DEFAULT_LANGUAGES,
   DEFAULT_POLICIES,
+  DEFAULT_SITE_MEDIA,
   LanguageOption,
   PolicyItem,
   ProductItem,
   RUG_PAD_PRICE,
+  SiteMediaData,
   TEXTURE_SWATCH_PRICE,
 } from '@/data/catalog';
 import { translate, TranslationKey } from '@/lib/i18n';
@@ -101,12 +105,19 @@ interface StoreContextValue {
   navCategories: CategoryItem[];
   footerConfig: typeof DEFAULT_FOOTER;
   announcementText: string;
+  commerceConfig: CommerceConfig;
+  customTranslations: Record<string, Record<string, string>>;
+  siteMedia: SiteMediaData;
+  rugPadPriceUsd: number;
+  swatchPriceUsd: number;
   currency: string;
   setCurrency: (c: string) => void;
   language: string;
   setLanguage: (l: string) => void;
   refreshStoreSettings: () => Promise<void>;
+  refreshSiteChrome: () => Promise<void>;
   customer: CustomerUser | null;
+  customerLoaded: boolean;
   refreshCustomer: () => Promise<void>;
   logoutCustomer: () => Promise<void>;
   t: (key: TranslationKey) => string;
@@ -128,9 +139,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [navCategories, setNavCategories] = useState<CategoryItem[]>(CATEGORIES);
   const [footerConfig, setFooterConfig] = useState<typeof DEFAULT_FOOTER>(DEFAULT_FOOTER);
   const [announcementText, setAnnouncementText] = useState<string>('');
+  const [commerceConfig, setCommerceConfig] = useState<CommerceConfig>(DEFAULT_COMMERCE_CONFIG);
+  const [customTranslations, setCustomTranslations] = useState<
+    Record<string, Record<string, string>>
+  >({});
+  const [siteMedia, setSiteMedia] = useState<SiteMediaData>(DEFAULT_SITE_MEDIA);
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCIES[0].code);
   const [language, setLanguage] = useState<string>(DEFAULT_LANGUAGES[0].code);
   const [customer, setCustomer] = useState<CustomerUser | null>(null);
+  const [customerLoaded, setCustomerLoaded] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   const refreshCustomer = async () => {
@@ -148,6 +165,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } catch {
       // Ignore
+    } finally {
+      setCustomerLoaded(true);
     }
   };
 
@@ -180,6 +199,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (Array.isArray(data.policies) && data.policies.length > 0) {
         setPolicies(data.policies);
       }
+      if (data.commerceConfig && typeof data.commerceConfig === 'object') {
+        setCommerceConfig({ ...DEFAULT_COMMERCE_CONFIG, ...data.commerceConfig });
+      }
+      if (data.customTranslations && typeof data.customTranslations === 'object') {
+        setCustomTranslations(data.customTranslations);
+      }
     } catch {
       // Keep defaults
     }
@@ -199,6 +224,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       if (mediaRes.ok) {
         const d = await mediaRes.json();
+        if (d?.media) {
+          setSiteMedia({ ...DEFAULT_SITE_MEDIA, ...d.media });
+        }
         if (d?.media?.footer) {
           setFooterConfig({ ...DEFAULT_FOOTER, ...d.media.footer });
         }
@@ -287,6 +315,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [language, hydrated]);
 
+  const inrRate = currencies.find((c) => c.code === 'INR')?.rateFromUsd || 84;
+  const rugPadPriceUsd =
+    commerceConfig.rugPadPriceInr > 0 ? commerceConfig.rugPadPriceInr / inrRate : RUG_PAD_PRICE;
+  const swatchPriceUsd =
+    commerceConfig.textureSwatchPriceInr > 0
+      ? commerceConfig.textureSwatchPriceInr / inrRate
+      : TEXTURE_SWATCH_PRICE;
+
   const addToCart = (
     product: ProductItem,
     color?: string,
@@ -298,7 +334,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   ) => {
     const selectedColor = color || product.colors[0] || 'Brown';
     const selectedSize = isSwatch ? '12×12" Swatch' : size || product.size;
-    const priceToUse = isSwatch ? TEXTURE_SWATCH_PRICE : unitPrice ?? product.price;
+    const priceToUse = isSwatch ? swatchPriceUsd : unitPrice ?? product.price;
 
     setCart((prev) => {
       const idx = prev.findIndex(
@@ -410,7 +446,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartSubtotal = cart.reduce(
     (sum, item) =>
-      sum + (item.unitPrice + (item.includeRugPad ? RUG_PAD_PRICE : 0)) * item.quantity,
+      sum + (item.unitPrice + (item.includeRugPad ? rugPadPriceUsd : 0)) * item.quantity,
     0
   );
 
@@ -453,15 +489,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         navCategories,
         footerConfig,
         announcementText,
+        commerceConfig,
+        customTranslations,
+        siteMedia,
+        rugPadPriceUsd,
+        swatchPriceUsd,
         currency,
         setCurrency,
         language,
         setLanguage,
         refreshStoreSettings,
+        refreshSiteChrome,
         customer,
+        customerLoaded,
         refreshCustomer,
         logoutCustomer,
-        t: (key: TranslationKey) => translate(language, key),
+        t: (key: TranslationKey) => translate(language, key, customTranslations),
         formatPrice,
       }}
     >

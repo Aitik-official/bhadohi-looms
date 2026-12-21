@@ -27,6 +27,12 @@ export async function POST(req: NextRequest) {
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
     }
+    if (user.isDisabled) {
+      return NextResponse.json(
+        { error: 'This customer account has been disabled. Contact support for assistance.' },
+        { status: 403 }
+      );
+    }
 
     const token = createCustomerToken(String(user._id));
     const res = NextResponse.json({

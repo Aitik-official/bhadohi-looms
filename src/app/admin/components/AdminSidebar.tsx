@@ -10,6 +10,9 @@ import {
   FileText,
   Globe,
   Mail,
+  Scissors,
+  Ticket,
+  Star,
   ExternalLink,
   LogOut,
   X,
@@ -18,6 +21,9 @@ import {
 export type AdminTab =
   | 'products'
   | 'orders'
+  | 'custom'
+  | 'coupons'
+  | 'reviews'
   | 'taxonomy'
   | 'customers'
   | 'inquiries'
@@ -32,6 +38,9 @@ interface AdminSidebarProps {
   setMobileSidebarOpen: (open: boolean) => void;
   productsCount: number;
   ordersCount: number;
+  customCount?: number;
+  couponsCount?: number;
+  reviewsCount?: number;
   customersCount: number;
   inquiriesCount?: number;
   onLogout: () => void;
@@ -44,6 +53,9 @@ export function AdminSidebar({
   setMobileSidebarOpen,
   productsCount,
   ordersCount,
+  customCount = 0,
+  couponsCount = 0,
+  reviewsCount = 0,
   customersCount,
   inquiriesCount = 0,
   onLogout,
@@ -51,6 +63,9 @@ export function AdminSidebar({
   const commerceNav = [
     { key: 'products' as const, label: `Product Catalog (${productsCount})`, icon: <Package size={17} /> },
     { key: 'orders' as const, label: `Customer Orders (${ordersCount})`, icon: <ShoppingBag size={17} /> },
+    { key: 'custom' as const, label: `Custom Quotes (${customCount})`, icon: <Scissors size={17} /> },
+    { key: 'coupons' as const, label: `Promo Coupons (${couponsCount})`, icon: <Ticket size={17} /> },
+    { key: 'reviews' as const, label: `Product Reviews (${reviewsCount})`, icon: <Star size={17} /> },
     { key: 'customers' as const, label: `Customers (${customersCount})`, icon: <Users size={17} /> },
     { key: 'inquiries' as const, label: `Inquiries (${inquiriesCount})`, icon: <Mail size={17} /> },
   ];

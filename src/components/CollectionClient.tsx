@@ -59,7 +59,8 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const initialSize = searchParams.get('size');
-  const { formatPrice, t } = useStore();
+  const { formatPrice, currency, currencies, t } = useStore();
+  const activeRate = currencies.find((c) => c.code === currency)?.rateFromUsd || 1;
 
   const [searchText, setSearchText] = useState(initialQuery);
   const [inStockOnly, setInStockOnly] = useState<boolean | null>(null);
@@ -76,6 +77,9 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
   const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const effectiveMaxPrice = maxPrice === null ? highestPrice : Math.min(maxPrice, highestPrice);
+  const displayHighestPrice = Math.ceil(highestPrice * activeRate);
+  const displayMinPrice = Math.round(minPrice * activeRate);
+  const displayMaxPrice = Math.round(effectiveMaxPrice * activeRate);
   const [sortBy, setSortBy] = useState<'az' | 'za' | 'price-asc' | 'price-desc'>('az');
   const [cols, setCols] = useState<2 | 3 | 4 | 'list'>(4);
   const [page, setPage] = useState(1);
@@ -525,34 +529,41 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                 <input
                   type="range"
                   min={0}
-                  max={highestPrice}
-                  value={effectiveMaxPrice}
+                  max={displayHighestPrice}
+                  value={displayMaxPrice}
                   onChange={(e) => {
-                    setMaxPrice(Number(e.target.value));
+                    setMaxPrice(Number(e.target.value) / activeRate);
                     setPage(1);
                   }}
                   className="w-full accent-accent"
                 />
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] text-brandMuted mb-1">From</label>
+                    <label className="block text-[11px] text-brandMuted mb-1">From ({currency})</label>
                     <input
                       type="number"
                       min={0}
-                      max={effectiveMaxPrice}
-                      value={minPrice}
-                      onChange={(e) => setMinPrice(Number(e.target.value) || 0)}
+                      max={displayMaxPrice}
+                      value={displayMinPrice}
+                      onChange={(e) => {
+                        setMinPrice((Number(e.target.value) || 0) / activeRate);
+                        setPage(1);
+                      }}
                       className="w-full p-1.5 border border-frameBorder bg-white text-[13px]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-brandMuted mb-1">To</label>
+                    <label className="block text-[11px] text-brandMuted mb-1">To ({currency})</label>
                     <input
                       type="number"
-                      min={minPrice}
-                      max={highestPrice}
-                      value={effectiveMaxPrice}
-                      onChange={(e) => setMaxPrice(Number(e.target.value) || highestPrice)}
+                      min={displayMinPrice}
+                      max={displayHighestPrice}
+                      value={displayMaxPrice}
+                      onChange={(e) => {
+                        const raw = Number(e.target.value);
+                        setMaxPrice(Number.isFinite(raw) && raw > 0 ? raw / activeRate : highestPrice);
+                        setPage(1);
+                      }}
                       className="w-full p-1.5 border border-frameBorder bg-white text-[13px]"
                     />
                   </div>
@@ -1002,34 +1013,41 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                 <input
                   type="range"
                   min={0}
-                  max={highestPrice}
-                  value={effectiveMaxPrice}
+                  max={displayHighestPrice}
+                  value={displayMaxPrice}
                   onChange={(e) => {
-                    setMaxPrice(Number(e.target.value));
+                    setMaxPrice(Number(e.target.value) / activeRate);
                     setPage(1);
                   }}
                   className="w-full accent-accent"
                 />
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] text-brandMuted mb-1">From</label>
+                    <label className="block text-[11px] text-brandMuted mb-1">From ({currency})</label>
                     <input
                       type="number"
                       min={0}
-                      max={effectiveMaxPrice}
-                      value={minPrice}
-                      onChange={(e) => setMinPrice(Number(e.target.value) || 0)}
+                      max={displayMaxPrice}
+                      value={displayMinPrice}
+                      onChange={(e) => {
+                        setMinPrice((Number(e.target.value) || 0) / activeRate);
+                        setPage(1);
+                      }}
                       className="w-full min-w-0 p-1.5 border border-frameBorder bg-white text-base sm:text-[13px]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-brandMuted mb-1">To</label>
+                    <label className="block text-[11px] text-brandMuted mb-1">To ({currency})</label>
                     <input
                       type="number"
-                      min={minPrice}
-                      max={highestPrice}
-                      value={effectiveMaxPrice}
-                      onChange={(e) => setMaxPrice(Number(e.target.value) || highestPrice)}
+                      min={displayMinPrice}
+                      max={displayHighestPrice}
+                      value={displayMaxPrice}
+                      onChange={(e) => {
+                        const raw = Number(e.target.value);
+                        setMaxPrice(Number.isFinite(raw) && raw > 0 ? raw / activeRate : highestPrice);
+                        setPage(1);
+                      }}
                       className="w-full min-w-0 p-1.5 border border-frameBorder bg-white text-base sm:text-[13px]"
                     />
                   </div>

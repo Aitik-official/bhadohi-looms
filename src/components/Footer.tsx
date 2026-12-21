@@ -42,25 +42,15 @@ const PAYMENT_LOGOS = [
     imgClass: 'w-full h-full object-cover',
   },
   {
-    name: 'American Express',
-    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/cards/american-express.svg',
-    imgClass: 'w-full h-full object-cover',
-  },
-  {
     name: 'Google Pay',
     src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/wallets/google-pay.svg',
-    imgClass: 'w-full h-full object-cover',
-  },
-  {
-    name: 'Apple Pay',
-    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/wallets/apple-pay.svg',
     imgClass: 'w-full h-full object-cover',
   },
 ];
 
 export const Footer: React.FC = () => {
   const pathname = usePathname();
-  const { t, footerConfig: footer, policies } = useStore();
+  const { t, footerConfig: footer, policies, navCategories, siteMedia, commerceConfig } = useStore();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
 
@@ -101,7 +91,7 @@ export const Footer: React.FC = () => {
             {
               icon: Truck,
               title: t('insuredExpressTitle'),
-              desc: t('insuredExpressDesc'),
+              desc: commerceConfig.deliveryWindowText || t('insuredExpressDesc'),
             },
             {
               icon: RotateCcw,
@@ -135,7 +125,11 @@ export const Footer: React.FC = () => {
         {/* Col 1 — Brand Story & Socials */}
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5 mb-3.5">
-            <img src="/logo.svg" alt="Bhadohi Looms" className="h-12 w-auto object-contain" />
+            <img
+              src={siteMedia.branding?.logoUrl || '/logo.svg'}
+              alt={siteMedia.branding?.brandName || 'Bhadohi Looms'}
+              className="h-12 w-auto object-contain"
+            />
           </Link>
           <p className="text-sm text-brandMuted mb-5 max-w-[320px] leading-relaxed">
             {footer.description}
@@ -173,31 +167,22 @@ export const Footer: React.FC = () => {
                 Shop All Carpets
               </Link>
             </li>
-            <li>
-              <Link href="/collections/wool-rugs" className="hover:text-accent transition-colors">
-                Wool Rugs
-              </Link>
-            </li>
-            <li>
-              <Link href="/collections/traditional-rugs" className="hover:text-accent transition-colors">
-                Traditional Rugs
-              </Link>
-            </li>
-            <li>
-              <Link href="/collections/modern-rugs" className="hover:text-accent transition-colors">
-                Modern Rugs
-              </Link>
-            </li>
-            <li>
-              <Link href="/collections/hand-knotted-rugs" className="hover:text-accent transition-colors">
-                Hand Knotted Rugs
-              </Link>
-            </li>
-            <li>
-              <Link href="/collections/living-room-rugs" className="hover:text-accent transition-colors">
-                Living Room Rugs
-              </Link>
-            </li>
+            {(navCategories.filter((c) => !c.parentSlug && c.showInNavbar !== false).length > 0
+              ? navCategories.filter((c) => !c.parentSlug && c.showInNavbar !== false).slice(0, 5)
+              : [
+                  { slug: 'wool-rugs', title: 'Wool Rugs' },
+                  { slug: 'traditional-rugs', title: 'Traditional Rugs' },
+                  { slug: 'modern-rugs', title: 'Modern Rugs' },
+                  { slug: 'hand-knotted-rugs', title: 'Hand Knotted Rugs' },
+                  { slug: 'living-room-rugs', title: 'Living Room Rugs' },
+                ]
+            ).map((cat) => (
+              <li key={cat.slug}>
+                <Link href={`/collections/${cat.slug}`} className="hover:text-accent transition-colors">
+                  {cat.title}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -207,36 +192,23 @@ export const Footer: React.FC = () => {
             {t('quickLinks')}
           </h4>
           <ul className="flex flex-col gap-2.5 text-sm text-brandMuted">
-            <li>
-              <Link href="/pages/custom-rugs" className="hover:text-accent transition-colors">
-                Custom Rugs Atelier
-              </Link>
-            </li>
-            <li>
-              <Link href="/pages/size-guide" className="hover:text-accent transition-colors">
-                Carpet Size Guide
-              </Link>
-            </li>
-            <li>
-              <Link href="/pages/wishlist" className="hover:text-accent transition-colors">
-                Wishlist
-              </Link>
-            </li>
-            <li>
-              <Link href="/track-order" className="hover:text-accent transition-colors">
-                Track Your Order
-              </Link>
-            </li>
-            <li>
-              <Link href="/blogs/news" className="hover:text-accent transition-colors">
-                Our Journal
-              </Link>
-            </li>
-            <li>
-              <Link href="/pages/about-us" className="hover:text-accent transition-colors">
-                About Us
-              </Link>
-            </li>
+            {(siteMedia.quickLinks && siteMedia.quickLinks.length > 0
+              ? siteMedia.quickLinks
+              : [
+                  { label: 'Custom Rugs Atelier', href: '/pages/custom-rugs' },
+                  { label: 'Carpet Size Guide', href: '/pages/size-guide' },
+                  { label: 'Wishlist', href: '/pages/wishlist' },
+                  { label: 'Track Your Order', href: '/track-order' },
+                  { label: 'Our Journal', href: '/blogs/news' },
+                  { label: 'About Us', href: '/pages/about-us' },
+                ]
+            ).map((ql) => (
+              <li key={`${ql.href}-${ql.label}`}>
+                <Link href={ql.href} className="hover:text-accent transition-colors">
+                  {ql.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -246,13 +218,15 @@ export const Footer: React.FC = () => {
             {t('policiesHeading')}
           </h4>
           <ul className="flex flex-col gap-2.5 text-sm text-brandMuted">
-            {policies.map((pol) => (
-              <li key={pol.slug}>
-                <Link href={`/pages/${pol.slug}`} className="hover:text-accent transition-colors">
-                  {pol.label}
-                </Link>
-              </li>
-            ))}
+            {policies
+              .filter((pol) => pol.enabled !== false)
+              .map((pol) => (
+                <li key={pol.slug}>
+                  <Link href={`/pages/${pol.slug}`} className="hover:text-accent transition-colors">
+                    {pol.label}
+                  </Link>
+                </li>
+              ))}
             <li>
               <Link href="/pages/contact" className="hover:text-accent transition-colors">
                 Contact Support

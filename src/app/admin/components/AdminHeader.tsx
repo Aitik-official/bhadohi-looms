@@ -31,16 +31,20 @@ export function AdminHeader({
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-brandText truncate">
             {tab === 'products' && 'Product Catalog & Merchandising'}
             {tab === 'orders' && 'Customer Orders'}
+            {tab === 'custom' && 'Custom Size & Loom Quotes'}
+            {tab === 'coupons' && 'Promo Codes & Coupons'}
+            {tab === 'reviews' && 'Product Reviews Moderation'}
             {tab === 'taxonomy' && 'Categories, Tags & Store Policies'}
             {tab === 'customers' && 'Registered Customers'}
             {tab === 'inquiries' && 'Inquiries & Newsletter'}
             {tab === 'media' && 'Homepage Media CMS'}
             {tab === 'blogs' && 'Blogs & Articles'}
-            {tab === 'settings' && 'Languages & Currencies'}
+            {tab === 'settings' && 'Store Commerce, Languages & Currencies'}
           </h1>
           <p className="hidden md:block text-[13px] text-brandMuted truncate mt-0.5">
             {tab === 'products' && 'Manage carpets, showcase photos, pricing, and live inventory status.'}
             {tab === 'orders' && 'Review incoming orders, update fulfillment statuses, and print GST invoices.'}
+            {tab === 'custom' && 'Review bespoke dimension requests, customer notes, and quote statuses.'}
             {tab === 'taxonomy' && 'Organize carpet categories, product badges, and store policy pages.'}
             {tab === 'customers' && 'View registered customer accounts, saved addresses, and activity.'}
             {tab === 'inquiries' && 'Review customer concierge messages and export newsletter subscribers.'}

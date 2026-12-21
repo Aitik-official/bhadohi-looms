@@ -26,7 +26,6 @@ import {
   DEFAULT_CURRENCIES,
   PRODUCTS,
   ProductItem,
-  RUG_PAD_PRICE,
   buildDefaultSizes,
 } from '@/data/catalog';
 
@@ -92,6 +91,8 @@ export default function CartPage() {
     cartSubtotal,
     currencies,
     currency,
+    commerceConfig,
+    rugPadPriceUsd,
     formatPrice,
     t,
   } = useStore();
@@ -104,6 +105,10 @@ export default function CartPage() {
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'upi' | 'card'>('upi');
   const [promoCode, setPromoCode] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<string>('');
+  const [appliedDiscountBase, setAppliedDiscountBase] = useState<number>(0);
+  const [availableCoupons, setAvailableCoupons] = useState<
+    { code: string; type: 'percent' | 'flat_inr'; value: number; description?: string }[]
+  >([]);
   const [promoMsg, setPromoMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
@@ -122,6 +127,25 @@ export default function CartPage() {
       })
       .catch(() => {});
   }, [wishlist]);
+
+  useEffect(() => {
+    fetch('/api/coupons?active=1')
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.coupons)) setAvailableCoupons(d.coupons);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (paymentMethod === 'upi' && !commerceConfig.upiEnabled) {
+      setPaymentMethod(commerceConfig.cardEnabled ? 'card' : 'cod');
+    } else if (paymentMethod === 'card' && !commerceConfig.cardEnabled) {
+      setPaymentMethod(commerceConfig.upiEnabled ? 'upi' : 'cod');
+    } else if (paymentMethod === 'cod' && !commerceConfig.codEnabled) {
+      setPaymentMethod(commerceConfig.upiEnabled ? 'upi' : 'card');
+    }
+  }, [paymentMethod, commerceConfig.upiEnabled, commerceConfig.cardEnabled, commerceConfig.codEnabled]);
 
   const activeCurrencyObj = useMemo(
     () => currencies.find((c) => c.code === currency) || currencies[0] || DEFAULT_CURRENCIES[0],
@@ -143,14 +167,27 @@ export default function CartPage() {
   );
 
   // Compute estimate aligned with /api/orders server calculation
-  const estimatedDiscountBase = useMemo(() => {
-    if (appliedPromo === 'WELCOME10') return cartSubtotal * 0.1;
-    if (appliedPromo === 'LOOM500') return Math.min(cartSubtotal, 500 / inrRate);
-    return 0;
-  }, [appliedPromo, cartSubtotal, inrRate]);
-
-  const codFeeBase = paymentMethod === 'cod' && step === 'payment' ? 50 / inrRate : 0;
-  const estimatedFinalBase = Math.max(0, cartSubtotal - estimatedDiscountBase + codFeeBase);
+  const estimatedDiscountBase = appliedPromo ? Math.min(cartSubtotal, appliedDiscountBase) : 0;
+  const subtotalAfterDiscountBase = Math.max(0, cartSubtotal - estimatedDiscountBase);
+  const subtotalAfterDiscountInr = subtotalAfterDiscountBase * inrRate;
+  const shippingFeeBase =
+    commerceConfig.shippingFeeInr > 0 &&
+    (commerceConfig.freeShippingThresholdInr <= 0 ||
+      subtotalAfterDiscountInr < commerceConfig.freeShippingThresholdInr)
+      ? commerceConfig.shippingFeeInr / inrRate
+      : 0;
+  const codFeeBase =
+    paymentMethod === 'cod' && step === 'payment' && commerceConfig.codFeeInr > 0
+      ? commerceConfig.codFeeInr / inrRate
+      : 0;
+  const gstTaxBase =
+    commerceConfig.gstRatePercent > 0
+      ? (subtotalAfterDiscountBase * commerceConfig.gstRatePercent) / 100
+      : 0;
+  const estimatedFinalBase = Math.max(
+    0,
+    subtotalAfterDiscountBase + shippingFeeBase + codFeeBase + gstTaxBase
+  );
 
   useEffect(() => {
     if (!customer) return;
@@ -170,18 +207,35 @@ export default function CartPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const applyCoupon = (rawCode: string) => {
+  const applyCoupon = async (rawCode: string) => {
     const code = rawCode.trim().toUpperCase();
     setPromoCode(code);
-    if (code === 'WELCOME10' || code === 'LOOM500') {
-      setAppliedPromo(code);
-      setPromoMsg(`Code ${code} applied to your bag.`);
-    } else if (!code) {
+    if (!code) {
       setAppliedPromo('');
+      setAppliedDiscountBase(0);
       setPromoMsg(null);
-    } else {
+      return;
+    }
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, subtotalBaseUsd: cartSubtotal }),
+      });
+      const data = await res.json();
+      if (res.ok && data.valid) {
+        setAppliedPromo(data.code);
+        setAppliedDiscountBase(Number(data.discountBaseUsd) || 0);
+        setPromoMsg(`Code ${data.code} applied to your bag.`);
+      } else {
+        setAppliedPromo('');
+        setAppliedDiscountBase(0);
+        setPromoMsg(data.error || 'Invalid coupon code.');
+      }
+    } catch {
       setAppliedPromo('');
-      setPromoMsg('Invalid coupon code. Try WELCOME10 or LOOM500.');
+      setAppliedDiscountBase(0);
+      setPromoMsg('Could not verify coupon right now.');
     }
   };
 
@@ -411,7 +465,12 @@ export default function CartPage() {
                         </span>
                         <div className="flex items-center gap-3">
                           <span className="inline-flex items-center gap-1 text-emerald-800 font-semibold">
-                            <Truck size={13} /> Free Insured Delivery Unlocked
+                            <Truck size={13} />{' '}
+                            {shippingFeeBase === 0
+                              ? 'Free Insured Delivery Unlocked'
+                              : commerceConfig.freeShippingThresholdInr > 0
+                              ? `Free shipping above ₹${commerceConfig.freeShippingThresholdInr.toLocaleString('en-IN')}`
+                              : commerceConfig.deliveryWindowText}
                           </span>
                           <Link
                             href="/collections/all"
@@ -424,7 +483,7 @@ export default function CartPage() {
 
                       {cart.map((line) => {
                         const unitWithPad =
-                          line.unitPrice + (line.includeRugPad ? RUG_PAD_PRICE : 0);
+                          line.unitPrice + (line.includeRugPad ? rugPadPriceUsd : 0);
                         const isSaved = wishlist.includes(line.product.id);
                         return (
                           <div
@@ -492,7 +551,7 @@ export default function CartPage() {
                                   />
                                   <span>
                                     <strong className="text-brandText">
-                                      Add Non-Slip Cushioned Rug Pad (+{formatPrice(RUG_PAD_PRICE)})
+                                      Add Non-Slip Cushioned Rug Pad (+{formatPrice(rugPadPriceUsd)})
                                     </strong>
                                     <span className="block sm:inline sm:ml-1.5 text-[11px] text-brandMuted">
                                       — Prevents corner curl &amp; protects hardwood floors
@@ -647,9 +706,9 @@ export default function CartPage() {
                       <div className="bg-cardBg border border-cardBorder rounded-[4px] p-4 flex items-start gap-2.5">
                         <Truck size={16} className="text-accent shrink-0 mt-0.5" />
                         <div>
-                          <strong className="text-brandText block">4–6 Day Delivery</strong>
+                          <strong className="text-brandText block">Express Delivery</strong>
                           <span className="text-[11px] text-brandMuted">
-                            Insured moisture-sealed roll dispatch
+                            {commerceConfig.deliveryWindowText}
                           </span>
                         </div>
                       </div>
@@ -840,21 +899,36 @@ export default function CartPage() {
 
                     <div className="flex flex-col gap-2.5 text-xs">
                       {[
-                        {
-                          id: 'upi' as const,
-                          label: 'UPI / Instant Bank Transfer',
-                          sub: 'No extra handling fee · Google Pay, PhonePe, Paytm, BHIM',
-                        },
-                        {
-                          id: 'card' as const,
-                          label: 'Credit / Debit Card',
-                          sub: 'Visa, Mastercard, RuPay & Amex · 256-bit encrypted',
-                        },
-                        {
-                          id: 'cod' as const,
-                          label: 'Cash on Delivery (COD)',
-                          sub: `Small carrier COD handling fee applies (+${formatPrice(50 / inrRate)})`,
-                        },
+                        ...(commerceConfig.upiEnabled
+                          ? [
+                              {
+                                id: 'upi' as const,
+                                label: 'UPI / Instant Bank Transfer',
+                                sub: 'No extra handling fee · Google Pay, PhonePe, Paytm, BHIM',
+                              },
+                            ]
+                          : []),
+                        ...(commerceConfig.cardEnabled
+                          ? [
+                              {
+                                id: 'card' as const,
+                                label: 'Credit / Debit Card',
+                                sub: 'Visa, Mastercard, RuPay & Amex · 256-bit encrypted',
+                              },
+                            ]
+                          : []),
+                        ...(commerceConfig.codEnabled
+                          ? [
+                              {
+                                id: 'cod' as const,
+                                label: 'Cash on Delivery (COD)',
+                                sub:
+                                  commerceConfig.codFeeInr > 0
+                                    ? `Carrier COD handling fee applies (+${formatPrice(commerceConfig.codFeeInr / inrRate)})`
+                                    : 'Zero extra COD handling fee',
+                              },
+                            ]
+                          : []),
                       ].map((pm) => (
                         <label
                           key={pm.id}
@@ -945,7 +1019,7 @@ export default function CartPage() {
                         </span>
                         <strong className="text-brandText shrink-0">
                           {formatPrice(
-                            (line.unitPrice + (line.includeRugPad ? RUG_PAD_PRICE : 0)) *
+                            (line.unitPrice + (line.includeRugPad ? rugPadPriceUsd : 0)) *
                               line.quantity
                           )}
                         </strong>
@@ -973,28 +1047,28 @@ export default function CartPage() {
                   </div>
 
                   {/* 1-Click Offer Chips */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-brandMuted inline-flex items-center gap-1">
-                      <Tag size={11} className="text-accent" /> Offers:
-                    </span>
-                    {[
-                      { code: 'WELCOME10', label: 'WELCOME10 · 10% Off' },
-                      { code: 'LOOM500', label: 'LOOM500 · ₹500 Off' },
-                    ].map((offer) => (
-                      <button
-                        key={offer.code}
-                        type="button"
-                        onClick={() => applyCoupon(offer.code)}
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-[2px] border transition-colors ${
-                          appliedPromo === offer.code
-                            ? 'bg-accent text-white border-accent'
-                            : 'bg-pageBg text-brandText border-cardBorder hover:border-accent'
-                        }`}
-                      >
-                        {offer.label}
-                      </button>
-                    ))}
-                  </div>
+                  {availableCoupons.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] text-brandMuted inline-flex items-center gap-1">
+                        <Tag size={11} className="text-accent" /> Offers:
+                      </span>
+                      {availableCoupons.slice(0, 4).map((offer) => (
+                        <button
+                          key={offer.code}
+                          type="button"
+                          onClick={() => applyCoupon(offer.code)}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-[2px] border transition-colors ${
+                            appliedPromo === offer.code
+                              ? 'bg-accent text-white border-accent'
+                              : 'bg-pageBg text-brandText border-cardBorder hover:border-accent'
+                          }`}
+                        >
+                          {offer.code} ·{' '}
+                          {offer.type === 'percent' ? `${offer.value}% Off` : `₹${offer.value} Off`}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {promoMsg && (
@@ -1016,12 +1090,26 @@ export default function CartPage() {
                   </div>
                   <div className="flex justify-between text-brandMuted">
                     <span>Insured Express Shipping</span>
-                    <strong className="text-emerald-800">Free</strong>
+                    {shippingFeeBase > 0 ? (
+                      <span className="text-brandText font-semibold">
+                        +{formatPrice(shippingFeeBase)}
+                      </span>
+                    ) : (
+                      <strong className="text-emerald-800">Free</strong>
+                    )}
                   </div>
                   {estimatedDiscountBase > 0 && (
                     <div className="flex justify-between text-emerald-700">
                       <span>Discount ({appliedPromo})</span>
                       <strong>-{formatPrice(estimatedDiscountBase)}</strong>
+                    </div>
+                  )}
+                  {gstTaxBase > 0 && (
+                    <div className="flex justify-between text-brandMuted">
+                      <span>Estimated GST ({commerceConfig.gstRatePercent}%)</span>
+                      <span className="text-brandText font-semibold">
+                        +{formatPrice(gstTaxBase)}
+                      </span>
                     </div>
                   )}
                   {codFeeBase > 0 && (

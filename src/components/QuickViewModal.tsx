@@ -68,7 +68,12 @@ export const QuickViewModal: React.FC = () => {
             <div className="flex items-center gap-2 text-xs text-brandMuted mb-3">
               <div className="flex gap-0.5">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={14} fill="#E53935" color="#E53935" />
+                  <Star
+                    key={i}
+                    size={14}
+                    fill={i < Math.round(quickViewProduct.rating || 5) ? '#E53935' : 'none'}
+                    color="#E53935"
+                  />
                 ))}
               </div>
               <span>({quickViewProduct.reviewCount} reviews)</span>

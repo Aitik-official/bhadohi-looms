@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_FOOTER } from '@/data/catalog';
 import { useStore } from '@/context/StoreContext';
+import { EnquiryAuthGate } from '@/components/EnquiryAuthGate';
 
 const INQUIRY_TOPICS = [
   'General Question',
@@ -25,10 +26,18 @@ const INQUIRY_TOPICS = [
 ];
 
 export default function ContactPage() {
-  const { footerConfig: contactInfo, customer } = useStore();
+  const { footerConfig: contactInfo, siteMedia, customer, customerLoaded } = useStore();
+  const topicOptions =
+    siteMedia.contactConfig?.topics && siteMedia.contactConfig.topics.length > 0
+      ? siteMedia.contactConfig.topics
+      : INQUIRY_TOPICS;
+  const supportHours =
+    siteMedia.contactConfig?.supportHours ||
+    'Monday – Saturday, 9:30 AM – 7:00 PM IST (Replies within 24 hrs)';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState(INQUIRY_TOPICS[0]);
+  const [phone, setPhone] = useState('');
+  const [topic, setTopic] = useState(topicOptions[0]);
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -38,6 +47,7 @@ export default function ContactPage() {
     if (!customer) return;
     setName((prev) => prev || customer.name || '');
     setEmail((prev) => prev || customer.email || '');
+    setPhone((prev) => prev || customer.phone || '');
   }, [customer]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,7 +59,7 @@ export default function ContactPage() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message: composedMessage }),
+        body: JSON.stringify({ name, email, phone, message: composedMessage }),
       });
       if (res.ok) {
         setSent(true);
@@ -147,7 +157,7 @@ export default function ContactPage() {
                   <div className="min-w-0">
                     <strong className="block text-brandText">Support Hours</strong>
                     <span className="text-xs text-brandMuted">
-                      Monday – Saturday, 9:30 AM – 7:00 PM IST (Replies within 24 hrs)
+                      {supportHours}
                     </span>
                   </div>
                 </div>
@@ -227,7 +237,17 @@ export default function ContactPage() {
 
           {/* Right Column — Contact Inquiry Form */}
           <div>
-            {sent ? (
+            {!customerLoaded ? (
+              <div className="bg-white border border-cardBorder p-8 text-center text-xs text-brandMuted">
+                Checking account session...
+              </div>
+            ) : !customer ? (
+              <EnquiryAuthGate
+                redirectPath="/pages/contact"
+                title="Sign In or Create an Account to Send an Enquiry"
+                description="Sign in or create a quick account before messaging our specialists so we can save your email and phone details and let you track enquiry status in your account."
+              />
+            ) : sent ? (
               <div className="bg-white border border-cardBorder p-5 sm:p-10 text-center flex flex-col items-center gap-3 shadow-sm">
                 <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
                   <CheckCircle2 size={26} />
@@ -235,10 +255,13 @@ export default function ContactPage() {
                 <h2 className="text-2xl font-bold text-brandText">Message Received</h2>
                 <p className="text-sm text-brandMuted max-w-md">
                   Thank you, <strong className="text-brandText">{name}</strong>. Your inquiry under{' '}
-                  <span className="font-semibold text-accent">{topic}</span> has been saved and our
-                  carpet specialists will reply within 24 hours.
+                  <span className="font-semibold text-accent">{topic}</span> has been saved with your
+                  contact email ({email}) &amp; phone ({phone}).
                 </p>
-                <div className="flex flex-wrap gap-3 pt-2">
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                  <Link href="/account" className="btn-outline py-2 px-5 text-xs">
+                    Track in My Account
+                  </Link>
                   <button
                     type="button"
                     onClick={() => {
@@ -259,13 +282,18 @@ export default function ContactPage() {
                 onSubmit={handleSubmit}
                 className="bg-white border border-cardBorder p-6 md:p-7 flex flex-col gap-4 shadow-sm"
               >
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-brandText">
-                    Send Us a Message
-                  </h2>
-                  <p className="text-xs text-brandMuted mt-0.5">
-                    All inquiries are logged straight to our specialist team.
-                  </p>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-brandText">
+                      Send Us a Message
+                    </h2>
+                    <p className="text-xs text-brandMuted mt-0.5">
+                      Signed in as <strong className="text-brandText">{customer.email}</strong> &bull;{' '}
+                      <Link href="/account" className="text-accent underline">
+                        View past enquiries
+                      </Link>
+                    </p>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -297,21 +325,36 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-brandText mb-1">
-                    Inquiry Topic
-                  </label>
-                  <select
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    className="w-full p-2.5 border border-frameBorder text-sm bg-white"
-                  >
-                    {INQUIRY_TOPICS.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-brandText mb-1">
+                      Phone / WhatsApp Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="+91 98765 43210"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="w-full p-2.5 border border-frameBorder text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-brandText mb-1">
+                      Inquiry Topic
+                    </label>
+                    <select
+                      value={topic}
+                      onChange={(e) => setTopic(e.target.value)}
+                      className="w-full p-2.5 border border-frameBorder text-sm bg-white"
+                    >
+                      {topicOptions.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div>

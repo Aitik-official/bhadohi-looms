@@ -20,7 +20,8 @@ export async function PATCH(
     }
 
     const updates: Record<string, unknown> = {};
-    const stringFields = [
+    const unsets: Record<string, 1> = {};
+    const requiredStringFields = [
       'title',
       'vendor',
       'category',
@@ -32,14 +33,8 @@ export async function PATCH(
       'image',
       'flatLayImage',
       'macroImage',
-      'psft',
-      'texture',
-      'pileThickness',
-      'careInstructions',
-      'shippingDetails',
-      'additionalInfo',
     ];
-    for (const key of stringFields) {
+    for (const key of requiredStringFields) {
       if (key in raw) {
         if (typeof raw[key] !== 'string' || !raw[key].trim()) {
           return NextResponse.json({ error: `Invalid value for ${key}` }, { status: 400 });
@@ -48,14 +43,50 @@ export async function PATCH(
       }
     }
 
-    const numberFields = ['price', 'compareAtPrice', 'discountPercent'];
-    for (const key of numberFields) {
+    const optionalStringFields = [
+      'psft',
+      'texture',
+      'pileThickness',
+      'careInstructions',
+      'shippingDetails',
+      'additionalInfo',
+    ];
+    for (const key of optionalStringFields) {
       if (key in raw) {
-        const num = Number(raw[key]);
-        if (!Number.isFinite(num) || num < 0) {
-          return NextResponse.json({ error: `Invalid numeric value for ${key}` }, { status: 400 });
+        if (raw[key] === null || (typeof raw[key] === 'string' && !raw[key].trim())) {
+          unsets[key] = 1;
+        } else if (typeof raw[key] === 'string') {
+          updates[key] = raw[key].trim();
+        } else {
+          return NextResponse.json({ error: `Invalid value for ${key}` }, { status: 400 });
         }
-        updates[key] = num;
+      }
+    }
+
+    if ('price' in raw) {
+      const num = Number(raw.price);
+      if (!Number.isFinite(num) || num <= 0) {
+        return NextResponse.json({ error: 'Invalid numeric value for price' }, { status: 400 });
+      }
+      updates.price = num;
+    }
+
+    const optionalNumberFields = ['compareAtPrice', 'discountPercent', 'stockQty', 'lowStockThreshold'];
+    for (const key of optionalNumberFields) {
+      if (key in raw) {
+        if (raw[key] === null || raw[key] === '') {
+          unsets[key] = 1;
+        } else {
+          const num = Number(raw[key]);
+          if (!Number.isFinite(num) || num < 0) {
+            return NextResponse.json({ error: `Invalid numeric value for ${key}` }, { status: 400 });
+          }
+          if (num === 0 && (key === 'compareAtPrice' || key === 'discountPercent')) {
+            unsets[key] = 1;
+          } else {
+            updates[key] = key === 'stockQty' || key === 'lowStockThreshold' ? Math.floor(num) : num;
+          }
+        }
       }
     }
 
@@ -96,11 +127,15 @@ export async function PATCH(
       updates.sizes = cleanSizes;
     }
 
-    if (Object.keys(updates).length === 0) {
+    if (Object.keys(updates).length === 0 && Object.keys(unsets).length === 0) {
       return NextResponse.json({ error: 'No valid fields provided for update' }, { status: 400 });
     }
 
-    const updated = await ProductModel.findOneAndUpdate({ id }, updates, { new: true }).lean();
+    const updateOps: Record<string, unknown> = {};
+    if (Object.keys(updates).length > 0) updateOps.$set = updates;
+    if (Object.keys(unsets).length > 0) updateOps.$unset = unsets;
+
+    const updated = await ProductModel.findOneAndUpdate({ id }, updateOps, { new: true }).lean();
     if (!updated) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }

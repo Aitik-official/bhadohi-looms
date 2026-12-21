@@ -43,6 +43,8 @@ export interface ProductItem {
   compareAtPrice?: number;
   discountPercent?: number;
   inStock: boolean;
+  stockQty?: number;
+  lowStockThreshold?: number;
   colors: string[];
   rating: number;
   reviewCount: number;
@@ -140,6 +142,36 @@ const RUG_PHOTOS = [
 export const RUG_PAD_PRICE = 45;
 export const TEXTURE_SWATCH_PRICE = 15;
 export const PKR_PER_USD = 278;
+
+export interface CommerceConfig {
+  shippingFeeInr: number;
+  freeShippingThresholdInr: number;
+  deliveryWindowText: string;
+  codFeeInr: number;
+  codEnabled: boolean;
+  upiEnabled: boolean;
+  cardEnabled: boolean;
+  rugPadPriceInr: number;
+  textureSwatchPriceInr: number;
+  gstRatePercent: number;
+  storeGstin: string;
+  requireReviewApproval: boolean;
+}
+
+export const DEFAULT_COMMERCE_CONFIG: CommerceConfig = {
+  shippingFeeInr: 0,
+  freeShippingThresholdInr: 0,
+  deliveryWindowText: '4–6 business days (insured express)',
+  codFeeInr: 50,
+  codEnabled: true,
+  upiEnabled: true,
+  cardEnabled: true,
+  rugPadPriceInr: 3780,
+  textureSwatchPriceInr: 1260,
+  gstRatePercent: 0,
+  storeGstin: '',
+  requireReviewApproval: false,
+};
 
 export interface CurrencyOption {
   code: string;
@@ -450,21 +482,15 @@ export function mergePoliciesWithDefaults(dbPolicies?: Partial<PolicyItem>[]): P
     return {
       ...def,
       ...saved,
-      eyebrow: saved.eyebrow?.trim() ? saved.eyebrow : def.eyebrow,
-      subtitle: saved.subtitle?.trim() ? saved.subtitle : def.subtitle,
-      highlights:
-        Array.isArray(saved.highlights) && saved.highlights.length > 0
-          ? saved.highlights
-          : def.highlights,
-      sectionHeading: saved.sectionHeading?.trim() ? saved.sectionHeading : def.sectionHeading,
-      sectionItems:
-        Array.isArray(saved.sectionItems) && saved.sectionItems.length > 0
-          ? saved.sectionItems
-          : def.sectionItems,
-      faqItems:
-        Array.isArray(saved.faqItems) && saved.faqItems.length > 0
-          ? saved.faqItems
-          : def.faqItems,
+      label: saved.label?.trim() ? saved.label : def.label,
+      title: saved.title?.trim() ? saved.title : def.title,
+      eyebrow: saved.eyebrow !== undefined ? saved.eyebrow : def.eyebrow,
+      subtitle: saved.subtitle !== undefined ? saved.subtitle : def.subtitle,
+      highlights: Array.isArray(saved.highlights) ? saved.highlights : def.highlights,
+      sectionHeading:
+        saved.sectionHeading !== undefined ? saved.sectionHeading : def.sectionHeading,
+      sectionItems: Array.isArray(saved.sectionItems) ? saved.sectionItems : def.sectionItems,
+      faqItems: Array.isArray(saved.faqItems) ? saved.faqItems : def.faqItems,
     };
   });
 }
@@ -514,6 +540,9 @@ export interface SiteMediaData {
     title: string;
     subtitle: string;
     image: string;
+    offerEndAt?: string;
+    ctaLabel?: string;
+    ctaLink?: string;
   };
   promoBanners: {
     id: string;
@@ -523,6 +552,52 @@ export interface SiteMediaData {
     image: string;
     ctaLabel?: string;
   }[];
+  branding?: {
+    brandName?: string;
+    tagline?: string;
+    logoUrl?: string;
+    faviconUrl?: string;
+    seoTitle?: string;
+    seoDescription?: string;
+  };
+  heroCtas?: {
+    primaryLabel?: string;
+    primaryLink?: string;
+    secondaryLabel?: string;
+    secondaryLink?: string;
+  };
+  whyChooseUsSection?: {
+    eyebrow?: string;
+    title?: string;
+    subtitle?: string;
+    items?: { title: string; desc: string }[];
+  };
+  marqueeItems?: string[];
+  quickLinks?: { label: string; href: string }[];
+  aboutPage?: {
+    eyebrow?: string;
+    title?: string;
+    subtitle?: string;
+    heading?: string;
+    body1?: string;
+    body2?: string;
+    imageBadge?: string;
+    ctaTitle?: string;
+    ctaBody?: string;
+  };
+  customRugsConfig?: {
+    heroTitle?: string;
+    heroSubtitle?: string;
+    fibers?: { id: string; label: string; inrPerSqFt: number; desc: string }[];
+    weaves?: { id: string; label: string; mult: number; leadTime: string }[];
+  };
+  contactConfig?: {
+    supportHours?: string;
+    topics?: string[];
+  };
+  sizeGuideConfig?: {
+    goldenRule?: string;
+  };
   footer?: {
     description: string;
     phone: string;
@@ -644,6 +719,9 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
     title: 'Flat OFF 20%',
     subtitle: 'Living Room Carpets',
     image: ASSETS.heroBanner,
+    offerEndAt: '',
+    ctaLabel: 'Explore Now',
+    ctaLink: '/collections/living-room-rugs',
   },
   promoBanners: [
     {
@@ -668,6 +746,104 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
       image: RUG_PHOTOS[3],
     },
   ],
+  branding: {
+    brandName: 'Bhadohi Looms',
+    tagline: 'ELEGANCE UNDERFOOT, ALWAYS',
+    logoUrl: ASSETS.logoWhite,
+    faviconUrl: '',
+    seoTitle: 'Bhadohi Looms — Elegance Underfoot, Always',
+    seoDescription:
+      'Discover our curated collection of hand-knotted wool, vintage Persian, and modern luxury carpets.',
+  },
+  heroCtas: {
+    primaryLabel: 'Shop Now',
+    primaryLink: '/collections/all',
+    secondaryLabel: 'Our Collection',
+    secondaryLink: '/collections/all',
+  },
+  whyChooseUsSection: {
+    eyebrow: 'WHY CHOOSE US',
+    title: 'Explore Exceptional Features',
+    subtitle:
+      'Discover our curated selection of handcrafted carpets, woven to elevate every room with enduring warmth and comfort.',
+    items: [
+      {
+        title: '100% Secure Payments',
+        desc: 'Shop with complete peace of mind using encrypted checkout across UPI, cards, and COD.',
+      },
+      {
+        title: 'Atelier Support · Mon–Sat',
+        desc: 'Our Bhadohi carpet specialists assist with sizing, yarn swatches, and custom loom advice.',
+      },
+      {
+        title: 'Free Insured Shipping',
+        desc: 'Get free delivery on all carpet orders, carefully rolled and moisture-sealed to your doorstep.',
+      },
+      {
+        title: 'Money-Back Guarantee',
+        desc: 'Try your carpet at home with our hassle-free 30-day return and exchange guarantee.',
+      },
+    ],
+  },
+  marqueeItems: [
+    'Free Insured Express Delivery',
+    '30-Day Risk-Free Home Trial',
+    'Bespoke Loom Sizing — Zero Custom Fee',
+    '100% Hand-Knotted NZ Wool & Mulberry Silk',
+  ],
+  quickLinks: [
+    { label: 'Custom Rugs Atelier', href: '/pages/custom-rugs' },
+    { label: 'Carpet Size Guide', href: '/pages/size-guide' },
+    { label: 'Wishlist', href: '/pages/wishlist' },
+    { label: 'Track Your Order', href: '/track-order' },
+    { label: 'Our Journal', href: '/blogs/news' },
+    { label: 'About Us', href: '/pages/about-us' },
+  ],
+  aboutPage: {
+    eyebrow: 'Our Weaving Heritage',
+    title: 'Bhadohi Looms',
+    subtitle: 'Handcrafted rugs rooted in India’s historic carpet capital.',
+    heading: 'Master Artisans, Generations of Loom Craft',
+    body1:
+      'Born in the historic weaving clusters of Bhadohi, Uttar Pradesh, Bhadohi Looms partners directly with multi-generational master weavers, wool carders, and natural dyers to craft heirloom carpets without middleman markups.',
+    body2:
+      'Every rug passes a multi-point hand-shearing, wash, and knot-density inspection before being moisture-wrapped and shipped insured to living rooms worldwide.',
+    imageBadge: 'Bhadohi Atelier • Hand-Knotted & Hand-Tufted',
+    ctaTitle: 'Looking for a bespoke dimension or shade?',
+    ctaBody:
+      'Commission a custom rug tailored to your floor plan, or test our ready collections risk-free.',
+  },
+  customRugsConfig: {
+    heroTitle: 'Custom Rugs, Woven to Your Architecture',
+    heroSubtitle:
+      'Commission a handcrafted rug tailored to your exact floor plan, color palette, fiber, and weave—loomed by third-generation Bhadohi artisans with zero extra customization fees.',
+    fibers: [
+      { id: 'nz-wool', label: 'New Zealand Wool', inrPerSqFt: 850, desc: 'Soft, resilient & dense plush comfort' },
+      { id: 'wool-silk', label: 'NZ Wool & Silk Blend', inrPerSqFt: 1150, desc: 'Matte wool foundation with silk highlights' },
+      { id: 'bamboo-silk', label: 'Pure Mulberry Silk', inrPerSqFt: 1850, desc: 'Heirloom sheen & ultra-fine detail' },
+      { id: 'jute-wool', label: 'Natural Jute & Wool', inrPerSqFt: 650, desc: 'Warm organic texture for relaxed living' },
+    ],
+    weaves: [
+      { id: 'hand-knotted', label: 'Hand-Knotted', mult: 1.25, leadTime: '8–10 weeks' },
+      { id: 'hand-tufted', label: 'Hand-Tufted', mult: 1.0, leadTime: '5–7 weeks' },
+      { id: 'hand-woven', label: 'Handwoven Flatweave', mult: 0.85, leadTime: '4–6 weeks' },
+      { id: 'handloom', label: 'Handloom', mult: 0.9, leadTime: '4–6 weeks' },
+    ],
+  },
+  contactConfig: {
+    supportHours: 'Monday – Saturday, 9:30 AM – 7:00 PM IST (Replies within 24 hrs)',
+    topics: [
+      'Room Styling & Sizing Advice',
+      'Custom Loom Size Inquiry',
+      'Order Status & Tracking',
+      '30-Day Home Trial / Return',
+      'Trade & Interior Designer Inquiry',
+    ],
+  },
+  sizeGuideConfig: {
+    goldenRule:
+      'Always leave 12–24 inches (30–60 cm) of bare floor along room walls—except corridors where 4–6 inches on each side keeps the runner framed cleanly.',
+  },
   footer: DEFAULT_FOOTER,
 };
 

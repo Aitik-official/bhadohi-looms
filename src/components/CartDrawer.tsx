@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { X, Trash2, FileText, Truck, Check, Heart, Ruler, Scissors, ShoppingBag, Sparkles } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { ASSETS, RUG_PAD_PRICE } from '@/data/catalog';
+import { ASSETS } from '@/data/catalog';
 import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 
 export const CartDrawer: React.FC = () => {
@@ -19,6 +19,8 @@ export const CartDrawer: React.FC = () => {
     cartSubtotal,
     orderNote,
     setOrderNote,
+    rugPadPriceUsd,
+    commerceConfig,
     formatPrice,
     t,
   } = useStore();
@@ -151,7 +153,7 @@ export const CartDrawer: React.FC = () => {
                     Color: {line.color} &bull; Size: {line.size}
                   </div>
                   <div className="text-[13px] font-bold mb-2">
-                    {formatPrice(line.unitPrice + (line.includeRugPad ? RUG_PAD_PRICE : 0))}
+                    {formatPrice(line.unitPrice + (line.includeRugPad ? rugPadPriceUsd : 0))}
                   </div>
 
                   {!line.isSwatch && (
@@ -162,7 +164,7 @@ export const CartDrawer: React.FC = () => {
                         onChange={() => toggleRugPad(line.product.id, line.color, line.size)}
                       />
                       <span>
-                        Add Non-Slip Rug Pad (+{formatPrice(RUG_PAD_PRICE)})
+                        Add Non-Slip Rug Pad (+{formatPrice(rugPadPriceUsd)})
                       </span>
                     </label>
                   )}
@@ -259,7 +261,15 @@ export const CartDrawer: React.FC = () => {
 
             {activeTool === 'shipping' && (
               <p className="mb-3 text-xs text-brandMuted">
-                Express insured carpet delivery: <strong>Free (4–6 business days)</strong>
+                Express insured carpet delivery:{' '}
+                <strong>
+                  {commerceConfig.shippingFeeInr > 0 && commerceConfig.freeShippingThresholdInr > 0
+                    ? `Free above ₹${commerceConfig.freeShippingThresholdInr.toLocaleString('en-IN')}`
+                    : commerceConfig.shippingFeeInr > 0
+                    ? `₹${commerceConfig.shippingFeeInr.toLocaleString('en-IN')}`
+                    : 'Free'}{' '}
+                  ({commerceConfig.deliveryWindowText})
+                </strong>
               </p>
             )}
 

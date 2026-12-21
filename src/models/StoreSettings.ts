@@ -1,5 +1,10 @@
 import { Schema, models, model } from 'mongoose';
-import { DEFAULT_CURRENCIES, DEFAULT_LANGUAGES, DEFAULT_POLICIES } from '@/data/catalog';
+import {
+  DEFAULT_COMMERCE_CONFIG,
+  DEFAULT_CURRENCIES,
+  DEFAULT_LANGUAGES,
+  DEFAULT_POLICIES,
+} from '@/data/catalog';
 
 const CurrencySchema = new Schema(
   {
@@ -83,6 +88,33 @@ const StoreSettingsSchema = new Schema(
       default: ['Hand-Knotted', 'Best Seller', 'New Arrival', 'Limited Edition'],
     },
     policies: { type: [PolicySchema], default: DEFAULT_POLICIES },
+    commerceConfig: {
+      shippingFeeInr: { type: Number, default: DEFAULT_COMMERCE_CONFIG.shippingFeeInr },
+      freeShippingThresholdInr: {
+        type: Number,
+        default: DEFAULT_COMMERCE_CONFIG.freeShippingThresholdInr,
+      },
+      deliveryWindowText: {
+        type: String,
+        default: DEFAULT_COMMERCE_CONFIG.deliveryWindowText,
+      },
+      codFeeInr: { type: Number, default: DEFAULT_COMMERCE_CONFIG.codFeeInr },
+      codEnabled: { type: Boolean, default: DEFAULT_COMMERCE_CONFIG.codEnabled },
+      upiEnabled: { type: Boolean, default: DEFAULT_COMMERCE_CONFIG.upiEnabled },
+      cardEnabled: { type: Boolean, default: DEFAULT_COMMERCE_CONFIG.cardEnabled },
+      rugPadPriceInr: { type: Number, default: DEFAULT_COMMERCE_CONFIG.rugPadPriceInr },
+      textureSwatchPriceInr: {
+        type: Number,
+        default: DEFAULT_COMMERCE_CONFIG.textureSwatchPriceInr,
+      },
+      gstRatePercent: { type: Number, default: DEFAULT_COMMERCE_CONFIG.gstRatePercent },
+      storeGstin: { type: String, default: DEFAULT_COMMERCE_CONFIG.storeGstin },
+      requireReviewApproval: {
+        type: Boolean,
+        default: DEFAULT_COMMERCE_CONFIG.requireReviewApproval,
+      },
+    },
+    customTranslations: { type: Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

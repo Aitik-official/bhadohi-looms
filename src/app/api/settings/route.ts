@@ -3,7 +3,9 @@ import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { isAdminRequest, unauthorizedResponse } from '@/lib/adminAuth';
 import {
+  CommerceConfig,
   CurrencyOption,
+  DEFAULT_COMMERCE_CONFIG,
   DEFAULT_CURRENCIES,
   DEFAULT_LANGUAGES,
   DEFAULT_POLICIES,
@@ -25,6 +27,8 @@ interface StoreSettingsDoc {
   languages?: LanguageOption[];
   tags?: string[];
   policies?: PolicyItem[];
+  commerceConfig?: Partial<CommerceConfig>;
+  customTranslations?: Record<string, Record<string, string>>;
 }
 
 async function getOrCreateSettings() {
@@ -77,6 +81,14 @@ async function getOrCreateSettings() {
     languages: doc.languages?.length ? doc.languages : DEFAULT_LANGUAGES,
     tags: doc.tags?.length ? doc.tags : DEFAULT_TAGS,
     policies: mergePoliciesWithDefaults(doc.policies),
+    commerceConfig: {
+      ...DEFAULT_COMMERCE_CONFIG,
+      ...(doc.commerceConfig || {}),
+    },
+    customTranslations:
+      doc.customTranslations && typeof doc.customTranslations === 'object'
+        ? doc.customTranslations
+        : {},
   };
 }
 
@@ -88,6 +100,8 @@ export async function GET() {
     return NextResponse.json({
       currencies: DEFAULT_CURRENCIES,
       languages: DEFAULT_LANGUAGES,
+      commerceConfig: DEFAULT_COMMERCE_CONFIG,
+      customTranslations: {},
     });
   }
 }
@@ -169,6 +183,7 @@ export async function PATCH(req: NextRequest) {
         { currencies: nextCurrencies },
         { new: true, upsert: true }
       ).lean<StoreSettingsDoc | null>();
+      revalidatePath('/', 'layout');
       return NextResponse.json({ currencies: updated?.currencies, languages: updated?.languages });
     }
 
@@ -294,6 +309,85 @@ export async function PATCH(req: NextRequest) {
         languages: updated?.languages,
         tags: updated?.tags,
         policies: mergePoliciesWithDefaults(updated?.policies),
+      });
+    }
+
+    if (action === 'update_commerce_config') {
+      const cfg = (body.commerceConfig || {}) as Partial<CommerceConfig>;
+      const nextCommerce: CommerceConfig = {
+        shippingFeeInr: Math.max(0, Number(cfg.shippingFeeInr ?? current.commerceConfig.shippingFeeInr) || 0),
+        freeShippingThresholdInr: Math.max(
+          0,
+          Number(cfg.freeShippingThresholdInr ?? current.commerceConfig.freeShippingThresholdInr) || 0
+        ),
+        deliveryWindowText:
+          typeof cfg.deliveryWindowText === 'string' && cfg.deliveryWindowText.trim()
+            ? cfg.deliveryWindowText.trim()
+            : current.commerceConfig.deliveryWindowText,
+        codFeeInr: Math.max(0, Number(cfg.codFeeInr ?? current.commerceConfig.codFeeInr) || 0),
+        codEnabled: typeof cfg.codEnabled === 'boolean' ? cfg.codEnabled : current.commerceConfig.codEnabled,
+        upiEnabled: typeof cfg.upiEnabled === 'boolean' ? cfg.upiEnabled : current.commerceConfig.upiEnabled,
+        cardEnabled: typeof cfg.cardEnabled === 'boolean' ? cfg.cardEnabled : current.commerceConfig.cardEnabled,
+        rugPadPriceInr: Math.max(0, Number(cfg.rugPadPriceInr ?? current.commerceConfig.rugPadPriceInr) || 0),
+        textureSwatchPriceInr: Math.max(
+          0,
+          Number(cfg.textureSwatchPriceInr ?? current.commerceConfig.textureSwatchPriceInr) || 0
+        ),
+        gstRatePercent: Math.max(
+          0,
+          Math.min(28, Number(cfg.gstRatePercent ?? current.commerceConfig.gstRatePercent) || 0)
+        ),
+        storeGstin:
+          typeof cfg.storeGstin === 'string'
+            ? cfg.storeGstin.trim().toUpperCase().slice(0, 20)
+            : current.commerceConfig.storeGstin,
+        requireReviewApproval:
+          typeof cfg.requireReviewApproval === 'boolean'
+            ? cfg.requireReviewApproval
+            : current.commerceConfig.requireReviewApproval,
+      };
+      const updated = await StoreSettingsModel.findOneAndUpdate(
+        { key: 'default' },
+        { commerceConfig: nextCommerce },
+        { new: true, upsert: true }
+      ).lean<StoreSettingsDoc | null>();
+      revalidatePath('/', 'layout');
+      return NextResponse.json({
+        commerceConfig: { ...DEFAULT_COMMERCE_CONFIG, ...(updated?.commerceConfig || {}) },
+        currencies: updated?.currencies,
+        languages: updated?.languages,
+      });
+    }
+
+    if (action === 'save_translations') {
+      const langCode = typeof body.langCode === 'string' ? body.langCode.trim().toUpperCase() : '';
+      const entries =
+        body.translations && typeof body.translations === 'object' && !Array.isArray(body.translations)
+          ? (body.translations as Record<string, unknown>)
+          : null;
+      if (!langCode || !entries) {
+        return NextResponse.json({ error: 'Valid langCode and translations map required' }, { status: 400 });
+      }
+      const cleaned: Record<string, string> = {};
+      for (const [k, v] of Object.entries(entries)) {
+        if (typeof v === 'string' && v.trim()) {
+          cleaned[k] = v.trim();
+        }
+      }
+      const nextTranslations = {
+        ...current.customTranslations,
+        [langCode]: cleaned,
+      };
+      const updated = await StoreSettingsModel.findOneAndUpdate(
+        { key: 'default' },
+        { customTranslations: nextTranslations },
+        { new: true, upsert: true }
+      ).lean<StoreSettingsDoc | null>();
+      revalidatePath('/', 'layout');
+      return NextResponse.json({
+        customTranslations: updated?.customTranslations || nextTranslations,
+        currencies: updated?.currencies,
+        languages: updated?.languages,
       });
     }
 

@@ -30,12 +30,11 @@ import {
   ASSETS,
   DEFAULT_FOOTER,
   buildDefaultSizes,
-  RUG_PAD_PRICE,
-  TEXTURE_SWATCH_PRICE,
 } from '@/data/catalog';
 import { useStore } from '@/context/StoreContext';
 import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 import { ProductCard } from '@/components/ProductCard';
+import { EnquiryAuthGate } from '@/components/EnquiryAuthGate';
 
 interface Props {
   product: ProductItem;
@@ -44,7 +43,22 @@ interface Props {
 
 export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
   const router = useRouter();
-  const { addToCart, toggleWishlist, wishlist, formatPrice, currencies, t } = useStore();
+  const {
+    addToCart,
+    toggleWishlist,
+    wishlist,
+    formatPrice,
+    currencies,
+    customer,
+    customerLoaded,
+    footerConfig,
+    commerceConfig,
+    rugPadPriceUsd,
+    swatchPriceUsd,
+    t,
+  } = useStore();
+  const supportPhone = footerConfig.phone || DEFAULT_FOOTER.phone;
+  const supportEmail = footerConfig.email || DEFAULT_FOOTER.email;
   const inrRate = currencies.find((c) => c.code === 'INR')?.rateFromUsd || 84;
 
   const sizeOptions =
@@ -82,6 +96,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
   const [customL, setCustomL] = useState(14);
   const [custName, setCustName] = useState('');
   const [custEmail, setCustEmail] = useState('');
+  const [custPhone, setCustPhone] = useState('');
   const [custNotes, setCustNotes] = useState('');
   const [customSubmitted, setCustomSubmitted] = useState(false);
   const [customSubmitting, setCustomSubmitting] = useState(false);
@@ -89,7 +104,15 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
 
   // Reviews
   const [reviews, setReviews] = useState<
-    { _id: string; authorName: string; rating: number; headline?: string; comment: string; createdAt: string }[]
+    {
+      _id: string;
+      authorName: string;
+      rating: number;
+      headline?: string;
+      comment: string;
+      adminReply?: string;
+      createdAt: string;
+    }[]
   >([]);
   const [revName, setRevName] = useState('');
   const [revRating, setRevRating] = useState(5);
@@ -125,6 +148,15 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
   }, [product]);
 
   useEffect(() => {
+    if (customer) {
+      setCustName((prev) => prev || customer.name || '');
+      setCustEmail((prev) => prev || customer.email || '');
+      setCustPhone((prev) => prev || customer.phone || '');
+      setRevName((prev) => prev || customer.name || '');
+    }
+  }, [customer]);
+
+  useEffect(() => {
     const onScroll = () => setShowSticky(window.scrollY > 620);
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
@@ -150,6 +182,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           estimatedPrice: estimatedCustomPrice,
           customerName: custName,
           customerEmail: custEmail,
+          customerPhone: custPhone,
           notes: custNotes,
         }),
       });
@@ -242,7 +275,12 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
           <div className="flex items-center gap-3 flex-wrap mb-3.5 text-[13px]">
             <div className="flex gap-0.5">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} size={14} fill="#E53935" color="#E53935" />
+                <Star
+                  key={i}
+                  size={14}
+                  fill={i < Math.round(product.rating || 5) ? '#E53935' : 'none'}
+                  color="#E53935"
+                />
               ))}
             </div>
             <span className="text-brandMuted">({product.reviewCount} review)</span>
@@ -253,7 +291,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-3.5">
             <span className="text-2xl font-bold">
-              {formatPrice(currentPrice + (includeRugPad ? RUG_PAD_PRICE : 0))}
+              {formatPrice(currentPrice + (includeRugPad ? rugPadPriceUsd : 0))}
             </span>
             {currentCompare && (
               <span className="text-base text-neutral-400 line-through">
@@ -358,7 +396,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                 </span>
               </div>
             </div>
-            <strong className="text-sm text-accent shrink-0">+{formatPrice(RUG_PAD_PRICE)}</strong>
+            <strong className="text-sm text-accent shrink-0">+{formatPrice(rugPadPriceUsd)}</strong>
           </label>
 
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5 text-[13px]">
@@ -438,14 +476,14 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                   selectedColor,
                   1,
                   '12×12" Swatch',
-                  TEXTURE_SWATCH_PRICE,
+                  swatchPriceUsd,
                   false,
                   true
                 )
               }
               className="btn-outline w-full text-xs py-2.5"
             >
-              <Layers size={14} /> {t('orderSwatch')} ({formatPrice(TEXTURE_SWATCH_PRICE)})
+              <Layers size={14} /> {t('orderSwatch')} ({formatPrice(swatchPriceUsd)})
             </button>
           </div>
 
@@ -453,7 +491,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
             <p className="flex items-start gap-2">
               <Truck size={15} className="shrink-0 mt-0.5" />
               <span className="flex-1 min-w-0">
-                <strong>Estimated Delivery:</strong> 4–6 business days (insured express){' '}
+                <strong>Estimated Delivery:</strong> {commerceConfig.deliveryWindowText}{' '}
                 <Link href="/pages/shipping" className="text-accent underline ml-1">
                   Shipping Policy
                 </Link>
@@ -597,14 +635,14 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <a
-                href={`tel:${DEFAULT_FOOTER.phone.replace(/\s+/g, '')}`}
+                href={`tel:${supportPhone.replace(/\s+/g, '')}`}
                 aria-label="Call Atelier"
                 className="w-9 h-9 rounded-[2px] bg-white/10 border border-white/20 flex items-center justify-center text-white hover:bg-gold hover:border-gold transition-colors"
               >
                 <Phone size={15} />
               </a>
               <a
-                href={`https://wa.me/${DEFAULT_FOOTER.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi, I would like rug guidance for ${product.title}`)}`}
+                href={`https://wa.me/${supportPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi, I would like rug guidance for ${product.title}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp Atelier"
@@ -776,7 +814,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                 </h3>
                 <p className="leading-relaxed mb-4">
                   {product.additionalInfo ||
-                    `Artisan-crafted in Bhadohi, Uttar Pradesh, India • Country of Origin: India • Net Quantity: 1 N • Support: ${DEFAULT_FOOTER.email}`}
+                    `Artisan-crafted in Bhadohi, Uttar Pradesh, India • Country of Origin: India • Net Quantity: 1 N • Support: ${supportEmail}`}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-pageBg border border-cardBorder p-4 text-xs">
                   <div>
@@ -816,6 +854,14 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                         {rev.headline ? ` — ${rev.headline}` : ''}
                       </strong>
                       <p className="mt-1">{rev.comment}</p>
+                      {rev.adminReply && (
+                        <div className="mt-2 ml-2 pl-3 border-l-2 border-accent bg-pageBg/70 p-2 text-xs text-brandText">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-accent">
+                            Bhadohi Looms Response
+                          </span>
+                          <p className="mt-0.5">{rev.adminReply}</p>
+                        </div>
+                      )}
                     </div>
                   ))
                 )}
@@ -840,11 +886,17 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                     });
                     if (res.ok) {
                       const data = await res.json();
-                      setReviews((prev) => [data.review, ...prev]);
+                      if (data.status !== 'pending') {
+                        setReviews((prev) => [data.review, ...prev]);
+                      }
                       setRevName('');
                       setRevHeadline('');
                       setRevComment('');
-                      setRevMsg('Thank you! Your review has been published.');
+                      setRevMsg(
+                        data.status === 'pending'
+                          ? 'Thank you! Your review has been submitted for moderation.'
+                          : 'Thank you! Your review has been published.'
+                      );
                     }
                   } finally {
                     setRevSubmitting(false);
@@ -1009,37 +1061,58 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                     </span>
                   </div>
 
-                  <input
-                    type="text"
-                    required
-                    placeholder="Your Name"
-                    value={custName}
-                    onChange={(e) => setCustName(e.target.value)}
-                    className="p-2.5 border border-frameBorder text-sm"
-                  />
-                  <input
-                    type="email"
-                    required
-                    placeholder="Your Email"
-                    value={custEmail}
-                    onChange={(e) => setCustEmail(e.target.value)}
-                    className="p-2.5 border border-frameBorder text-sm"
-                  />
-                  <textarea
-                    rows={2}
-                    placeholder="Optional notes (fringe, pile height, room)..."
-                    value={custNotes}
-                    onChange={(e) => setCustNotes(e.target.value)}
-                    className="p-2.5 border border-frameBorder text-sm"
-                  />
-                  {customError && (
-                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 p-2">
-                      {customError}
-                    </p>
+                  {customerLoaded && !customer ? (
+                    <EnquiryAuthGate
+                      compact
+                      redirectPath={`/products/${product.slug}`}
+                      title="Sign In or Create an Account to Submit"
+                      description="Sign in or sign up before sending a custom size request so we can save your email & phone and update your quote status in your account."
+                    />
+                  ) : (
+                    <>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Your Name *"
+                        value={custName}
+                        onChange={(e) => setCustName(e.target.value)}
+                        className="p-2.5 border border-frameBorder text-sm"
+                      />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input
+                          type="email"
+                          required
+                          placeholder="Email Address *"
+                          value={custEmail}
+                          onChange={(e) => setCustEmail(e.target.value)}
+                          className="p-2.5 border border-frameBorder text-sm"
+                        />
+                        <input
+                          type="tel"
+                          required
+                          placeholder="Phone / WhatsApp *"
+                          value={custPhone}
+                          onChange={(e) => setCustPhone(e.target.value)}
+                          className="p-2.5 border border-frameBorder text-sm"
+                        />
+                      </div>
+                      <textarea
+                        rows={2}
+                        placeholder="Optional notes (fringe, pile height, room)..."
+                        value={custNotes}
+                        onChange={(e) => setCustNotes(e.target.value)}
+                        className="p-2.5 border border-frameBorder text-sm"
+                      />
+                      {customError && (
+                        <p className="text-xs text-red-700 bg-red-50 border border-red-200 p-2">
+                          {customError}
+                        </p>
+                      )}
+                      <button type="submit" disabled={customSubmitting} className="btn-primary w-full">
+                        {customSubmitting ? 'Submitting...' : 'Submit Custom Size Request'}
+                      </button>
+                    </>
                   )}
-                  <button type="submit" disabled={customSubmitting} className="btn-primary w-full">
-                    {customSubmitting ? 'Submitting...' : 'Submit Custom Size Request'}
-                  </button>
                 </form>
               )}
             </div>

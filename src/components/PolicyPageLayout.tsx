@@ -67,7 +67,9 @@ export function PolicyPageLayout({
               Store Policies &amp; Care
             </h2>
             <nav className="flex flex-col gap-1" aria-label="Policies Navigation">
-              {allPolicies.map((item) => {
+              {allPolicies
+                .filter((item) => item.enabled !== false || item.slug === activeSlug)
+                .map((item) => {
                 const isActive = item.slug === activeSlug;
                 return (
                   <Link

@@ -27,7 +27,13 @@ import {
   TESTIMONIALS,
 } from '@/data/catalog';
 import { ProductCard } from '@/components/ProductCard';
-import { AnimatedCount, AnimatedTextNumbers, ScrollReveal } from '@/components/ScrollReveal';
+import {
+  AnimatedCount,
+  AnimatedTextNumbers,
+  ParallaxFrame,
+  ScrollProgressBar,
+  ScrollReveal,
+} from '@/components/ScrollReveal';
 import { HeroSlider } from '@/components/HeroSlider';
 import { useStore } from '@/context/StoreContext';
 
@@ -71,11 +77,27 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   const [featureOffset, setFeatureOffset] = useState(0);
   const [trendingOffset, setTrendingOffset] = useState(0);
 
-  const [secondsLeft, setSecondsLeft] = useState(4 * 86400 + 11 * 3600 + 38 * 60 + 25);
+  const [secondsLeft, setSecondsLeft] = useState(() => {
+    const targetIso = siteMedia.offer?.offerEndAt;
+    if (targetIso) {
+      const targetMs = new Date(targetIso).getTime();
+      if (Number.isFinite(targetMs) && targetMs > Date.now()) {
+        return Math.floor((targetMs - Date.now()) / 1000);
+      }
+    }
+    return 4 * 86400 + 11 * 3600 + 38 * 60 + 25;
+  });
   useEffect(() => {
+    const targetIso = siteMedia.offer?.offerEndAt;
+    if (targetIso) {
+      const targetMs = new Date(targetIso).getTime();
+      if (Number.isFinite(targetMs)) {
+        setSecondsLeft(Math.max(0, Math.floor((targetMs - Date.now()) / 1000)));
+      }
+    }
     const timer = setInterval(() => setSecondsLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [siteMedia.offer?.offerEndAt]);
 
   const days = Math.floor(secondsLeft / 86400);
   const hours = Math.floor((secondsLeft % 86400) / 3600);
@@ -84,13 +106,10 @@ export const HomeClient: React.FC<HomeClientProps> = ({
 
   const filteredFeatured = products
     .filter((p) => {
+      if (currentTab === 'all') return Boolean(p.isFeatured);
       const allSlugs = [p.categorySlug, ...(p.categorySlugs || [])];
       const childSlugs = categories.filter((c) => c.parentSlug === currentTab).map((c) => c.slug);
-      return (
-        allSlugs.includes(currentTab) ||
-        allSlugs.some((s) => childSlugs.includes(s)) ||
-        p.isFeatured
-      );
+      return allSlugs.includes(currentTab) || allSlugs.some((s) => childSlugs.includes(s));
     })
     .sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)))
     .slice(0, 8);
@@ -110,14 +129,16 @@ export const HomeClient: React.FC<HomeClientProps> = ({
 
   return (
     <div>
+      <ScrollProgressBar />
+
       {/* 1. Hero Split Banner */}
       <HeroSlider siteMedia={siteMedia} />
 
       <div className="fringe-divider" />
 
       {/* 2. Shop By Categories */}
-      <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-9">
-        <ScrollReveal variant="blurRise" className="text-center max-w-[640px] mx-auto mb-6">
+      <section id="shop-by-categories" className="max-w-site mx-auto px-4 sm:px-6 py-8 sm:py-10 md:py-12 scroll-mt-28">
+        <ScrollReveal variant="blurRise" className="text-center max-w-[640px] mx-auto mb-7">
           <h2 className="text-3xl md:text-[34px] font-bold text-brandText">
             {language === 'HI' ? t('shopBy') : siteMedia.categorySectionTitle || t('shopBy')}{' '}
             <span className="text-accent underline underline-offset-8 decoration-2">
@@ -127,17 +148,21 @@ export const HomeClient: React.FC<HomeClientProps> = ({
         </ScrollReveal>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
-          {(categories.some((c) => c.showOnHome !== false && !c.parentSlug)
-            ? categories.filter((c) => c.showOnHome !== false && !c.parentSlug)
-            : categories.filter((c) => !c.parentSlug)
-          ).map((cat, idx) => (
-            <ScrollReveal key={cat.id} variant="diagCorner" delayMs={idx * 65}>
+          {(() => {
+            const explicitlyShown = categories.filter(
+              (c) => (!c.parentSlug && c.showOnHome !== false) || (Boolean(c.parentSlug) && c.showOnHome === true)
+            );
+            return explicitlyShown.length > 0
+              ? explicitlyShown
+              : categories.filter((c) => !c.parentSlug);
+          })().map((cat, idx) => (
+            <ScrollReveal key={cat.id} variant="reveal" delayMs={idx * 60}>
               <Link href={`/collections/${cat.slug}`} className="group text-center block">
-                <div className="border border-frameBorder bg-[#e2ddd7] p-3 aspect-square mb-3 overflow-hidden transition-all duration-300 group-hover:border-gold group-hover:shadow-md">
+                <div className="border border-frameBorder bg-[#e2ddd7] p-3 aspect-square mb-3 overflow-hidden transition-all duration-300 group-hover:-translate-y-1 group-hover:border-gold group-hover:shadow-lg">
                 <img
                   src={cat.image}
                   alt={cat.title}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src = ASSETS.fallbackCarpet;
                   }}
@@ -212,12 +237,15 @@ export const HomeClient: React.FC<HomeClientProps> = ({
           >
             <ChevronLeft size={18} />
           </button>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 items-stretch">
+          <div
+            key={`${currentTab}-${featureOffset}`}
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 items-stretch animate-tabSwap"
+          >
             {visibleFeatured.map((product, idx) => (
               <ScrollReveal
                 key={`${currentTab}-${product.id}`}
-                variant="flipTilt"
-                delayMs={idx * 60}
+                variant="reveal"
+                delayMs={idx * 50}
                 className="h-full"
               >
                 <ProductCard product={product} />
@@ -328,12 +356,15 @@ export const HomeClient: React.FC<HomeClientProps> = ({
           >
             <ChevronLeft size={18} />
           </button>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 items-stretch">
+          <div
+            key={`trending-${trendingOffset}`}
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 items-stretch animate-tabSwap"
+          >
             {visibleTrending.map((product, idx) => (
               <ScrollReveal
                 key={product.id}
-                variant="slideLeft"
-                delayMs={idx * 60}
+                variant="reveal"
+                delayMs={idx * 50}
                 className="h-full"
               >
                 <ProductCard product={product} />
@@ -384,13 +415,21 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       {/* 6. Marquee Ticker */}
       <div className="bg-[#eae6e1] border-y border-cardBorder py-2.5 overflow-hidden">
         <div className="marquee-track">
-          {[...Array(3)].flatMap((_, loopIdx) =>
-            [
-              { icon: Truck, text: t('marqueeDelivery') },
-              { icon: RotateCcw, text: t('marqueeTrial') },
-              { icon: Scissors, text: t('marqueeCustom') },
-              { icon: Award, text: t('marqueeWool') },
-            ].map((item, j) => {
+          {[...Array(3)].flatMap((_, loopIdx) => {
+            const marqueeIcons = [Truck, RotateCcw, Scissors, Award];
+            const items =
+              language !== 'HI' && siteMedia.marqueeItems && siteMedia.marqueeItems.length > 0
+                ? siteMedia.marqueeItems.map((txt, idx) => ({
+                    icon: marqueeIcons[idx % marqueeIcons.length],
+                    text: txt,
+                  }))
+                : [
+                    { icon: Truck, text: t('marqueeDelivery') },
+                    { icon: RotateCcw, text: t('marqueeTrial') },
+                    { icon: Scissors, text: t('marqueeCustom') },
+                    { icon: Award, text: t('marqueeWool') },
+                  ];
+            return items.map((item, j) => {
               const Icon = item.icon;
               return (
                 <div
@@ -401,8 +440,8 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                   <span>{item.text}</span>
                 </div>
               );
-            })
-          )}
+            });
+          })}
         </div>
       </div>
 
@@ -410,60 +449,60 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <section className="max-w-site mx-auto px-4 sm:px-6 py-7 sm:py-8 md:py-10">
         <ScrollReveal variant="pop" className="text-center max-w-[640px] mx-auto mb-6">
           <p className="text-xs font-semibold tracking-[1.5px] uppercase text-accent mb-1.5">
-            {t('whyChooseUs')}
+            {language === 'HI' ? t('whyChooseUs') : siteMedia.whyChooseUsSection?.eyebrow || t('whyChooseUs')}
           </p>
           <h2 className="text-2xl sm:text-3xl md:text-[34px] font-bold text-brandText mb-2">
-            {t('exploreFeatures')}
+            {language === 'HI' ? t('exploreFeatures') : siteMedia.whyChooseUsSection?.title || t('exploreFeatures')}
           </h2>
           <p className="text-sm text-brandMuted">
-            {t('exploreFeaturesSub')}
+            {language === 'HI'
+              ? t('exploreFeaturesSub')
+              : siteMedia.whyChooseUsSection?.subtitle || t('exploreFeaturesSub')}
           </p>
         </ScrollReveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {[
-            {
-              icon: <ShieldCheck size={22} />,
-              title: t('featSecureTitle'),
-              desc: t('featSecureDesc'),
-            },
-            {
-              icon: <Headphones size={22} />,
-              title: t('featSupportTitle'),
-              desc: t('featSupportDesc'),
-            },
-            {
-              icon: <Truck size={22} />,
-              title: t('featShippingTitle'),
-              desc: t('featShippingDesc'),
-            },
-            {
-              icon: <RotateCcw size={22} />,
-              title: t('featTrialTitle'),
-              desc: t('featTrialDesc'),
-            },
-          ].map((feat, idx) => (
-            <ScrollReveal
-              key={feat.title}
-              variant={idx === 0 ? 'slideRight' : idx === 3 ? 'slideLeft' : 'slideUp'}
-              delayMs={idx * 85}
-            >
-              <div className="group bg-cardBg border border-cardBorder p-5 rounded h-full transition-all duration-300 hover:border-gold/60 hover:shadow-md">
-              <div className="w-[46px] h-[46px] bg-accent text-white flex items-center justify-center rounded mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
-                {feat.icon}
-              </div>
-              <h3 className="text-base font-bold mb-2">{feat.title}</h3>
-              <p className="text-[13px] text-brandMuted">{feat.desc}</p>
-              </div>
-            </ScrollReveal>
-          ))}
+          {(() => {
+            const featureIcons = [
+              <ShieldCheck key="s" size={22} />,
+              <Headphones key="h" size={22} />,
+              <Truck key="t" size={22} />,
+              <RotateCcw key="r" size={22} />,
+            ];
+            const cmsItems =
+              language !== 'HI' &&
+              siteMedia.whyChooseUsSection?.items &&
+              siteMedia.whyChooseUsSection.items.length > 0
+                ? siteMedia.whyChooseUsSection.items
+                : [
+                    { title: t('featSecureTitle'), desc: t('featSecureDesc') },
+                    { title: t('featSupportTitle'), desc: t('featSupportDesc') },
+                    { title: t('featShippingTitle'), desc: t('featShippingDesc') },
+                    { title: t('featTrialTitle'), desc: t('featTrialDesc') },
+                  ];
+            return cmsItems.map((feat, idx) => (
+              <ScrollReveal
+                key={`${feat.title}-${idx}`}
+                variant="slideUp"
+                delayMs={idx * 75}
+              >
+                <div className="group bg-cardBg border border-cardBorder p-5 rounded h-full transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-lg">
+                  <div className="w-[46px] h-[46px] bg-accent text-white flex items-center justify-center rounded mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                    {featureIcons[idx % featureIcons.length]}
+                  </div>
+                  <h3 className="text-base font-bold mb-2">{feat.title}</h3>
+                  <p className="text-[13px] text-brandMuted">{feat.desc}</p>
+                </div>
+              </ScrollReveal>
+            ));
+          })()}
         </div>
       </section>
 
       <div className="fringe-divider" />
 
       {/* 8. Limited Time Offer Split */}
-      <section className="grid grid-cols-1 md:grid-cols-2 md:min-h-[clamp(360px,calc(100svh-165px),520px)] overflow-hidden">
+      <section className="grid grid-cols-1 md:grid-cols-2 md:h-[clamp(380px,calc(100svh-165px),520px)] overflow-hidden">
         <div className="bg-geometric-pattern flex items-center justify-center px-4 sm:px-6 py-7 sm:py-8 md:px-8 lg:px-10 text-center min-h-0">
           <ScrollReveal variant="slideRight" className="max-w-[480px] flex flex-col items-center">
             <p className="text-xs sm:text-sm font-semibold text-accent mb-1.5">{siteMedia.offer.eyebrow}</p>
@@ -490,24 +529,29 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                 </ScrollReveal>
               ))}
             </div>
-            <Link href="/collections/living-room-rugs" className="btn-primary py-2.5 px-6">
-              {t('exploreNow')}
+            <Link
+              href={siteMedia.offer.ctaLink || '/collections/living-room-rugs'}
+              className="btn-primary py-2.5 px-6"
+            >
+              {language === 'HI' ? t('exploreNow') : siteMedia.offer.ctaLabel || t('exploreNow')}
             </Link>
           </ScrollReveal>
         </div>
         <ScrollReveal
           variant="loomUnroll"
-          delayMs={120}
-          className="relative h-[240px] sm:h-[300px] md:h-auto md:min-h-full overflow-hidden"
+          delayMs={100}
+          className="relative h-[240px] sm:h-[300px] md:h-full overflow-hidden"
         >
-          <img
-            src={siteMedia.offer.image}
-            alt="Living Room Carpets Offer"
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = ASSETS.fallbackCarpet;
-            }}
-          />
+          <ParallaxFrame strength={16} className="w-full h-full">
+            <img
+              src={siteMedia.offer.image}
+              alt="Living Room Carpets Offer"
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = ASSETS.fallbackCarpet;
+              }}
+            />
+          </ParallaxFrame>
         </ScrollReveal>
       </section>
 
@@ -569,45 +613,49 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       {/* 9B. Tailored Studios: Custom Rugs Atelier & Size Recommender */}
       <section className="max-w-site mx-auto px-4 sm:px-6 pt-2 pb-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-          <div className="bg-headerBg text-white rounded-[4px] p-5 sm:p-7 flex flex-col justify-between gap-4">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-gold font-bold">
-                <Scissors size={13} /> {t('customAtelierBadge')}
-              </span>
-              <h3 className="text-2xl font-bold text-white">
-                {t('customAtelierTitle')}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#E9DCC5] leading-relaxed">
-                {t('customAtelierDesc')}
-              </p>
+          <ScrollReveal variant="slideRight" delayMs={0} className="h-full">
+            <div className="group bg-headerBg text-white rounded-[4px] p-5 sm:p-7 flex flex-col justify-between gap-4 h-full transition-shadow duration-300 hover:shadow-xl">
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-gold font-bold">
+                  <Scissors size={13} /> {t('customAtelierBadge')}
+                </span>
+                <h3 className="text-2xl font-bold text-white">
+                  {t('customAtelierTitle')}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#E9DCC5] leading-relaxed">
+                  {t('customAtelierDesc')}
+                </p>
+              </div>
+              <Link
+                href="/pages/custom-rugs"
+                className="self-start btn-primary bg-gold border-gold text-headerBg hover:bg-[#d89c45] hover:border-[#d89c45] text-xs px-5 py-2.5"
+              >
+                {t('designCustomRug')} <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
             </div>
-            <Link
-              href="/pages/custom-rugs"
-              className="self-start btn-primary bg-gold border-gold text-headerBg hover:bg-[#d89c45] hover:border-[#d89c45] text-xs px-5 py-2.5"
-            >
-              {t('designCustomRug')} <ArrowRight size={13} />
-            </Link>
-          </div>
+          </ScrollReveal>
 
-          <div className="bg-cardBg border border-cardBorder rounded-[4px] p-5 sm:p-7 flex flex-col justify-between gap-4">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-accent font-bold">
-                <Ruler size={13} /> {t('sizeStudioBadge')}
-              </span>
-              <h3 className="text-2xl font-bold text-brandText">
-                {t('sizeStudioTitle')}
-              </h3>
-              <p className="text-xs sm:text-sm text-brandMuted leading-relaxed">
-                {t('sizeStudioDesc')}
-              </p>
+          <ScrollReveal variant="slideLeft" delayMs={90} className="h-full">
+            <div className="group bg-cardBg border border-cardBorder rounded-[4px] p-5 sm:p-7 flex flex-col justify-between gap-4 h-full transition-all duration-300 hover:border-gold/60 hover:shadow-lg">
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-accent font-bold">
+                  <Ruler size={13} /> {t('sizeStudioBadge')}
+                </span>
+                <h3 className="text-2xl font-bold text-brandText">
+                  {t('sizeStudioTitle')}
+                </h3>
+                <p className="text-xs sm:text-sm text-brandMuted leading-relaxed">
+                  {t('sizeStudioDesc')}
+                </p>
+              </div>
+              <Link
+                href="/pages/size-guide"
+                className="self-start btn-outline bg-white text-xs px-5 py-2.5"
+              >
+                {t('openSizeGuide')} <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
             </div>
-            <Link
-              href="/pages/size-guide"
-              className="self-start btn-outline bg-white text-xs px-5 py-2.5"
-            >
-              {t('openSizeGuide')} <ArrowRight size={13} />
-            </Link>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -627,8 +675,8 @@ export const HomeClient: React.FC<HomeClientProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {blogs.slice(0, blogsCfg.maxCount || 4).map((post, idx) => (
-            <ScrollReveal key={post.id} variant="cascadeSkew" delayMs={idx * 95} className="h-full">
-              <article className="bg-white border border-cardBorder flex flex-col h-full">
+            <ScrollReveal key={post.id} variant="reveal" delayMs={idx * 75} className="h-full">
+              <article className="group bg-white border border-cardBorder flex flex-col h-full transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-lg">
               <Link
                 href={`/blogs/news/${post.slug}`}
                 className="relative aspect-[4/3] overflow-hidden block"

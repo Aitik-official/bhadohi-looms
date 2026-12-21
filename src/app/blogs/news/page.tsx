@@ -16,7 +16,7 @@ export default async function BlogListPage() {
   let posts: BlogPost[] = BLOG_POSTS;
   try {
     await connectDB();
-    const dbPosts = await BlogPostModel.find().lean();
+    const dbPosts = await BlogPostModel.find().sort({ createdAt: -1 }).lean();
     if (dbPosts.length > 0) posts = JSON.parse(JSON.stringify(dbPosts));
   } catch {
     // fallback

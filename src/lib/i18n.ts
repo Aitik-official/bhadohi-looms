@@ -293,7 +293,13 @@ export const TRANSLATIONS = {
 
 export type TranslationKey = keyof typeof TRANSLATIONS.EN;
 
-export function translate(langCode: string, key: TranslationKey): string {
+export function translate(
+  langCode: string,
+  key: TranslationKey,
+  customTranslations?: Record<string, Record<string, string>>
+): string {
+  const customVal = customTranslations?.[langCode]?.[key];
+  if (typeof customVal === 'string' && customVal.trim()) return customVal;
   const dict = TRANSLATIONS[langCode as keyof typeof TRANSLATIONS] || TRANSLATIONS.EN;
   return dict[key] || TRANSLATIONS.EN[key];
 }

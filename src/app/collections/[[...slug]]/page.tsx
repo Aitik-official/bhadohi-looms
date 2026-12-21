@@ -16,14 +16,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const resolved = await params;
   const slug = resolved.slug?.[0] || 'all';
-  let cat = CATEGORIES.find((c) => c.slug === slug);
-  if (!cat && slug !== 'all') {
+  let cat: Pick<CategoryItem, 'title' | 'slug'> | undefined;
+  if (slug !== 'all') {
     try {
       await connectDB();
       const dbCat = await CategoryModel.findOne({ slug }).select('title slug').lean<CategoryItem | null>();
       if (dbCat) cat = dbCat;
     } catch {
       // fallback to static
+    }
+    if (!cat) {
+      cat = CATEGORIES.find((c) => c.slug === slug);
     }
   }
   const title = cat ? `${cat.title} Collection | Bhadohi Looms` : 'All Carpets & Rugs | Bhadohi Looms';

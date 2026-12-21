@@ -14,3 +14,13 @@ export function asTrimmedString(value: unknown, maxLen = 500): string | null {
   if (!trimmed || trimmed.length > maxLen) return null;
   return trimmed;
 }
+
+export function normalizePhone(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 30) return null;
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15) return null;
+  if (!/^[+\d\s().-]+$/.test(trimmed)) return null;
+  return trimmed;
+}

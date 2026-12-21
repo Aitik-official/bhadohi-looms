@@ -259,6 +259,11 @@ export async function POST(req: NextRequest) {
             ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
             : undefined,
         inStock: String(row.inStock ?? 'true').toLowerCase() !== 'false',
+        ...(row.stockQty !== undefined && row.stockQty !== '' && Number.isFinite(Number(row.stockQty))
+          ? { stockQty: Math.max(0, Math.floor(Number(row.stockQty))) }
+          : { stockQty: 25 }),
+        isFeatured: ['true', '1', 'yes'].includes(String(row.isFeatured || '').trim().toLowerCase()),
+        isTrending: ['true', '1', 'yes'].includes(String(row.isTrending || '').trim().toLowerCase()),
         colors,
         image,
         flatLayImage,

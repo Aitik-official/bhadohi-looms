@@ -73,6 +73,8 @@ const EMPTY_PRODUCT: ProductItem = {
   room: 'Living Room',
   price: 20400,
   inStock: true,
+  stockQty: 15,
+  lowStockThreshold: 3,
   colors: ['Brown', 'Beige'],
   rating: 5,
   reviewCount: 0,
@@ -110,6 +112,8 @@ export function ProductEditorModal({
           tags: product.tags || [],
           highlights: product.highlights || ['Customized', 'Easy Maintenance', 'Free Delivery'],
           sizes: product.sizes || [],
+          stockQty: product.stockQty ?? 15,
+          lowStockThreshold: product.lowStockThreshold ?? 3,
         }
       : { ...EMPTY_PRODUCT }
   );
@@ -171,6 +175,12 @@ export function ProductEditorModal({
       const mergedCategorySlugs = Array.from(
         new Set([form.categorySlug, ...(form.categorySlugs || [])].filter(Boolean))
       );
+      const primaryImage = (form.image || '').trim();
+      const flatImage = (form.flatLayImage || primaryImage).trim();
+      const macroImg = (form.macroImage || primaryImage).trim();
+      const mergedGallery = Array.from(
+        new Set([primaryImage, flatImage, macroImg, ...(form.gallery || [])].filter(Boolean))
+      );
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -182,27 +192,30 @@ export function ProductEditorModal({
           categorySlugs: mergedCategorySlugs,
           tags: form.tags || [],
           price: Number(form.price),
-          compareAtPrice: form.compareAtPrice ? Number(form.compareAtPrice) : undefined,
-          discountPercent: discountPct || undefined,
+          compareAtPrice: form.compareAtPrice ? Number(form.compareAtPrice) : null,
+          discountPercent: discountPct > 0 ? discountPct : null,
           material: form.material || 'Wool',
           weave: form.weave || 'Hand-Tufted',
           room: form.room || 'Living Room',
-          psft: form.psft || undefined,
-          texture: form.texture || undefined,
-          pileThickness: form.pileThickness || undefined,
-          careInstructions: form.careInstructions || undefined,
-          shippingDetails: form.shippingDetails || undefined,
-          additionalInfo: form.additionalInfo || undefined,
+          psft: form.psft || '',
+          texture: form.texture || '',
+          pileThickness: form.pileThickness || '',
+          careInstructions: form.careInstructions || '',
+          shippingDetails: form.shippingDetails || '',
+          additionalInfo: form.additionalInfo || '',
           highlights: form.highlights || [],
           size: form.size || '4×6 ft',
           sizes: (form.sizes || []).filter((s) => s.label && Number(s.price) > 0),
           colors: form.colors,
           inStock: form.inStock,
+          stockQty: Math.max(0, Math.round(Number(form.stockQty ?? 15))),
+          lowStockThreshold: Math.max(0, Math.round(Number(form.lowStockThreshold ?? 3))),
           isFeatured: Boolean(form.isFeatured),
           isTrending: Boolean(form.isTrending),
-          image: form.image || undefined,
-          flatLayImage: form.flatLayImage || form.image || undefined,
-          macroImage: form.macroImage || form.image || undefined,
+          ...(primaryImage ? { image: primaryImage } : {}),
+          ...(flatImage ? { flatLayImage: flatImage } : {}),
+          ...(macroImg ? { macroImage: macroImg } : {}),
+          ...(mergedGallery.length > 0 ? { gallery: mergedGallery } : {}),
           description: isEdit ? form.description : form.description[0] || '',
         }),
       });
@@ -421,6 +434,35 @@ export function ProductEditorModal({
                   Shoppers save {discountPct}%
                 </span>
               )}
+            </div>
+            <div>
+              <label className="block text-[13px] font-semibold text-brandText mb-1.5">
+                Stock Quantity
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={form.stockQty ?? 15}
+                onChange={(e) => {
+                  const qty = Math.max(0, Number(e.target.value) || 0);
+                  setForm({ ...form, stockQty: qty, inStock: qty > 0 ? form.inStock : false });
+                }}
+                className="w-full p-2.5 border border-frameBorder text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-[13px] font-semibold text-brandText mb-1.5">
+                Low Stock Alert Threshold
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={form.lowStockThreshold ?? 3}
+                onChange={(e) =>
+                  setForm({ ...form, lowStockThreshold: Math.max(0, Number(e.target.value) || 0) })
+                }
+                className="w-full p-2.5 border border-frameBorder text-sm"
+              />
             </div>
           </div>
 

@@ -35,6 +35,8 @@ const ProductSchema = new Schema(
     compareAtPrice: { type: Number },
     discountPercent: { type: Number },
     inStock: { type: Boolean, default: true },
+    stockQty: { type: Number, default: 25, min: 0 },
+    lowStockThreshold: { type: Number, default: 3, min: 0 },
     colors: [{ type: String }],
     rating: { type: Number, default: 5 },
     reviewCount: { type: Number, default: 0 },

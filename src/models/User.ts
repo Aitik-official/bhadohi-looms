@@ -42,6 +42,8 @@ const UserSchema = new Schema(
     passwordHash: { type: String, required: true },
     addresses: { type: [AddressSchema], default: [] },
     wishlist: { type: [String], default: [] },
+    isDisabled: { type: Boolean, default: false },
+    adminNote: { type: String, default: '', trim: true },
   },
   { timestamps: true }
 );

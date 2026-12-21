@@ -10,6 +10,7 @@ export const revalidate = 60;
 
 export default async function AboutPage() {
   let heroImage = DEFAULT_SITE_MEDIA.hero.image;
+  let aboutCfg = DEFAULT_SITE_MEDIA.aboutPage!;
   let productCount = 18;
   let categoryCount = 6;
 
@@ -21,6 +22,7 @@ export default async function AboutPage() {
       CategoryModel.countDocuments(),
     ]);
     if (media?.hero?.image) heroImage = media.hero.image;
+    if (media?.aboutPage) aboutCfg = { ...aboutCfg, ...media.aboutPage };
     if (dbProds > 0) productCount = dbProds;
     if (dbCats > 0) categoryCount = dbCats;
   } catch {
@@ -58,10 +60,10 @@ export default async function AboutPage() {
       <div className="bg-geometric-pattern py-5 md:py-7 text-center">
         <div className="max-w-site mx-auto px-6">
           <p className="text-[11px] font-bold uppercase tracking-[1.8px] text-accent mb-1">
-            Crafted in India&apos;s Carpet Capital
+            {aboutCfg.eyebrow || "Crafted in India's Carpet Capital"}
           </p>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-brandText">
-            About Bhadohi Looms
+            {aboutCfg.title || 'About Bhadohi Looms'}
           </h1>
         </div>
       </div>
@@ -75,17 +77,13 @@ export default async function AboutPage() {
               Our Heritage
             </p>
             <h2 className="text-2xl sm:text-3xl md:text-[38px] font-bold leading-tight text-brandText">
-              Elegance Underfoot, Woven Across Generations
+              {aboutCfg.heading || 'Elegance Underfoot, Woven Across Generations'}
             </h2>
             <p className="text-sm sm:text-[15px] text-brandMuted leading-relaxed">
-              Rooted in Bhadohi — India&apos;s historic heartland of hand-knotted weaving — Bhadohi
-              Looms brings museum-grade heirloom carpets and contemporary woven textures straight
-              from artisan looms into modern homes.
+              {aboutCfg.body1}
             </p>
             <p className="text-sm sm:text-[15px] text-brandMuted leading-relaxed">
-              Every piece is inspected for knot density, natural fiber integrity, and true color
-              harmony, giving your living room, bedroom, or study enduring warmth, acoustics, and
-              tactile luxury.
+              {aboutCfg.body2}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link href="/collections/all" className="btn-primary py-2.5 px-6 text-xs sm:text-sm">
@@ -105,7 +103,7 @@ export default async function AboutPage() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute bottom-3 left-3 bg-brandText/80 backdrop-blur-sm text-white px-3 py-1.5 text-[11px] font-semibold tracking-wide">
-                Bhadohi Atelier &bull; Hand-Knotted &amp; Hand-Tufted
+                {aboutCfg.imageBadge || 'Bhadohi Atelier • Hand-Knotted & Hand-Tufted'}
               </div>
             </div>
           </div>
@@ -166,11 +164,11 @@ export default async function AboutPage() {
         <div className="bg-geometric-pattern border border-cardBorder p-6 md:p-8 flex items-center justify-between flex-wrap gap-4">
           <div className="max-w-xl">
             <h3 className="text-xl sm:text-2xl font-bold text-brandText mb-1">
-              Need a Custom Loom Size or Room Pairing Advice?
+              {aboutCfg.ctaTitle || 'Need a Custom Loom Size or Room Pairing Advice?'}
             </h3>
             <p className="text-xs sm:text-sm text-brandMuted">
-              Use our interactive size recommender or connect directly with our Bhadohi weaving
-              team for bespoke dimensions.
+              {aboutCfg.ctaBody ||
+                'Use our interactive size recommender or connect directly with our Bhadohi weaving team for bespoke dimensions.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

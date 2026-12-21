@@ -17,6 +17,7 @@ import {
   Sparkles,
   UtensilsCrossed,
 } from 'lucide-react';
+import { useStore } from '@/context/StoreContext';
 
 type RoomType = 'living' | 'bedroom' | 'dining' | 'hallway' | 'office';
 type UnitMode = 'ft' | 'cm';
@@ -534,6 +535,7 @@ function recommendForRoom(
 }
 
 export const SizeGuideClient: React.FC = () => {
+  const { siteMedia } = useStore();
   const [unit, setUnit] = useState<UnitMode>('ft');
   const [roomType, setRoomType] = useState<RoomType>('living');
   const [setup, setSetup] = useState<string>('front-legs');
@@ -851,9 +853,9 @@ export const SizeGuideClient: React.FC = () => {
               <div className="border-t border-cardBorder pt-3.5 flex items-start gap-2.5 text-xs text-brandMuted">
                 <Sparkles size={15} className="text-gold shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-brandText">Bhadohi Loom Golden Rule:</strong> Always leave
-                  12–24 inches (30–60 cm) of bare floor along room walls—except corridors where 4–6
-                  inches on each side keeps the runner framed cleanly.
+                  <strong className="text-brandText">Bhadohi Loom Golden Rule:</strong>{' '}
+                  {siteMedia.sizeGuideConfig?.goldenRule ||
+                    'Always leave 12–24 inches (30–60 cm) of bare floor along room walls—except corridors where 4–6 inches on each side keeps the runner framed cleanly.'}
                 </p>
               </div>
             </div>

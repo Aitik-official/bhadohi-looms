@@ -1,18 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { connectDB } from '@/lib/mongodb';
 import { OrderModel } from '@/models/Order';
 import { ProductModel } from '@/models/Product';
+import { CouponModel } from '@/models/Coupon';
 import { isAdminRequest, unauthorizedResponse } from '@/lib/adminAuth';
 import { getCustomerIdFromRequest } from '@/lib/customerAuth';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { StoreSettingsModel } from '@/models/StoreSettings';
 import {
+  CommerceConfig,
   CurrencyOption,
+  DEFAULT_COMMERCE_CONFIG,
   DEFAULT_CURRENCIES,
   PRODUCTS,
   ProductItem,
-  RUG_PAD_PRICE,
-  TEXTURE_SWATCH_PRICE,
   buildDefaultSizes,
 } from '@/data/catalog';
 
@@ -71,15 +73,35 @@ export async function POST(req: NextRequest) {
 
     const settingsDoc = await StoreSettingsModel.findOne({ key: 'default' }).lean<{
       currencies?: CurrencyOption[];
+      commerceConfig?: Partial<CommerceConfig>;
     } | null>();
     const configuredCurrencies = settingsDoc?.currencies?.length
       ? settingsDoc.currencies
       : DEFAULT_CURRENCIES;
+    const commerce: CommerceConfig = {
+      ...DEFAULT_COMMERCE_CONFIG,
+      ...(settingsDoc?.commerceConfig || {}),
+    };
+
+    if (paymentMethod === 'cod' && !commerce.codEnabled) {
+      return NextResponse.json({ error: 'Cash on Delivery is currently disabled.' }, { status: 400 });
+    }
+    if (paymentMethod === 'upi' && !commerce.upiEnabled) {
+      return NextResponse.json({ error: 'UPI payments are currently disabled.' }, { status: 400 });
+    }
+    if (paymentMethod === 'card' && !commerce.cardEnabled) {
+      return NextResponse.json({ error: 'Card payments are currently disabled.' }, { status: 400 });
+    }
+
     const requestedCurrency = typeof body?.currency === 'string' ? body.currency.trim().toUpperCase() : '';
     const activeCurrency =
       configuredCurrencies.find((c: { code: string }) => c.code === requestedCurrency) ||
       configuredCurrencies[0];
     const currency = activeCurrency.code;
+    const inrRate =
+      configuredCurrencies.find((c: { code: string }) => c.code === 'INR')?.rateFromUsd || 84;
+    const dynamicSwatchUsd = commerce.textureSwatchPriceInr / inrRate;
+    const dynamicPadUsd = commerce.rugPadPriceInr / inrRate;
 
     if (!customerName || !customerEmail || !shippingAddress) {
       return NextResponse.json(
@@ -143,16 +165,29 @@ export async function POST(req: NextRequest) {
           ? item.color.trim()
           : product.colors[0] || 'Brown';
 
-      if (!isSwatch && !product.inStock) {
-        return NextResponse.json(
-          { error: `${product.title} is currently out of stock` },
-          { status: 400 }
-        );
+      if (!isSwatch) {
+        if (!product.inStock) {
+          return NextResponse.json(
+            { error: `${product.title} is currently out of stock` },
+            { status: 400 }
+          );
+        }
+        if (typeof product.stockQty === 'number' && product.stockQty < quantity) {
+          return NextResponse.json(
+            {
+              error:
+                product.stockQty <= 0
+                  ? `${product.title} is currently out of stock`
+                  : `Only ${product.stockQty} unit(s) of ${product.title} available`,
+            },
+            { status: 400 }
+          );
+        }
       }
 
       let unitPrice: number;
       if (isSwatch) {
-        unitPrice = TEXTURE_SWATCH_PRICE;
+        unitPrice = dynamicSwatchUsd;
       } else {
         const sizeVariants =
           product.sizes && product.sizes.length > 0
@@ -170,7 +205,7 @@ export async function POST(req: NextRequest) {
           );
         }
         if (includeRugPad) {
-          unitPrice += RUG_PAD_PRICE;
+          unitPrice += dynamicPadUsd;
         }
       }
 
@@ -190,16 +225,59 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const inrRate =
-      configuredCurrencies.find((c: { code: string }) => c.code === 'INR')?.rateFromUsd || 84;
     let discountAmount = 0;
-    if (promoCode === 'WELCOME10') {
-      discountAmount = Math.round(serverSubtotal * 0.1);
-    } else if (promoCode === 'LOOM500') {
-      discountAmount = Math.min(serverSubtotal, Math.round((500 / inrRate) * activeCurrency.rateFromUsd));
+    let appliedPromoCode = '';
+    if (promoCode) {
+      const couponCount = await CouponModel.countDocuments();
+      if (couponCount === 0) {
+        await CouponModel.insertMany([
+          { code: 'WELCOME10', type: 'percent', value: 10, minSubtotalInr: 0, isActive: true, description: '10% off' },
+          { code: 'LOOM500', type: 'flat_inr', value: 500, minSubtotalInr: 2000, isActive: true, description: 'Flat ₹500 off' },
+        ]).catch(() => {});
+      }
+      const coupon = await CouponModel.findOne({ code: promoCode }).lean<{
+        _id: unknown;
+        code: string;
+        type: 'percent' | 'flat_inr';
+        value: number;
+        minSubtotalInr: number;
+        maxUses?: number | null;
+        usedCount: number;
+        expiresAt?: Date | null;
+        isActive: boolean;
+      } | null>();
+      const subtotalInrEq = (serverSubtotal / activeCurrency.rateFromUsd) * inrRate;
+      const notExpired = !coupon?.expiresAt || new Date(coupon.expiresAt).getTime() > Date.now();
+      const underUses = !coupon?.maxUses || coupon.usedCount < coupon.maxUses;
+      if (
+        coupon &&
+        coupon.isActive &&
+        notExpired &&
+        underUses &&
+        subtotalInrEq >= (coupon.minSubtotalInr || 0)
+      ) {
+        appliedPromoCode = coupon.code;
+        discountAmount =
+          coupon.type === 'percent'
+            ? Math.round((serverSubtotal * coupon.value) / 100)
+            : Math.min(serverSubtotal, Math.round((coupon.value / inrRate) * activeCurrency.rateFromUsd));
+      }
     }
-    const codFee = paymentMethod === 'cod' ? Math.round((50 / inrRate) * activeCurrency.rateFromUsd) : 0;
-    const finalTotal = Math.max(0, serverSubtotal - discountAmount + codFee);
+
+    const subtotalAfterDiscount = Math.max(0, serverSubtotal - discountAmount);
+    const subtotalAfterDiscountInr = (subtotalAfterDiscount / activeCurrency.rateFromUsd) * inrRate;
+    const shippingFee =
+      commerce.shippingFeeInr > 0 &&
+      (commerce.freeShippingThresholdInr <= 0 || subtotalAfterDiscountInr < commerce.freeShippingThresholdInr)
+        ? Math.round((commerce.shippingFeeInr / inrRate) * activeCurrency.rateFromUsd)
+        : 0;
+    const codFee =
+      paymentMethod === 'cod' && commerce.codFeeInr > 0
+        ? Math.round((commerce.codFeeInr / inrRate) * activeCurrency.rateFromUsd)
+        : 0;
+    const gstRate = Math.max(0, Number(commerce.gstRatePercent) || 0);
+    const taxAmount = gstRate > 0 ? Math.round((subtotalAfterDiscount * gstRate) / 100) : 0;
+    const finalTotal = Math.max(0, subtotalAfterDiscount + shippingFee + codFee + taxAmount);
 
     const order = await OrderModel.create({
       userId,
@@ -208,15 +286,45 @@ export async function POST(req: NextRequest) {
       customerPhone,
       shippingAddress,
       paymentMethod,
-      promoCode: discountAmount > 0 ? promoCode : '',
+      promoCode: appliedPromoCode,
       discountAmount,
+      codFee,
+      gstRate,
+      taxAmount,
       orderNote,
       items: verifiedItems,
       subtotal: finalTotal,
       currency,
     });
+
+    if (appliedPromoCode) {
+      await CouponModel.updateOne({ code: appliedPromoCode }, { $inc: { usedCount: 1 } }).catch(() => {});
+    }
+
+    if (dbCount > 0) {
+      const qtyByProduct = new Map<string, number>();
+      for (const item of rawItems) {
+        const isSwatch = Boolean(item?.isSwatch) || item?.size === '12×12" Swatch';
+        const pid = typeof item?.productId === 'string' ? item.productId.trim() : '';
+        if (!isSwatch && pid) {
+          qtyByProduct.set(pid, (qtyByProduct.get(pid) || 0) + Number(item.quantity || 1));
+        }
+      }
+      for (const [pid, qtyBought] of qtyByProduct.entries()) {
+        const prod = productMap.get(pid);
+        if (prod && typeof prod.stockQty === 'number') {
+          const nextStock = Math.max(0, prod.stockQty - qtyBought);
+          await ProductModel.updateOne(
+            { id: pid },
+            { stockQty: nextStock, ...(nextStock <= 0 ? { inStock: false } : {}) }
+          ).catch(() => {});
+        }
+      }
+      revalidatePath('/', 'layout');
+    }
+
     return NextResponse.json(
-      { ok: true, orderId: String(order._id), total: finalTotal, discountAmount, codFee },
+      { ok: true, orderId: String(order._id), total: finalTotal, discountAmount, codFee, taxAmount },
       { status: 201 }
     );
   } catch (error) {
@@ -233,16 +341,35 @@ export async function PATCH(req: NextRequest) {
   }
   try {
     await connectDB();
-    const { orderId, status } = await req.json();
-    if (typeof orderId !== 'string' || !orderId.trim()) {
+    const body = await req.json();
+    const orderId = typeof body?.orderId === 'string' ? body.orderId.trim() : '';
+    if (!orderId) {
       return NextResponse.json({ error: 'orderId is required' }, { status: 400 });
     }
-    if (typeof status !== 'string' || !VALID_ORDER_STATUSES.has(status)) {
-      return NextResponse.json({ error: 'Invalid order status' }, { status: 400 });
+
+    const updates: Record<string, unknown> = {};
+    if (body?.status !== undefined) {
+      if (typeof body.status !== 'string' || !VALID_ORDER_STATUSES.has(body.status)) {
+        return NextResponse.json({ error: 'Invalid order status' }, { status: 400 });
+      }
+      updates.status = body.status;
     }
+    if (typeof body?.courierName === 'string') updates.courierName = body.courierName.trim().slice(0, 120);
+    if (typeof body?.trackingNumber === 'string') updates.trackingNumber = body.trackingNumber.trim().slice(0, 120);
+    if (typeof body?.trackingUrl === 'string') updates.trackingUrl = body.trackingUrl.trim().slice(0, 400);
+    if (typeof body?.adminNote === 'string') updates.adminNote = body.adminNote.trim().slice(0, 1000);
+    if (body?.refundStatus === 'none' || body?.refundStatus === 'requested' || body?.refundStatus === 'refunded') {
+      updates.refundStatus = body.refundStatus;
+    }
+    if (typeof body?.refundNote === 'string') updates.refundNote = body.refundNote.trim().slice(0, 500);
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: 'No order updates provided' }, { status: 400 });
+    }
+
     const updated = await OrderModel.findByIdAndUpdate(
       orderId,
-      { status },
+      updates,
       { new: true }
     ).lean();
     if (!updated) {

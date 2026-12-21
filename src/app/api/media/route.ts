@@ -44,11 +44,54 @@ export async function GET() {
         blogsSection: doc.blogsSection?.title
           ? doc.blogsSection
           : DEFAULT_SITE_MEDIA.blogsSection,
-        offer: doc.offer || DEFAULT_SITE_MEDIA.offer,
+        offer: {
+          ...DEFAULT_SITE_MEDIA.offer,
+          ...(doc.offer || {}),
+        },
         promoBanners:
           doc.promoBanners && doc.promoBanners.length > 0
             ? doc.promoBanners
             : DEFAULT_SITE_MEDIA.promoBanners,
+        branding: { ...DEFAULT_SITE_MEDIA.branding, ...(doc.branding || {}) },
+        heroCtas: { ...DEFAULT_SITE_MEDIA.heroCtas, ...(doc.heroCtas || {}) },
+        whyChooseUsSection: {
+          ...DEFAULT_SITE_MEDIA.whyChooseUsSection,
+          ...(doc.whyChooseUsSection || {}),
+          items:
+            doc.whyChooseUsSection?.items && doc.whyChooseUsSection.items.length > 0
+              ? doc.whyChooseUsSection.items
+              : DEFAULT_SITE_MEDIA.whyChooseUsSection!.items,
+        },
+        marqueeItems:
+          Array.isArray(doc.marqueeItems) && doc.marqueeItems.length > 0
+            ? doc.marqueeItems
+            : DEFAULT_SITE_MEDIA.marqueeItems,
+        quickLinks:
+          Array.isArray(doc.quickLinks) && doc.quickLinks.length > 0
+            ? doc.quickLinks
+            : DEFAULT_SITE_MEDIA.quickLinks,
+        aboutPage: { ...DEFAULT_SITE_MEDIA.aboutPage, ...(doc.aboutPage || {}) },
+        customRugsConfig: {
+          ...DEFAULT_SITE_MEDIA.customRugsConfig,
+          ...(doc.customRugsConfig || {}),
+          fibers:
+            doc.customRugsConfig?.fibers && doc.customRugsConfig.fibers.length > 0
+              ? doc.customRugsConfig.fibers
+              : DEFAULT_SITE_MEDIA.customRugsConfig!.fibers,
+          weaves:
+            doc.customRugsConfig?.weaves && doc.customRugsConfig.weaves.length > 0
+              ? doc.customRugsConfig.weaves
+              : DEFAULT_SITE_MEDIA.customRugsConfig!.weaves,
+        },
+        contactConfig: {
+          ...DEFAULT_SITE_MEDIA.contactConfig,
+          ...(doc.contactConfig || {}),
+          topics:
+            doc.contactConfig?.topics && doc.contactConfig.topics.length > 0
+              ? doc.contactConfig.topics
+              : DEFAULT_SITE_MEDIA.contactConfig!.topics,
+        },
+        sizeGuideConfig: { ...DEFAULT_SITE_MEDIA.sizeGuideConfig, ...(doc.sizeGuideConfig || {}) },
         footer: doc.footer ? { ...DEFAULT_FOOTER, ...doc.footer } : DEFAULT_FOOTER,
       },
     });
@@ -69,20 +112,7 @@ export async function PATCH(req: NextRequest) {
     if (body?.action === 'reset') {
       const resetDoc = await SiteMediaModel.findOneAndUpdate(
         { key: 'default' },
-        {
-          announcementText: DEFAULT_SITE_MEDIA.announcementText,
-          categorySectionTitle: DEFAULT_SITE_MEDIA.categorySectionTitle,
-          categorySectionHighlight: DEFAULT_SITE_MEDIA.categorySectionHighlight,
-          hero: DEFAULT_SITE_MEDIA.hero,
-          heroSlides: DEFAULT_SITE_MEDIA.heroSlides,
-          featuredSection: DEFAULT_SITE_MEDIA.featuredSection,
-          trendingSection: DEFAULT_SITE_MEDIA.trendingSection,
-          testimonialsSection: DEFAULT_SITE_MEDIA.testimonialsSection,
-          blogsSection: DEFAULT_SITE_MEDIA.blogsSection,
-          offer: DEFAULT_SITE_MEDIA.offer,
-          promoBanners: DEFAULT_SITE_MEDIA.promoBanners,
-          footer: DEFAULT_FOOTER,
-        },
+        { ...DEFAULT_SITE_MEDIA },
         { new: true, upsert: true }
       ).lean<SiteMediaData | null>();
       revalidatePath('/', 'layout');
@@ -183,6 +213,9 @@ export async function PATCH(req: NextRequest) {
         title: String(body.offer.title || DEFAULT_SITE_MEDIA.offer.title).trim(),
         subtitle: String(body.offer.subtitle || DEFAULT_SITE_MEDIA.offer.subtitle).trim(),
         image: String(body.offer.image || DEFAULT_SITE_MEDIA.offer.image).trim(),
+        offerEndAt: typeof body.offer.offerEndAt === 'string' ? body.offer.offerEndAt.trim() : '',
+        ctaLabel: String(body.offer.ctaLabel || DEFAULT_SITE_MEDIA.offer.ctaLabel || 'Explore Now').trim(),
+        ctaLink: String(body.offer.ctaLink || DEFAULT_SITE_MEDIA.offer.ctaLink || '/collections/living-room-rugs').trim(),
       };
     }
     if (Array.isArray(body?.promoBanners) && body.promoBanners.length > 0) {
@@ -194,6 +227,39 @@ export async function PATCH(req: NextRequest) {
         image: String(b.image || DEFAULT_SITE_MEDIA.hero.image).trim(),
         ctaLabel: String(b.ctaLabel || 'View Collection').trim(),
       }));
+    }
+    if (body?.branding && typeof body.branding === 'object') {
+      updates.branding = { ...DEFAULT_SITE_MEDIA.branding, ...body.branding };
+    }
+    if (body?.heroCtas && typeof body.heroCtas === 'object') {
+      updates.heroCtas = { ...DEFAULT_SITE_MEDIA.heroCtas, ...body.heroCtas };
+    }
+    if (body?.whyChooseUsSection && typeof body.whyChooseUsSection === 'object') {
+      updates.whyChooseUsSection = { ...DEFAULT_SITE_MEDIA.whyChooseUsSection, ...body.whyChooseUsSection };
+    }
+    if (Array.isArray(body?.marqueeItems)) {
+      updates.marqueeItems = body.marqueeItems.map((s: unknown) => String(s).trim()).filter(Boolean);
+    }
+    if (Array.isArray(body?.quickLinks)) {
+      updates.quickLinks = body.quickLinks
+        .filter((q: unknown) => q && typeof q === 'object')
+        .map((q: Record<string, unknown>) => ({
+          label: String(q.label || '').trim(),
+          href: String(q.href || '/collections/all').trim(),
+        }))
+        .filter((q: { label: string }) => q.label);
+    }
+    if (body?.aboutPage && typeof body.aboutPage === 'object') {
+      updates.aboutPage = { ...DEFAULT_SITE_MEDIA.aboutPage, ...body.aboutPage };
+    }
+    if (body?.customRugsConfig && typeof body.customRugsConfig === 'object') {
+      updates.customRugsConfig = { ...DEFAULT_SITE_MEDIA.customRugsConfig, ...body.customRugsConfig };
+    }
+    if (body?.contactConfig && typeof body.contactConfig === 'object') {
+      updates.contactConfig = { ...DEFAULT_SITE_MEDIA.contactConfig, ...body.contactConfig };
+    }
+    if (body?.sizeGuideConfig && typeof body.sizeGuideConfig === 'object') {
+      updates.sizeGuideConfig = { ...DEFAULT_SITE_MEDIA.sizeGuideConfig, ...body.sizeGuideConfig };
     }
     if (body?.footer && typeof body.footer === 'object') {
       updates.footer = {

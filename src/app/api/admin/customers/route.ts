@@ -14,3 +14,33 @@ export async function GET(req: NextRequest) {
     .lean();
   return NextResponse.json({ customers });
 }
+
+export async function PATCH(req: NextRequest) {
+  if (!isAdminRequest(req)) {
+    return unauthorizedResponse();
+  }
+  try {
+    await connectDB();
+    const body = await req.json();
+    const id = typeof body?.id === 'string' ? body.id.trim() : '';
+    if (!id) {
+      return NextResponse.json({ error: 'Customer id is required' }, { status: 400 });
+    }
+    const updates: Record<string, unknown> = {};
+    if (typeof body?.isDisabled === 'boolean') updates.isDisabled = body.isDisabled;
+    if (typeof body?.adminNote === 'string') updates.adminNote = body.adminNote.trim().slice(0, 1000);
+
+    const updated = await UserModel.findByIdAndUpdate(id, updates, { new: true })
+      .select('-passwordHash')
+      .lean();
+    if (!updated) {
+      return NextResponse.json({ error: 'Customer not found' }, { status: 404 });
+    }
+    return NextResponse.json({ customer: updated });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to update customer' },
+      { status: 500 }
+    );
+  }
+}

@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
 import { CustomSizeModel } from '@/models/CustomSize';
 import { ProductModel } from '@/models/Product';
+import { UserModel } from '@/models/User';
 import { PRODUCTS, ProductItem } from '@/data/catalog';
 import { isAdminRequest, unauthorizedResponse } from '@/lib/adminAuth';
+import { getCustomerIdFromRequest } from '@/lib/customerAuth';
 import { checkRateLimit } from '@/lib/rateLimit';
-import { asTrimmedString, isValidEmail } from '@/lib/validation';
+import { asTrimmedString, isValidEmail, normalizePhone } from '@/lib/validation';
 
 export async function GET(req: NextRequest) {
   if (!isAdminRequest(req)) {
@@ -20,20 +22,42 @@ export async function POST(req: NextRequest) {
   const limited = checkRateLimit(req, 'custom-size', 15, 60_000);
   if (limited) return limited;
 
+  const userId = getCustomerIdFromRequest(req);
+  if (!userId) {
+    return NextResponse.json(
+      { error: 'Please sign in or create an account before submitting a custom rug enquiry.' },
+      { status: 401 }
+    );
+  }
+
   try {
     await connectDB();
+    const activeUser = await UserModel.findById(userId).select('_id isDisabled').lean<{
+      _id: unknown;
+      isDisabled?: boolean;
+    } | null>();
+    if (!activeUser || activeUser.isDisabled) {
+      return NextResponse.json(
+        { error: 'Please sign in with an active account to submit a custom rug enquiry.' },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
 
     const productId = asTrimmedString(body?.productId, 100);
     const customerName = asTrimmedString(body?.customerName, 120);
-    const customerEmail = isValidEmail(body?.customerEmail) ? body.customerEmail.trim() : null;
+    const customerEmail = isValidEmail(body?.customerEmail)
+      ? body.customerEmail.trim().toLowerCase()
+      : null;
+    const customerPhone = normalizePhone(body?.customerPhone);
     const notes = typeof body?.notes === 'string' ? body.notes.trim().slice(0, 1000) : '';
     const widthFt = Number(body?.widthFt);
     const lengthFt = Number(body?.lengthFt);
 
-    if (!productId || !customerName || !customerEmail) {
+    if (!productId || !customerName || !customerEmail || !customerPhone) {
       return NextResponse.json(
-        { error: 'Product, customer name, and valid email are required' },
+        { error: 'Product, customer name, valid email address, and phone number are required' },
         { status: 400 }
       );
     }
@@ -84,6 +108,7 @@ export async function POST(req: NextRequest) {
     }
 
     const created = await CustomSizeModel.create({
+      userId,
       productId,
       productTitle,
       widthFt,
@@ -91,6 +116,7 @@ export async function POST(req: NextRequest) {
       estimatedPrice,
       customerName,
       customerEmail,
+      customerPhone,
       notes,
     });
     return NextResponse.json({ ok: true, id: String(created._id) }, { status: 201 });
@@ -116,16 +142,40 @@ export async function PATCH(req: NextRequest) {
   }
   try {
     await connectDB();
-    const { requestId, status } = await req.json();
-    if (typeof requestId !== 'string' || !requestId.trim()) {
+    const body = await req.json();
+    const requestId = typeof body?.requestId === 'string' ? body.requestId.trim() : '';
+    if (!requestId) {
       return NextResponse.json({ error: 'requestId is required' }, { status: 400 });
     }
-    if (typeof status !== 'string' || !VALID_CUSTOM_SIZE_STATUSES.has(status)) {
-      return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
+    const updates: Record<string, unknown> = {};
+    if (body?.status !== undefined) {
+      if (typeof body.status !== 'string' || !VALID_CUSTOM_SIZE_STATUSES.has(body.status)) {
+        return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
+      }
+      updates.status = body.status;
     }
+    if ('finalPrice' in body) {
+      if (body.finalPrice === null || body.finalPrice === '') {
+        updates.finalPrice = null;
+      } else {
+        const fp = Number(body.finalPrice);
+        if (!Number.isFinite(fp) || fp < 0) {
+          return NextResponse.json({ error: 'Invalid finalPrice' }, { status: 400 });
+        }
+        updates.finalPrice = fp;
+      }
+    }
+    if (typeof body?.leadTime === 'string') updates.leadTime = body.leadTime.trim().slice(0, 120);
+    if (typeof body?.cadUrl === 'string') updates.cadUrl = body.cadUrl.trim().slice(0, 500);
+    if (typeof body?.adminNote === 'string') updates.adminNote = body.adminNote.trim().slice(0, 1000);
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: 'No fields provided for update' }, { status: 400 });
+    }
+
     const updated = await CustomSizeModel.findByIdAndUpdate(
       requestId,
-      { status },
+      updates,
       { new: true }
     ).lean();
     if (!updated) {
@@ -138,4 +188,17 @@ export async function PATCH(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+export async function DELETE(req: NextRequest) {
+  if (!isAdminRequest(req)) {
+    return unauthorizedResponse();
+  }
+  const id = req.nextUrl.searchParams.get('id');
+  if (!id) {
+    return NextResponse.json({ error: 'Custom quote id is required' }, { status: 400 });
+  }
+  await connectDB();
+  await CustomSizeModel.findByIdAndDelete(id);
+  return NextResponse.json({ ok: true });
 }

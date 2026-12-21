@@ -47,6 +47,10 @@ interface CustomerOrder {
   shippingAddress?: string;
   promoCode?: string;
   discountAmount?: number;
+  courierName?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  refundStatus?: string;
   createdAt: string;
   items: OrderItemLine[];
 }
@@ -58,6 +62,12 @@ interface CustomRequestItem {
   widthFt: number;
   lengthFt: number;
   estimatedPrice: number;
+  finalPrice?: number | null;
+  leadTime?: string;
+  cadUrl?: string;
+  adminNote?: string;
+  customerEmail?: string;
+  customerPhone?: string;
   notes?: string;
   status: string;
   createdAt: string;
@@ -65,6 +75,9 @@ interface CustomRequestItem {
 
 interface InquiryItem {
   _id: string;
+  name?: string;
+  email?: string;
+  phone?: string;
   message: string;
   status?: string;
   createdAt: string;
@@ -74,6 +87,7 @@ type AccountTab = 'overview' | 'orders' | 'custom' | 'inquiries' | 'addresses' |
 
 const STATUS_BADGE: Record<string, string> = {
   confirmed: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  weaving: 'bg-amber-50 text-amber-800 border-amber-200',
   processing: 'bg-amber-50 text-amber-800 border-amber-200',
   shipped: 'bg-sky-50 text-sky-800 border-sky-200',
   delivered: 'bg-emerald-100 text-emerald-900 border-emerald-300',
@@ -82,6 +96,8 @@ const STATUS_BADGE: Record<string, string> = {
   'in-review': 'bg-sky-50 text-sky-800 border-sky-200',
   resolved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   quoted: 'bg-sky-50 text-sky-800 border-sky-200',
+  accepted: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  completed: 'bg-emerald-100 text-emerald-900 border-emerald-300',
 };
 
 function formatOrderDate(iso: string): string {
@@ -734,7 +750,7 @@ export default function AccountPage() {
                   </div>
                   {orders.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
-                      {['all', 'confirmed', 'processing', 'shipped', 'delivered'].map((st) => (
+                      {['all', 'confirmed', 'weaving', 'shipped', 'delivered', 'cancelled'].map((st) => (
                         <button
                           key={st}
                           type="button"
@@ -826,8 +842,29 @@ export default function AccountPage() {
                         </div>
 
                         <div className="bg-pageBg/60 px-4 py-2.5 border-t border-cardBorder flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <div className="text-brandMuted truncate min-w-0 max-w-full sm:max-w-md">
-                            {ord.shippingAddress ? `Ship to: ${ord.shippingAddress}` : ''}
+                          <div className="text-brandMuted min-w-0 max-w-full sm:max-w-md space-y-0.5">
+                            {ord.shippingAddress && (
+                              <p className="truncate">Ship to: {ord.shippingAddress}</p>
+                            )}
+                            {ord.trackingNumber && (
+                              <p className="text-accent font-medium">
+                                {ord.courierName ? `${ord.courierName} · ` : ''}
+                                Tracking: <span className="font-mono">{ord.trackingNumber}</span>
+                                {ord.trackingUrl && (
+                                  <>
+                                    {' · '}
+                                    <a
+                                      href={ord.trackingUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="underline font-semibold"
+                                    >
+                                      Courier Link ↗
+                                    </a>
+                                  </>
+                                )}
+                              </p>
+                            )}
                           </div>
                           <div className="flex items-center gap-4">
                             <span className="font-bold text-brandText">
@@ -910,6 +947,43 @@ export default function AccountPage() {
                             {formatPrice(req.estimatedPrice)}
                           </strong>
                         </p>
+                        {(req.customerEmail || req.customerPhone) && (
+                          <p className="text-brandMuted flex flex-wrap gap-x-3 gap-y-0.5 text-[11px]">
+                            {req.customerEmail && <span>Email: {req.customerEmail}</span>}
+                            {req.customerPhone && <span>Phone: {req.customerPhone}</span>}
+                          </p>
+                        )}
+                        {typeof req.finalPrice === 'number' && req.finalPrice > 0 && (
+                          <p className="text-emerald-800 font-semibold">
+                            Confirmed Studio Quote: {formatPrice(req.finalPrice)}
+                            {req.leadTime ? ` · Lead time: ${req.leadTime}` : ''}
+                          </p>
+                        )}
+                        {(!req.finalPrice || req.finalPrice <= 0) && req.leadTime && (
+                          <p className="text-brandText">
+                            Lead Time: <strong>{req.leadTime}</strong>
+                          </p>
+                        )}
+                        {req.cadUrl && (
+                          <p>
+                            <a
+                              href={req.cadUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-accent font-semibold underline"
+                            >
+                              View CAD Artwork / Mock-up ↗
+                            </a>
+                          </p>
+                        )}
+                        {req.adminNote && (
+                          <p className="text-brandText bg-emerald-50/70 border border-emerald-200 p-2 rounded-[2px]">
+                            <strong className="block text-[10px] uppercase text-emerald-800">
+                              Studio Note
+                            </strong>
+                            {req.adminNote}
+                          </p>
+                        )}
                         {req.notes && (
                           <p className="text-brandMuted italic bg-white border border-cardBorder p-2 rounded-[2px]">
                             &ldquo;{req.notes}&rdquo;
@@ -981,6 +1055,20 @@ export default function AccountPage() {
                               {statusLabel}
                             </span>
                           </div>
+                          {(inq.email || inq.phone) && (
+                            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-brandMuted">
+                              {inq.email && (
+                                <span>
+                                  Email: <strong className="text-brandText">{inq.email}</strong>
+                                </span>
+                              )}
+                              {inq.phone && (
+                                <span>
+                                  Phone: <strong className="text-brandText">{inq.phone}</strong>
+                                </span>
+                              )}
+                            </div>
+                          )}
                           <p className="text-brandText whitespace-pre-wrap leading-relaxed bg-white border border-cardBorder p-3 rounded-[2px]">
                             {inq.message}
                           </p>

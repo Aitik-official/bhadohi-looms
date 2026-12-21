@@ -10,7 +10,16 @@ const OrderSchema = new Schema(
     paymentMethod: { type: String, default: 'cod' },
     promoCode: { type: String, default: '' },
     discountAmount: { type: Number, default: 0 },
+    codFee: { type: Number, default: 0 },
+    gstRate: { type: Number, default: 0 },
+    taxAmount: { type: Number, default: 0 },
     orderNote: { type: String, default: '' },
+    courierName: { type: String, default: '' },
+    trackingNumber: { type: String, default: '' },
+    trackingUrl: { type: String, default: '' },
+    adminNote: { type: String, default: '' },
+    refundStatus: { type: String, enum: ['none', 'requested', 'refunded'], default: 'none' },
+    refundNote: { type: String, default: '' },
     items: [
       {
         productId: { type: String, required: true },

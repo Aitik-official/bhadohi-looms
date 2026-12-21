@@ -73,6 +73,9 @@ const SiteMediaSchema = new Schema(
       title: { type: String, default: DEFAULT_SITE_MEDIA.offer.title },
       subtitle: { type: String, default: DEFAULT_SITE_MEDIA.offer.subtitle },
       image: { type: String, default: DEFAULT_SITE_MEDIA.offer.image },
+      offerEndAt: { type: String, default: DEFAULT_SITE_MEDIA.offer.offerEndAt },
+      ctaLabel: { type: String, default: DEFAULT_SITE_MEDIA.offer.ctaLabel },
+      ctaLink: { type: String, default: DEFAULT_SITE_MEDIA.offer.ctaLink },
     },
     promoBanners: {
       type: [
@@ -90,6 +93,15 @@ const SiteMediaSchema = new Schema(
       ],
       default: DEFAULT_SITE_MEDIA.promoBanners,
     },
+    branding: { type: Schema.Types.Mixed, default: DEFAULT_SITE_MEDIA.branding },
+    heroCtas: { type: Schema.Types.Mixed, default: DEFAULT_SITE_MEDIA.heroCtas },
+    whyChooseUsSection: { type: Schema.Types.Mixed, default: DEFAULT_SITE_MEDIA.whyChooseUsSection },
+    marqueeItems: { type: [String], default: DEFAULT_SITE_MEDIA.marqueeItems },
+    quickLinks: { type: Schema.Types.Mixed, default: DEFAULT_SITE_MEDIA.quickLinks },
+    aboutPage: { type: Schema.Types.Mixed, default: DEFAULT_SITE_MEDIA.aboutPage },
+    customRugsConfig: { type: Schema.Types.Mixed, default: DEFAULT_SITE_MEDIA.customRugsConfig },
+    contactConfig: { type: Schema.Types.Mixed, default: DEFAULT_SITE_MEDIA.contactConfig },
+    sizeGuideConfig: { type: Schema.Types.Mixed, default: DEFAULT_SITE_MEDIA.sizeGuideConfig },
     footer: {
       description: { type: String, default: DEFAULT_FOOTER.description },
       phone: { type: String, default: DEFAULT_FOOTER.phone },

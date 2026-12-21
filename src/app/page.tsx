@@ -29,7 +29,7 @@ export default async function HomePage() {
     const [dbCats, dbProds, dbBlogs, dbMedia] = await Promise.all([
       CategoryModel.find().sort({ homeOrder: 1, createdAt: 1 }).lean(),
       ProductModel.find({}, PRODUCT_CARD_PROJECTION).lean(),
-      BlogPostModel.find().lean(),
+      BlogPostModel.find().sort({ createdAt: -1 }).lean(),
       SiteMediaModel.findOne({ key: 'default' }).lean(),
     ]);
     if (dbCats.length > 0) {

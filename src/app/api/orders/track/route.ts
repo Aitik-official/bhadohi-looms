@@ -15,6 +15,13 @@ interface LeanOrderDoc {
   paymentMethod?: string;
   promoCode?: string;
   discountAmount?: number;
+  codFee?: number;
+  gstRate?: number;
+  taxAmount?: number;
+  courierName?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  refundStatus?: string;
   createdAt: string;
   items: {
     productId?: string;
@@ -80,6 +87,13 @@ export async function GET(req: NextRequest) {
         shippingAddress: order.shippingAddress || '',
         promoCode: order.promoCode || '',
         discountAmount: order.discountAmount || 0,
+        codFee: order.codFee || 0,
+        gstRate: order.gstRate || 0,
+        taxAmount: order.taxAmount || 0,
+        courierName: order.courierName || '',
+        trackingNumber: order.trackingNumber || '',
+        trackingUrl: order.trackingUrl || '',
+        refundStatus: order.refundStatus || 'none',
         createdAt: order.createdAt,
         items: order.items,
       },

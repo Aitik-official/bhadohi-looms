@@ -7,6 +7,13 @@ const ReviewSchema = new Schema(
     rating: { type: Number, required: true, min: 1, max: 5 },
     headline: { type: String, default: '', trim: true },
     comment: { type: String, required: true, trim: true },
+    status: {
+      type: String,
+      enum: ['approved', 'pending', 'hidden'],
+      default: 'approved',
+    },
+    adminReply: { type: String, default: '', trim: true },
+    repliedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

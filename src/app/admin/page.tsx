@@ -18,6 +18,17 @@ import {
 import { AdminSidebar, AdminTab } from './components/AdminSidebar';
 import { AdminHeader } from './components/AdminHeader';
 import { TablePagination } from './components/TablePagination';
+import {
+  AdminCoupon,
+  AdminCouponsTab,
+  AdminReview,
+  AdminReviewsTab,
+} from './components/AdminCouponsReviews';
+import {
+  AdminCommerceSettingsCard,
+  AdminExtendedCmsSection,
+  AdminTranslationsCard,
+} from './components/AdminCommerceCms';
 
 const ProductEditorModal = dynamic(
   () => import('./components/ProductEditorModal').then((m) => m.ProductEditorModal),
@@ -28,7 +39,9 @@ import {
   BlogPost,
   CATEGORIES,
   CategoryItem,
+  CommerceConfig,
   CurrencyOption,
+  DEFAULT_COMMERCE_CONFIG,
   DEFAULT_FOOTER,
   DEFAULT_POLICIES,
   DEFAULT_SITE_MEDIA,
@@ -50,6 +63,18 @@ interface OrderRecord {
   customerPhone?: string;
   shippingAddress: string;
   paymentMethod?: string;
+  promoCode?: string;
+  discountAmount?: number;
+  codFee?: number;
+  gstRate?: number;
+  taxAmount?: number;
+  courierName?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  adminNote?: string;
+  refundStatus?: 'none' | 'requested' | 'refunded';
+  refundNote?: string;
+  orderNote?: string;
   subtotal: number;
   currency: string;
   status: string;
@@ -62,18 +87,34 @@ interface CustomerRecord {
   name: string;
   email: string;
   phone?: string;
-  addresses?: unknown[];
+  addresses?: {
+    label?: string;
+    line1?: string;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+    country?: string;
+    isDefault?: boolean;
+  }[];
+  isDisabled?: boolean;
+  adminNote?: string;
   createdAt: string;
 }
 
 interface CustomSizeRecord {
   _id: string;
+  productId?: string;
   productTitle: string;
   widthFt: number;
   lengthFt: number;
   estimatedPrice: number;
+  finalPrice?: number | null;
+  leadTime?: string;
+  cadUrl?: string;
+  adminNote?: string;
   customerName: string;
   customerEmail: string;
+  customerPhone?: string;
   notes: string;
   status?: string;
   createdAt: string;
@@ -83,6 +124,7 @@ interface ContactInquiry {
   _id: string;
   name: string;
   email: string;
+  phone?: string;
   message: string;
   status?: 'pending' | 'in-review' | 'resolved';
   createdAt: string;
@@ -97,6 +139,9 @@ interface SubscriberRecord {
 const VALID_TABS = new Set<AdminTab>([
   'products',
   'orders',
+  'custom',
+  'coupons',
+  'reviews',
   'taxonomy',
   'customers',
   'inquiries',
@@ -112,7 +157,7 @@ function AdminDashboardInner() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const { refreshStoreSettings, formatPrice } = useStore();
+  const { refreshStoreSettings, refreshSiteChrome, formatPrice } = useStore();
   const paramTab = searchParams.get('tab') as AdminTab | null;
   const [tab, setTabState] = useState<AdminTab>(
     paramTab && VALID_TABS.has(paramTab) ? paramTab : 'products'
@@ -186,9 +231,35 @@ function AdminDashboardInner() {
   const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
   const [productSearch, setProductSearch] = useState('');
   const [productCategoryFilter, setProductCategoryFilter] = useState('all');
-  const [productStockFilter, setProductStockFilter] = useState<'all' | 'in' | 'out'>('all');
+  const [productStockFilter, setProductStockFilter] = useState<'all' | 'in' | 'out' | 'low'>('all');
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState('all');
+  const [customSearch, setCustomSearch] = useState('');
+  const [customStatusFilter, setCustomStatusFilter] = useState('all');
+  const [customPage, setCustomPage] = useState(1);
+  const [customPageSize, setCustomPageSize] = useState(10);
+  const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
+  const [reviews, setReviews] = useState<AdminReview[]>([]);
+  const [commerceConfig, setCommerceConfig] = useState<CommerceConfig>(DEFAULT_COMMERCE_CONFIG);
+  const [customTranslations, setCustomTranslations] = useState<Record<string, Record<string, string>>>({});
+  const [customerSearch, setCustomerSearch] = useState('');
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerRecord | null>(null);
+  const [customerAdminNoteDraft, setCustomerAdminNoteDraft] = useState('');
+  const [savingCustomer, setSavingCustomer] = useState(false);
+  const [orderFulfillDraft, setOrderFulfillDraft] = useState({
+    courierName: '',
+    trackingNumber: '',
+    trackingUrl: '',
+    adminNote: '',
+    refundStatus: 'none' as 'none' | 'requested' | 'refunded',
+    refundNote: '',
+  });
+  const [savingOrderFulfill, setSavingOrderFulfill] = useState(false);
+  const [orderFulfillMsg, setOrderFulfillMsg] = useState<string | null>(null);
+  const [customQuoteDrafts, setCustomQuoteDrafts] = useState<
+    Record<string, { finalPriceInr: string; leadTime: string; cadUrl: string; adminNote: string }>
+  >({});
+  const [savingCustomId, setSavingCustomId] = useState<string | null>(null);
   const [currencies, setCurrencies] = useState<CurrencyOption[]>([]);
   const [languages, setLanguages] = useState<LanguageOption[]>([]);
   const [newLangCode, setNewLangCode] = useState('');
@@ -201,6 +272,26 @@ function AdminDashboardInner() {
   const [fxSource, setFxSource] = useState('');
   const [syncingFx, setSyncingFx] = useState(false);
   const [settingsError, setSettingsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedOrder) {
+      setOrderFulfillDraft({
+        courierName: selectedOrder.courierName || '',
+        trackingNumber: selectedOrder.trackingNumber || '',
+        trackingUrl: selectedOrder.trackingUrl || '',
+        adminNote: selectedOrder.adminNote || '',
+        refundStatus: (selectedOrder.refundStatus as 'none' | 'requested' | 'refunded') || 'none',
+        refundNote: selectedOrder.refundNote || '',
+      });
+      setOrderFulfillMsg(null);
+    }
+  }, [selectedOrder]);
+
+  useEffect(() => {
+    if (selectedCustomer) {
+      setCustomerAdminNoteDraft(selectedCustomer.adminNote || '');
+    }
+  }, [selectedCustomer]);
 
   // New Product Form
   const [title, setTitle] = useState('');
@@ -218,16 +309,20 @@ function AdminDashboardInner() {
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
 
   const loadData = async () => {
-    const [pRes, oRes, catRes, sRes, uRes, mRes, bRes, inqRes] = await Promise.all([
-      fetch('/api/admin/products'),
-      fetch('/api/orders'),
-      fetch('/api/admin/categories'),
-      fetch('/api/settings'),
-      fetch('/api/admin/customers'),
-      fetch('/api/media'),
-      fetch('/api/admin/blogs'),
-      fetch('/api/admin/inquiries'),
-    ]);
+    const [pRes, oRes, catRes, sRes, uRes, mRes, bRes, inqRes, csRes, cpnRes, revRes] =
+      await Promise.all([
+        fetch('/api/admin/products'),
+        fetch('/api/orders'),
+        fetch('/api/admin/categories'),
+        fetch('/api/settings'),
+        fetch('/api/admin/customers'),
+        fetch('/api/media'),
+        fetch('/api/admin/blogs'),
+        fetch('/api/admin/inquiries'),
+        fetch('/api/custom-size'),
+        fetch('/api/coupons'),
+        fetch('/api/reviews?all=1'),
+      ]);
     if (pRes.ok) {
       const pData = await pRes.json();
       setProducts(pData.products || []);
@@ -249,6 +344,12 @@ function AdminDashboardInner() {
       setTags(sData.tags || []);
       setFxLastSyncedAt(sData.fxLastSyncedAt || null);
       setFxSource(sData.fxSource || '');
+      if (sData.commerceConfig) {
+        setCommerceConfig({ ...DEFAULT_COMMERCE_CONFIG, ...sData.commerceConfig });
+      }
+      if (sData.customTranslations && typeof sData.customTranslations === 'object') {
+        setCustomTranslations(sData.customTranslations);
+      }
       if (Array.isArray(sData.policies) && sData.policies.length > 0) {
         setPolicies(sData.policies);
       }
@@ -271,6 +372,18 @@ function AdminDashboardInner() {
       const inqData = await inqRes.json();
       setContacts(inqData.contacts || []);
       setSubscribers(inqData.subscribers || []);
+    }
+    if (csRes.ok) {
+      const csData = await csRes.json();
+      setCustomRequests(csData.requests || []);
+    }
+    if (cpnRes.ok) {
+      const cpnData = await cpnRes.json();
+      setCoupons(cpnData.coupons || []);
+    }
+    if (revRes.ok) {
+      const revData = await revRes.json();
+      setReviews(revData.reviews || []);
     }
   };
 
@@ -371,6 +484,16 @@ function AdminDashboardInner() {
     await loadData();
   };
 
+  const updateStockQty = async (prod: ProductItem, nextQty: number) => {
+    const qty = Math.max(0, Math.round(nextQty));
+    await fetch(`/api/admin/products/${prod.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stockQty: qty, inStock: qty > 0 }),
+    });
+    await loadData();
+  };
+
   const updatePrice = async (prod: ProductItem, newPrice: number) => {
     await fetch(`/api/admin/products/${prod.id}`, {
       method: 'PATCH',
@@ -395,13 +518,112 @@ function AdminDashboardInner() {
     await loadData();
   };
 
+  const saveOrderFulfillment = async (orderId: string) => {
+    setSavingOrderFulfill(true);
+    setOrderFulfillMsg(null);
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId,
+          ...orderFulfillDraft,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.order) setSelectedOrder(data.order);
+        setOrderFulfillMsg('Tracking, notes & refund details saved!');
+        await loadData();
+      } else {
+        setOrderFulfillMsg('Failed to save fulfillment details.');
+      }
+    } finally {
+      setSavingOrderFulfill(false);
+    }
+  };
+
   const updateCustomSizeStatus = async (requestId: string, status: string) => {
-    await fetch('/api/custom-size', {
+    const res = await fetch('/api/custom-size', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ requestId, status }),
     });
-    await loadData();
+    if (res.ok) {
+      setCustomRequests((prev) =>
+        prev.map((item) => (item._id === requestId ? { ...item, status } : item))
+      );
+    }
+  };
+
+  const saveCustomQuoteDetails = async (reqItem: CustomSizeRecord) => {
+    const draft = customQuoteDrafts[reqItem._id];
+    if (!draft) return;
+    setSavingCustomId(reqItem._id);
+    try {
+      const inrNum = draft.finalPriceInr.trim() ? Number(draft.finalPriceInr) : null;
+      const finalPriceUsd =
+        inrNum !== null && Number.isFinite(inrNum) && inrNum >= 0
+          ? Number((inrNum / inrRate).toFixed(4))
+          : null;
+      const res = await fetch('/api/custom-size', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestId: reqItem._id,
+          finalPrice: finalPriceUsd,
+          leadTime: draft.leadTime,
+          cadUrl: draft.cadUrl,
+          adminNote: draft.adminNote,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.request) {
+          setCustomRequests((prev) =>
+            prev.map((item) => (item._id === reqItem._id ? { ...item, ...data.request } : item))
+          );
+        }
+      }
+    } finally {
+      setSavingCustomId(null);
+    }
+  };
+
+  const updateCustomerRecord = async (
+    id: string,
+    payload: { isDisabled?: boolean; adminNote?: string }
+  ) => {
+    setSavingCustomer(true);
+    try {
+      const res = await fetch('/api/admin/customers', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, ...payload }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.customer) {
+          setCustomers((prev) =>
+            prev.map((c) => (c._id === id ? { ...c, ...data.customer } : c))
+          );
+          setSelectedCustomer((prev) =>
+            prev && prev._id === id ? { ...prev, ...data.customer } : prev
+          );
+        }
+      }
+    } finally {
+      setSavingCustomer(false);
+    }
+  };
+
+  const deleteCustomSize = async (requestId: string) => {
+    const res = await fetch(`/api/custom-size?id=${encodeURIComponent(requestId)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      setCustomRequests((prev) => prev.filter((item) => item._id !== requestId));
+    }
   };
 
   const mutateSettings = async (payload: Record<string, unknown>) => {
@@ -416,8 +638,14 @@ function AdminDashboardInner() {
       setSettingsError(data.error || 'Failed to update settings');
       return false;
     }
-    setCurrencies(data.currencies || []);
-    setLanguages(data.languages || []);
+    if (Array.isArray(data.currencies)) setCurrencies(data.currencies);
+    if (Array.isArray(data.languages)) setLanguages(data.languages);
+    if (data.commerceConfig) {
+      setCommerceConfig({ ...DEFAULT_COMMERCE_CONFIG, ...data.commerceConfig });
+    }
+    if (data.customTranslations && typeof data.customTranslations === 'object') {
+      setCustomTranslations(data.customTranslations);
+    }
     if ('fxLastSyncedAt' in data) setFxLastSyncedAt(data.fxLastSyncedAt || null);
     if ('fxSource' in data) setFxSource(data.fxSource || '');
     await refreshStoreSettings();
@@ -469,6 +697,12 @@ function AdminDashboardInner() {
     }
     if (productStockFilter === 'in' && !p.inStock) return false;
     if (productStockFilter === 'out' && p.inStock) return false;
+    if (
+      productStockFilter === 'low' &&
+      (!p.inStock || (p.stockQty ?? 15) > (p.lowStockThreshold ?? 3))
+    ) {
+      return false;
+    }
     if (!productSearch.trim()) return true;
     const q = productSearch.toLowerCase();
     return (
@@ -493,6 +727,33 @@ function AdminDashboardInner() {
     );
   });
 
+  const filteredCustomRequests = customRequests.filter((req) => {
+    const currentStatus = (req.status || 'pending').toLowerCase();
+    if (customStatusFilter !== 'all' && currentStatus !== customStatusFilter) return false;
+    if (!customSearch.trim()) return true;
+    const q = customSearch.toLowerCase();
+    return (
+      req.productTitle.toLowerCase().includes(q) ||
+      req.customerName.toLowerCase().includes(q) ||
+      req.customerEmail.toLowerCase().includes(q) ||
+      (req.customerPhone || '').toLowerCase().includes(q) ||
+      (req.notes || '').toLowerCase().includes(q)
+    );
+  });
+
+  const filteredCustomers = customers.filter((cust) => {
+    if (!customerSearch.trim()) return true;
+    const q = customerSearch.toLowerCase();
+    return (
+      cust.name.toLowerCase().includes(q) ||
+      cust.email.toLowerCase().includes(q) ||
+      (cust.phone || '').toLowerCase().includes(q)
+    );
+  });
+
+  const productTitleById = new Map<string, string>(products.map((p) => [p.id, p.title]));
+
+  const inrRate = currencies.find((c) => c.code === 'INR')?.rateFromUsd || 84;
   const inStockCount = products.filter((p) => p.inStock).length;
   const outStockCount = products.length - inStockCount;
   const avgPrice =
@@ -501,7 +762,12 @@ function AdminDashboardInner() {
       : 0;
   const pendingOrdersCount = orders.filter((o) => o.status === 'confirmed').length;
   const shippingOrdersCount = orders.filter((o) => o.status === 'shipped').length;
-  const grossSales = orders.reduce((sum, o) => sum + (o.subtotal || 0), 0);
+  const grossSalesInr = Math.round(
+    orders.reduce((sum, o) => {
+      const ordRate = currencies.find((c) => c.code === o.currency)?.rateFromUsd || inrRate;
+      return sum + ((o.subtotal || 0) / ordRate) * inrRate;
+    }, 0)
+  );
 
   return (
     <div className="admin-shell min-h-screen bg-pageBg text-brandText">
@@ -513,6 +779,9 @@ function AdminDashboardInner() {
           setMobileSidebarOpen={setMobileSidebarOpen}
           productsCount={products.length}
           ordersCount={orders.length}
+          customCount={customRequests.length}
+          couponsCount={coupons.length}
+          reviewsCount={reviews.length}
           customersCount={customers.length}
           inquiriesCount={contacts.length + subscribers.length}
           onLogout={handleLogout}
@@ -544,7 +813,7 @@ function AdminDashboardInner() {
             <div className="bg-white border border-cardBorder p-4 sm:p-5">
               <span className="text-xs font-bold uppercase tracking-wider text-brandMuted">Avg Base Price</span>
               <strong className="block text-2xl sm:text-3xl font-bold mt-1.5 text-brandText">
-                ₹{Math.round(avgPrice * 84).toLocaleString('en-IN')}
+                ₹{Math.round(avgPrice * inrRate).toLocaleString('en-IN')}
               </strong>
             </div>
           </div>
@@ -565,9 +834,9 @@ function AdminDashboardInner() {
               <strong className="block text-2xl sm:text-3xl font-bold mt-1.5 text-brandText">{shippingOrdersCount}</strong>
             </div>
             <div className="bg-white border border-cardBorder p-4 sm:p-5">
-              <span className="text-xs font-bold uppercase tracking-wider text-brandMuted">Gross Sales</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-brandMuted">Gross Sales (INR Eq.)</span>
               <strong className="block text-2xl sm:text-3xl font-bold mt-1.5 text-brandText">
-                ₹{grossSales.toLocaleString('en-IN')}
+                ₹{grossSalesInr.toLocaleString('en-IN')}
               </strong>
             </div>
           </div>
@@ -606,6 +875,102 @@ function AdminDashboardInner() {
                 className="btn-outline py-1.5 px-3 text-xs"
               >
                 Download CSV Template
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const header = [
+                    'id',
+                    'title',
+                    'categorySlug',
+                    'categorySlugs',
+                    'tags',
+                    'price',
+                    'compareAtPrice',
+                    'priceCurrency',
+                    'size',
+                    'sizes',
+                    'psft',
+                    'material',
+                    'weave',
+                    'texture',
+                    'pileThickness',
+                    'room',
+                    'colors',
+                    'inStock',
+                    'stockQty',
+                    'lowStockThreshold',
+                    'vendor',
+                    'image',
+                    'flatLayImage',
+                    'macroImage',
+                    'gallery',
+                    'highlights',
+                    'description',
+                    'careInstructions',
+                    'shippingDetails',
+                    'additionalInfo',
+                  ];
+                  const csvEsc = (v: unknown) => {
+                    const s = String(v ?? '');
+                    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+                  };
+                  const lines = filteredProducts.map((p) => {
+                    const inrPrice = Math.round(p.price * inrRate);
+                    const inrCompare = p.compareAtPrice
+                      ? Math.round(p.compareAtPrice * inrRate)
+                      : '';
+                    const sizeStr = (p.sizes || [])
+                      .map((s) => `${s.label}:${Math.round(s.price * inrRate)}`)
+                      .join('|');
+                    return [
+                      p.id,
+                      p.title,
+                      p.categorySlug,
+                      (p.categorySlugs || [p.categorySlug]).join('|'),
+                      (p.tags || []).join('|'),
+                      inrPrice,
+                      inrCompare,
+                      'INR',
+                      p.size,
+                      sizeStr,
+                      p.psft || '',
+                      p.material || '',
+                      p.weave || '',
+                      p.texture || '',
+                      p.pileThickness || '',
+                      p.room || '',
+                      (p.colors || []).join('|'),
+                      p.inStock ? 'true' : 'false',
+                      p.stockQty ?? 15,
+                      p.lowStockThreshold ?? 3,
+                      p.vendor || 'Bhadohi Looms',
+                      p.image || '',
+                      p.flatLayImage || '',
+                      p.macroImage || '',
+                      (p.gallery || []).join('|'),
+                      (p.highlights || []).join('|'),
+                      Array.isArray(p.description) ? p.description.join('\n') : p.description || '',
+                      p.careInstructions || '',
+                      p.shippingDetails || '',
+                      p.additionalInfo || '',
+                    ]
+                      .map(csvEsc)
+                      .join(',');
+                  });
+                  const blob = new Blob([[header.join(','), ...lines].join('\n')], {
+                    type: 'text/csv;charset=utf-8;',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `bhadohi-looms-catalog-${new Date().toISOString().slice(0, 10)}.csv`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="btn-outline py-1.5 px-3 text-xs"
+              >
+                Export Catalog CSV
               </button>
               <label className="btn-dark py-1.5 px-3 text-xs cursor-pointer">
                 <Upload size={13} /> Bulk Import Excel / CSV
@@ -678,13 +1043,14 @@ function AdminDashboardInner() {
                 <select
                   value={productStockFilter}
                   onChange={(e) => {
-                    setProductStockFilter(e.target.value as 'all' | 'in' | 'out');
+                    setProductStockFilter(e.target.value as 'all' | 'in' | 'out' | 'low');
                     setProdPage(1);
                   }}
                   className="p-1.5 border border-frameBorder text-xs"
                 >
                   <option value="all">All Stock Status</option>
                   <option value="in">In Stock</option>
+                  <option value="low">Low Stock Alerts</option>
                   <option value="out">Out Of Stock</option>
                 </select>
                 {(productSearch || productCategoryFilter !== 'all' || productStockFilter !== 'all') && (
@@ -754,17 +1120,40 @@ function AdminDashboardInner() {
                       </span>
                     </td>
                     <td className="p-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleStock(p)}
-                        className={`px-2.5 py-1 font-semibold rounded-[2px] ${
-                          p.inStock
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-red-100 text-red-800'
-                        }`}
-                      >
-                        {p.inStock ? 'In Stock' : 'Out Of Stock'}
-                      </button>
+                      <div className="flex flex-col items-start gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleStock(p)}
+                          className={`px-2 py-0.5 text-[11px] font-semibold rounded-[2px] ${
+                            p.inStock
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-red-100 text-red-800'
+                          }`}
+                        >
+                          {p.inStock ? 'In Stock' : 'Out Of Stock'}
+                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            aria-label={`Stock count for ${p.title}`}
+                            defaultValue={p.stockQty ?? 15}
+                            onBlur={(e) => {
+                              const nextVal = Math.max(0, Number(e.target.value) || 0);
+                              if (nextVal !== (p.stockQty ?? 15)) {
+                                updateStockQty(p, nextVal);
+                              }
+                            }}
+                            className="w-14 px-1.5 py-0.5 border border-frameBorder text-[11px]"
+                          />
+                          <span className="text-[10px] text-brandMuted">qty</span>
+                        </div>
+                        {p.inStock && (p.stockQty ?? 15) <= (p.lowStockThreshold ?? 3) && (
+                          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded-[2px]">
+                            Low Stock
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="p-3">
                       <div className="flex items-center gap-3">
@@ -1966,44 +2355,254 @@ function AdminDashboardInner() {
       )}
 
       {tab === 'customers' && (
-        <div className="bg-white border border-cardBorder overflow-x-auto">
-          {customers.length === 0 ? (
-            <p className="p-8 text-center text-brandMuted">No registered customers yet.</p>
-          ) : (
-            <table className="w-full min-w-[680px] table-fixed text-left text-xs">
-              <thead className="bg-pageBg border-b border-cardBorder">
-                <tr>
-                  <th className="p-3 w-[24%]">Name</th>
-                  <th className="p-3 w-[30%]">Email</th>
-                  <th className="p-3 w-[18%]">Phone</th>
-                  <th className="p-3 w-[12%]">Addresses</th>
-                  <th className="p-3 w-[16%]">Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {customers
-                  .slice((custPage - 1) * custPageSize, custPage * custPageSize)
-                  .map((cust) => (
-                  <tr key={cust._id} className="border-b border-[#f0ece6]">
-                    <td className="p-3 font-bold">{cust.name}</td>
-                    <td className="p-3">{cust.email}</td>
-                    <td className="p-3 text-brandMuted">{cust.phone || '—'}</td>
-                    <td className="p-3">{cust.addresses?.length || 0}</td>
-                    <td className="p-3 text-brandMuted">
-                      {new Date(cust.createdAt).toLocaleDateString()}
-                    </td>
+        <div className="space-y-4">
+          <div className="bg-white border border-cardBorder p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 border border-frameBorder px-2.5 py-1.5 w-full sm:w-80">
+              <Search size={14} className="text-brandMuted" />
+              <input
+                type="text"
+                placeholder="Search customer by name, email, phone..."
+                value={customerSearch}
+                onChange={(e) => {
+                  setCustomerSearch(e.target.value);
+                  setCustPage(1);
+                }}
+                className="text-xs outline-none flex-1"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const esc = (v: unknown) => {
+                  const s = String(v ?? '');
+                  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+                };
+                const rows = filteredCustomers.map((c) => {
+                  const orderCount = orders.filter(
+                    (o) => o.customerEmail.toLowerCase() === c.email.toLowerCase()
+                  ).length;
+                  return [
+                    c.name,
+                    c.email,
+                    c.phone || '',
+                    c.addresses?.length || 0,
+                    orderCount,
+                    c.isDisabled ? 'Disabled' : 'Active',
+                    new Date(c.createdAt).toISOString().slice(0, 10),
+                  ]
+                    .map(esc)
+                    .join(',');
+                });
+                const csv = ['name,email,phone,addresses,orders,status,joined', ...rows].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `bhadohi-looms-customers-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="btn-outline py-1.5 px-3 text-xs"
+            >
+              Export Customers CSV
+            </button>
+          </div>
+
+          <div className="bg-white border border-cardBorder overflow-x-auto">
+            {filteredCustomers.length === 0 ? (
+              <p className="p-8 text-center text-brandMuted">No matching customers found.</p>
+            ) : (
+              <table className="w-full min-w-[760px] table-fixed text-left text-xs">
+                <thead className="bg-pageBg border-b border-cardBorder">
+                  <tr>
+                    <th className="p-3 w-[20%]">Name</th>
+                    <th className="p-3 w-[26%]">Email</th>
+                    <th className="p-3 w-[14%]">Phone</th>
+                    <th className="p-3 w-[10%]">Orders</th>
+                    <th className="p-3 w-[12%]">Status</th>
+                    <th className="p-3 w-[18%] text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {filteredCustomers
+                    .slice((custPage - 1) * custPageSize, custPage * custPageSize)
+                    .map((cust) => {
+                      const orderCount = orders.filter(
+                        (o) => o.customerEmail.toLowerCase() === cust.email.toLowerCase()
+                      ).length;
+                      return (
+                        <tr key={cust._id} className="border-b border-[#f0ece6]">
+                          <td className="p-3 font-bold">
+                            {cust.name}
+                            <span className="block text-[10px] font-normal text-brandMuted">
+                              Joined {new Date(cust.createdAt).toLocaleDateString()}
+                            </span>
+                          </td>
+                          <td className="p-3 break-all">{cust.email}</td>
+                          <td className="p-3 text-brandMuted">{cust.phone || '—'}</td>
+                          <td className="p-3 font-semibold">{orderCount}</td>
+                          <td className="p-3">
+                            <span
+                              className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-[2px] ${
+                                cust.isDisabled
+                                  ? 'bg-red-100 text-red-800'
+                                  : 'bg-emerald-100 text-emerald-800'
+                              }`}
+                            >
+                              {cust.isDisabled ? 'Disabled' : 'Active'}
+                            </span>
+                          </td>
+                          <td className="p-3 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedCustomer(cust)}
+                                className="btn-outline py-1 px-2 text-[11px]"
+                              >
+                                <Eye size={12} /> Inspect
+                              </button>
+                              <button
+                                type="button"
+                                disabled={savingCustomer}
+                                onClick={() =>
+                                  updateCustomerRecord(cust._id, {
+                                    isDisabled: !cust.isDisabled,
+                                  })
+                                }
+                                className={`py-1 px-2 text-[11px] font-semibold border rounded-[2px] ${
+                                  cust.isDisabled
+                                    ? 'border-emerald-300 text-emerald-800 hover:bg-emerald-50'
+                                    : 'border-red-300 text-red-700 hover:bg-red-50'
+                                }`}
+                              >
+                                {cust.isDisabled ? 'Enable' : 'Disable'}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            )}
+            <TablePagination
+              total={filteredCustomers.length}
+              page={custPage}
+              pageSize={custPageSize}
+              onPageChange={setCustPage}
+              onPageSizeChange={setCustPageSize}
+            />
+          </div>
+
+          {selectedCustomer && (
+            <div
+              className="fixed inset-0 bg-black/50 z-50 flex justify-end"
+              onClick={() => setSelectedCustomer(null)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white w-full max-w-lg h-full overflow-y-auto p-6 shadow-2xl border-l border-cardBorder space-y-5 text-xs"
+              >
+                <div className="flex items-start justify-between border-b border-cardBorder pb-3">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-accent">
+                      Customer Inspector
+                    </span>
+                    <h3 className="text-lg font-bold text-brandText mt-0.5">
+                      {selectedCustomer.name}
+                    </h3>
+                    <p className="text-brandMuted">{selectedCustomer.email}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCustomer(null)}
+                    className="p-1 text-brandMuted hover:text-brandText"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 bg-pageBg border border-cardBorder p-3">
+                  <div>
+                    <span className="block text-[10px] uppercase text-brandMuted">Phone</span>
+                    <strong>{selectedCustomer.phone || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] uppercase text-brandMuted">Account Status</span>
+                    <strong className={selectedCustomer.isDisabled ? 'text-red-700' : 'text-emerald-700'}>
+                      {selectedCustomer.isDisabled ? 'Disabled (Login Blocked)' : 'Active'}
+                    </strong>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 className="font-bold uppercase text-[11px] text-brandMuted mb-2">
+                    Saved Addresses ({selectedCustomer.addresses?.length || 0})
+                  </h4>
+                  {(selectedCustomer.addresses || []).length === 0 ? (
+                    <p className="text-brandMuted">No saved addresses.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {(selectedCustomer.addresses || []).map((addr, idx) => (
+                        <div key={idx} className="border border-cardBorder p-2.5 bg-pageBg/40">
+                          <strong>{addr.label || 'Address'}</strong>
+                          {addr.isDefault && (
+                            <span className="ml-2 text-[10px] text-accent font-bold uppercase">
+                              Default
+                            </span>
+                          )}
+                          <p className="text-brandMuted mt-0.5">
+                            {[addr.line1, addr.city, addr.state, addr.postalCode, addr.country]
+                              .filter(Boolean)
+                              .join(', ')}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h4 className="font-bold uppercase text-[11px] text-brandMuted mb-2">
+                    Admin Internal Note
+                  </h4>
+                  <textarea
+                    rows={3}
+                    value={customerAdminNoteDraft}
+                    onChange={(e) => setCustomerAdminNoteDraft(e.target.value)}
+                    placeholder="VIP trade buyer notes, delivery preferences..."
+                    className="w-full p-2 border border-frameBorder text-xs"
+                  />
+                  <div className="flex items-center justify-between gap-2 mt-2">
+                    <button
+                      type="button"
+                      disabled={savingCustomer}
+                      onClick={() =>
+                        updateCustomerRecord(selectedCustomer._id, {
+                          isDisabled: !selectedCustomer.isDisabled,
+                        })
+                      }
+                      className="btn-outline py-1.5 px-3 text-xs"
+                    >
+                      {selectedCustomer.isDisabled ? 'Re-enable Login' : 'Disable Login'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingCustomer}
+                      onClick={() =>
+                        updateCustomerRecord(selectedCustomer._id, {
+                          adminNote: customerAdminNoteDraft,
+                        })
+                      }
+                      className="btn-primary py-1.5 px-4 text-xs"
+                    >
+                      {savingCustomer ? 'Saving...' : 'Save Note'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
-          <TablePagination
-            total={customers.length}
-            page={custPage}
-            pageSize={custPageSize}
-            onPageChange={setCustPage}
-            onPageSizeChange={setCustPageSize}
-          />
         </div>
       )}
 
@@ -2358,6 +2957,7 @@ function AdminDashboardInner() {
                     setCategories((prev) =>
                       prev.map((item) => (item.id === cat.id ? data.category : item))
                     );
+                    refreshSiteChrome();
                     setMediaMsg(`Updated "${data.category.title}" on homepage.`);
                   }
                 };
@@ -3079,7 +3679,7 @@ function AdminDashboardInner() {
                           <div className="min-w-0">
                             <strong className="block truncate">{prod.title}</strong>
                             <span className="text-[10px] text-brandMuted">
-                              ₹{Math.round(prod.price * 84).toLocaleString('en-IN')}
+                              ₹{Math.round(prod.price * inrRate).toLocaleString('en-IN')}
                             </span>
                           </div>
                         </div>
@@ -3620,6 +4220,23 @@ function AdminDashboardInner() {
             </div>
           </div>
 
+          <AdminExtendedCmsSection
+            siteMedia={siteMedia}
+            setSiteMedia={setSiteMedia}
+            onUploadImage={(file, fieldKey) =>
+              new Promise((resolve) => {
+                let uploaded = '';
+                uploadToCloudinary(
+                  file,
+                  (url) => {
+                    uploaded = url;
+                  },
+                  fieldKey
+                ).then(() => resolve(uploaded || null));
+              })
+            }
+          />
+
           <button
             type="button"
             disabled={savingMedia}
@@ -3632,6 +4249,7 @@ function AdminDashboardInner() {
                 body: JSON.stringify(siteMedia),
               });
               if (res.ok) {
+                await refreshSiteChrome();
                 setMediaMsg('Homepage media saved to MongoDB!');
               }
               setSavingMedia(false);
@@ -4176,6 +4794,21 @@ function AdminDashboardInner() {
               </button>
             </form>
           </div>
+
+          <AdminCommerceSettingsCard
+            commerceConfig={commerceConfig}
+            onSave={async (cfg) =>
+              mutateSettings({ action: 'update_commerce_config', commerceConfig: cfg })
+            }
+          />
+
+          <AdminTranslationsCard
+            languages={languages}
+            customTranslations={customTranslations}
+            onSaveTranslations={async (langCode, map) =>
+              mutateSettings({ action: 'save_translations', langCode, translations: map })
+            }
+          />
         </div>
       )}
 
@@ -4220,7 +4853,20 @@ function AdminDashboardInner() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <strong className="text-sm text-brandText">{c.name}</strong>
-                            <span className="text-accent font-mono">{c.email}</span>
+                            <a
+                              href={`mailto:${c.email}`}
+                              className="text-accent font-mono hover:underline break-all"
+                            >
+                              {c.email}
+                            </a>
+                            {c.phone && (
+                              <a
+                                href={`tel:${c.phone.replace(/\s+/g, '')}`}
+                                className="font-mono text-brandText bg-pageBg border border-cardBorder px-1.5 py-0.5 rounded-[2px] hover:border-accent"
+                              >
+                                {c.phone}
+                              </a>
+                            )}
                             <span className="text-brandMuted text-[11px]">
                               {new Date(c.createdAt).toLocaleString()}
                             </span>
@@ -4331,6 +4977,319 @@ function AdminDashboardInner() {
             </div>
           </div>
         </div>
+      )}
+
+      {tab === 'custom' && (
+        <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-white border border-cardBorder p-4 sm:p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-brandMuted">Total Requests</span>
+              <strong className="block text-2xl sm:text-3xl font-bold mt-1.5 text-brandText">
+                {customRequests.length}
+              </strong>
+            </div>
+            <div className="bg-white border border-cardBorder p-4 sm:p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-brandMuted">Pending Review</span>
+              <strong className="block text-2xl sm:text-3xl font-bold mt-1.5 text-amber-700">
+                {customRequests.filter((r) => (r.status || 'pending') === 'pending').length}
+              </strong>
+            </div>
+            <div className="bg-white border border-cardBorder p-4 sm:p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-brandMuted">Quoted</span>
+              <strong className="block text-2xl sm:text-3xl font-bold mt-1.5 text-sky-700">
+                {customRequests.filter((r) => r.status === 'quoted').length}
+              </strong>
+            </div>
+            <div className="bg-white border border-cardBorder p-4 sm:p-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-brandMuted">Accepted / Done</span>
+              <strong className="block text-2xl sm:text-3xl font-bold mt-1.5 text-emerald-700">
+                {
+                  customRequests.filter(
+                    (r) => r.status === 'accepted' || r.status === 'completed'
+                  ).length
+                }
+              </strong>
+            </div>
+          </div>
+
+          <div className="bg-white border border-cardBorder">
+            <div className="p-4 border-b border-cardBorder flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 border border-frameBorder px-2.5 py-1.5 w-full sm:w-80">
+                <Search size={14} className="text-brandMuted shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Search carpet, customer, email, notes..."
+                  value={customSearch}
+                  onChange={(e) => {
+                    setCustomSearch(e.target.value);
+                    setCustomPage(1);
+                  }}
+                  className="text-xs outline-none flex-1 min-w-0"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Filter custom quotes by status"
+                  value={customStatusFilter}
+                  onChange={(e) => {
+                    setCustomStatusFilter(e.target.value);
+                    setCustomPage(1);
+                  }}
+                  className="p-2 border border-frameBorder text-xs bg-white"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="pending">pending</option>
+                  <option value="quoted">quoted</option>
+                  <option value="accepted">accepted</option>
+                  <option value="completed">completed</option>
+                  <option value="cancelled">cancelled</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={filteredCustomRequests.length === 0}
+                  onClick={() => {
+                    const rows = [
+                      ['ID', 'Product', 'WidthFt', 'LengthFt', 'SqFt', 'EstBaseUSD', 'Customer', 'Email', 'Phone', 'Status', 'Notes', 'Date'],
+                      ...filteredCustomRequests.map((r) => [
+                        r._id,
+                        r.productTitle,
+                        String(r.widthFt),
+                        String(r.lengthFt),
+                        String(Math.round(r.widthFt * r.lengthFt)),
+                        String(r.estimatedPrice),
+                        r.customerName,
+                        r.customerEmail,
+                        r.customerPhone || '',
+                        r.status || 'pending',
+                        r.notes || '',
+                        new Date(r.createdAt).toISOString(),
+                      ]),
+                    ];
+                    const csv = rows
+                      .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                      .join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `bhadohi-looms-custom-quotes-${new Date().toISOString().slice(0, 10)}.csv`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="btn-outline py-2 px-3 text-xs disabled:opacity-40"
+                >
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            {filteredCustomRequests.length === 0 ? (
+              <p className="p-8 text-center text-xs text-brandMuted">
+                No custom size requests found.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#f0ece6]">
+                {filteredCustomRequests
+                  .slice((customPage - 1) * customPageSize, customPage * customPageSize)
+                  .map((req) => {
+                    const status = (req.status || 'pending').toLowerCase();
+                    const badgeClass =
+                      status === 'completed' || status === 'accepted'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : status === 'quoted'
+                        ? 'bg-sky-50 text-sky-800 border-sky-200'
+                        : status === 'cancelled'
+                        ? 'bg-red-50 text-red-800 border-red-200'
+                        : 'bg-amber-50 text-amber-800 border-amber-200';
+                    const sqFt = Math.round(req.widthFt * req.lengthFt);
+                    return (
+                      <div
+                        key={req._id}
+                        className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 text-xs"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <strong className="text-sm text-brandText">{req.productTitle}</strong>
+                            <span
+                              className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border ${badgeClass}`}
+                            >
+                              {status}
+                            </span>
+                            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-pageBg border border-cardBorder text-brandMuted font-semibold">
+                              {req.productId === 'bespoke-custom' ? 'Custom Studio' : 'Product Calc'}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                            <span>
+                              Dimensions:{' '}
+                              <strong className="text-brandText">
+                                {req.widthFt} × {req.lengthFt} ft
+                              </strong>{' '}
+                              <span className="text-brandMuted">({sqFt} sq. ft.)</span>
+                            </span>
+                            <span>
+                              Est. Quote:{' '}
+                              <strong className="text-accent">
+                                {formatPrice(req.estimatedPrice)}
+                              </strong>
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[11px] text-brandMuted">
+                            <strong className="text-brandText">{req.customerName}</strong>
+                            <a
+                              href={`mailto:${req.customerEmail}`}
+                              className="font-mono text-accent break-all hover:underline"
+                            >
+                              {req.customerEmail}
+                            </a>
+                            {req.customerPhone && (
+                              <a
+                                href={`tel:${req.customerPhone.replace(/\s+/g, '')}`}
+                                className="font-mono text-brandText bg-pageBg border border-cardBorder px-1.5 py-0.5 rounded-[2px] hover:border-accent"
+                              >
+                                {req.customerPhone}
+                              </a>
+                            )}
+                            <span>{new Date(req.createdAt).toLocaleString()}</span>
+                          </div>
+
+                          {req.notes && (
+                            <p className="text-brandText bg-pageBg/60 border border-cardBorder p-2.5 rounded-[2px] whitespace-pre-wrap leading-relaxed">
+                              {req.notes}
+                            </p>
+                          )}
+
+                          {(() => {
+                            const draft = customQuoteDrafts[req._id] || {
+                              finalPriceInr:
+                                typeof req.finalPrice === 'number' && req.finalPrice > 0
+                                  ? String(Math.round(req.finalPrice * inrRate))
+                                  : '',
+                              leadTime: req.leadTime || '',
+                              cadUrl: req.cadUrl || '',
+                              adminNote: req.adminNote || '',
+                            };
+                            const setDraft = (patch: Partial<typeof draft>) =>
+                              setCustomQuoteDrafts((prev) => ({
+                                ...prev,
+                                [req._id]: { ...draft, ...patch },
+                              }));
+                            return (
+                              <div className="mt-2 pt-2 border-t border-cardBorder grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-0.5">
+                                    Final Quote (₹ INR)
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    placeholder={String(Math.round(req.estimatedPrice * inrRate))}
+                                    value={draft.finalPriceInr}
+                                    onChange={(e) => setDraft({ finalPriceInr: e.target.value })}
+                                    className="w-full p-1.5 border border-frameBorder bg-white text-xs"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-0.5">
+                                    Lead Time
+                                  </label>
+                                  <input
+                                    type="text"
+                                    placeholder="e.g. 5–6 weeks"
+                                    value={draft.leadTime}
+                                    onChange={(e) => setDraft({ leadTime: e.target.value })}
+                                    className="w-full p-1.5 border border-frameBorder bg-white text-xs"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-0.5">
+                                    CAD / Artwork URL
+                                  </label>
+                                  <input
+                                    type="text"
+                                    placeholder="https://..."
+                                    value={draft.cadUrl}
+                                    onChange={(e) => setDraft({ cadUrl: e.target.value })}
+                                    className="w-full p-1.5 border border-frameBorder bg-white text-xs"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-0.5">
+                                    Studio Note (Shown to Buyer)
+                                  </label>
+                                  <div className="flex gap-1.5">
+                                    <input
+                                      type="text"
+                                      placeholder="Loom note..."
+                                      value={draft.adminNote}
+                                      onChange={(e) => setDraft({ adminNote: e.target.value })}
+                                      className="flex-1 min-w-0 p-1.5 border border-frameBorder bg-white text-xs"
+                                    />
+                                    <button
+                                      type="button"
+                                      disabled={savingCustomId === req._id}
+                                      onClick={() => saveCustomQuoteDetails(req)}
+                                      className="btn-primary py-1 px-2.5 text-[11px] shrink-0"
+                                    >
+                                      {savingCustomId === req._id ? '...' : 'Save'}
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })()}
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <select
+                            aria-label={`Status for custom quote from ${req.customerName}`}
+                            value={status}
+                            onChange={(e) => updateCustomSizeStatus(req._id, e.target.value)}
+                            className="border border-borderColor bg-white px-2.5 py-1.5 text-xs font-medium text-brandText"
+                          >
+                            <option value="pending">pending</option>
+                            <option value="quoted">quoted</option>
+                            <option value="accepted">accepted</option>
+                            <option value="completed">completed</option>
+                            <option value="cancelled">cancelled</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => deleteCustomSize(req._id)}
+                            className="text-brandMuted hover:text-red-700 shrink-0 p-1.5"
+                            title="Delete custom quote"
+                            aria-label="Delete custom quote"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+
+            <TablePagination
+              total={filteredCustomRequests.length}
+              page={customPage}
+              pageSize={customPageSize}
+              onPageChange={setCustomPage}
+              onPageSizeChange={setCustomPageSize}
+            />
+          </div>
+        </div>
+      )}
+
+      {tab === 'coupons' && <AdminCouponsTab coupons={coupons} onReload={loadData} />}
+
+      {tab === 'reviews' && (
+        <AdminReviewsTab
+          reviews={reviews}
+          productTitleById={productTitleById}
+          onReload={loadData}
+        />
       )}
       {(editingProduct || addDrawerOpen) && (
         <ProductEditorModal
@@ -4667,6 +5626,32 @@ function AdminDashboardInner() {
                     {selectedOrder.shippingAddress}
                   </p>
                 </div>
+                {(selectedOrder.promoCode || (selectedOrder.discountAmount ?? 0) > 0) && (
+                  <div className="sm:col-span-2 bg-emerald-50/70 border border-emerald-200 px-3 py-2 rounded-[2px] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span>
+                      Promo Applied:{' '}
+                      <strong className="text-emerald-800">
+                        {selectedOrder.promoCode || 'Discount'}
+                      </strong>
+                    </span>
+                    {(selectedOrder.discountAmount ?? 0) > 0 && (
+                      <strong className="text-emerald-800">
+                        -{selectedOrder.currency}{' '}
+                        {(selectedOrder.discountAmount || 0).toLocaleString('en-IN')}
+                      </strong>
+                    )}
+                  </div>
+                )}
+                {selectedOrder.orderNote && (
+                  <div className="sm:col-span-2 bg-pageBg border border-cardBorder p-2.5 rounded-[2px]">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-brandMuted mb-0.5">
+                      Customer Delivery / Loom Note
+                    </span>
+                    <p className="text-xs text-brandText whitespace-pre-wrap leading-relaxed">
+                      {selectedOrder.orderNote}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -4697,6 +5682,139 @@ function AdminDashboardInner() {
                     </div>
                   </div>
                 ))}
+              </div>
+              {((selectedOrder.codFee ?? 0) > 0 || (selectedOrder.taxAmount ?? 0) > 0) && (
+                <div className="border-t border-cardBorder pt-2 text-xs space-y-1">
+                  {(selectedOrder.codFee ?? 0) > 0 && (
+                    <div className="flex justify-between text-brandMuted">
+                      <span>Cash on Delivery Fee</span>
+                      <span>
+                        +{selectedOrder.currency} {(selectedOrder.codFee || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
+                  {(selectedOrder.taxAmount ?? 0) > 0 && (
+                    <div className="flex justify-between text-brandMuted">
+                      <span>GST ({selectedOrder.gstRate ?? 0}%)</span>
+                      <span>
+                        {selectedOrder.currency} {(selectedOrder.taxAmount || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Tracking, Admin Notes & Refunds */}
+            <div className="border border-cardBorder p-4 flex flex-col gap-3 text-xs">
+              <div className="flex items-center justify-between border-b border-cardBorder pb-2">
+                <h3 className="text-sm font-bold text-brandText">
+                  Shipment Tracking, Studio Note &amp; Refund
+                </h3>
+                <button
+                  type="button"
+                  disabled={savingOrderFulfill}
+                  onClick={() => saveOrderFulfillment(selectedOrder._id)}
+                  className="btn-primary py-1.5 px-3 text-xs"
+                >
+                  {savingOrderFulfill ? 'Saving...' : 'Save Fulfillment'}
+                </button>
+              </div>
+              {orderFulfillMsg && (
+                <p className="bg-pageBg border border-cardBorder px-2.5 py-1.5 text-brandText">
+                  {orderFulfillMsg}
+                </p>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-1">
+                    Courier Partner
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. BlueDart / Delhivery / DHL"
+                    value={orderFulfillDraft.courierName}
+                    onChange={(e) =>
+                      setOrderFulfillDraft({ ...orderFulfillDraft, courierName: e.target.value })
+                    }
+                    className="w-full p-2 border border-frameBorder text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-1">
+                    Tracking / AWB Number
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="AWB123456789"
+                    value={orderFulfillDraft.trackingNumber}
+                    onChange={(e) =>
+                      setOrderFulfillDraft({ ...orderFulfillDraft, trackingNumber: e.target.value })
+                    }
+                    className="w-full p-2 border border-frameBorder text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-1">
+                    Live Tracking URL
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="https://track.carrier.com/..."
+                    value={orderFulfillDraft.trackingUrl}
+                    onChange={(e) =>
+                      setOrderFulfillDraft({ ...orderFulfillDraft, trackingUrl: e.target.value })
+                    }
+                    className="w-full p-2 border border-frameBorder text-xs"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-1">
+                    Studio Dispatch Note (Visible on Order Tracking)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Packed in moisture-sealed roll, dispatched from Bhadohi."
+                    value={orderFulfillDraft.adminNote}
+                    onChange={(e) =>
+                      setOrderFulfillDraft({ ...orderFulfillDraft, adminNote: e.target.value })
+                    }
+                    className="w-full p-2 border border-frameBorder text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-1">
+                    Refund Status
+                  </label>
+                  <select
+                    value={orderFulfillDraft.refundStatus}
+                    onChange={(e) =>
+                      setOrderFulfillDraft({
+                        ...orderFulfillDraft,
+                        refundStatus: e.target.value as 'none' | 'requested' | 'refunded',
+                      })
+                    }
+                    className="w-full p-2 border border-frameBorder bg-white text-xs"
+                  >
+                    <option value="none">None</option>
+                    <option value="requested">Refund Requested</option>
+                    <option value="refunded">Refunded</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-brandMuted mb-1">
+                    Refund Reason / Ref
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Txn ref or reason"
+                    value={orderFulfillDraft.refundNote}
+                    onChange={(e) =>
+                      setOrderFulfillDraft({ ...orderFulfillDraft, refundNote: e.target.value })
+                    }
+                    className="w-full p-2 border border-frameBorder text-xs"
+                  />
+                </div>
               </div>
             </div>
 
@@ -4741,6 +5859,11 @@ function AdminDashboardInner() {
                   {siteMedia.footer?.phone || DEFAULT_FOOTER.phone} &bull;{' '}
                   {siteMedia.footer?.email || DEFAULT_FOOTER.email}
                 </p>
+                {commerceConfig.storeGstin && (
+                  <p className="text-[11px] font-mono text-brandText mt-0.5">
+                    GSTIN: {commerceConfig.storeGstin}
+                  </p>
+                )}
               </div>
               <div className="text-left sm:text-right">
                 <h2 className="text-xl font-bold uppercase tracking-wider text-accent">
@@ -4772,6 +5895,12 @@ function AdminDashboardInner() {
                     {printingOrder.paymentMethod || 'COD'}
                   </strong>
                 </p>
+                {printingOrder.trackingNumber && (
+                  <p>
+                    {printingOrder.courierName || 'Courier'}:{' '}
+                    <strong className="font-mono">{printingOrder.trackingNumber}</strong>
+                  </p>
+                )}
               </div>
             </div>
 
@@ -4806,11 +5935,48 @@ function AdminDashboardInner() {
               </table>
             </div>
 
-            <div className="flex justify-end border-t border-cardBorder pt-4 mb-6">
-              <div className="w-56 text-xs space-y-1">
+            <div className="flex flex-wrap justify-between items-start gap-4 border-t border-cardBorder pt-4 mb-6">
+              <div className="flex-1 min-w-[200px] text-xs text-brandMuted space-y-1">
+                {printingOrder.orderNote && (
+                  <p className="bg-pageBg border border-cardBorder p-2 rounded-[2px] text-brandText">
+                    <strong className="block text-[10px] uppercase tracking-wider text-brandMuted mb-0.5">
+                      Order Note
+                    </strong>
+                    {printingOrder.orderNote}
+                  </p>
+                )}
+              </div>
+              <div className="w-56 text-xs space-y-1 ml-auto">
+                {(printingOrder.discountAmount ?? 0) > 0 && (
+                  <div className="flex justify-between text-emerald-700 font-medium">
+                    <span>
+                      Discount {printingOrder.promoCode ? `(${printingOrder.promoCode})` : ''}
+                    </span>
+                    <span>
+                      -{printingOrder.currency}{' '}
+                      {(printingOrder.discountAmount || 0).toLocaleString()}
+                    </span>
+                  </div>
+                )}
+                {(printingOrder.codFee ?? 0) > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-brandMuted">COD Handling Fee</span>
+                    <span>
+                      {printingOrder.currency} {(printingOrder.codFee || 0).toLocaleString()}
+                    </span>
+                  </div>
+                )}
+                {(printingOrder.taxAmount ?? 0) > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-brandMuted">GST ({printingOrder.gstRate ?? 0}%)</span>
+                    <span>
+                      {printingOrder.currency} {(printingOrder.taxAmount || 0).toLocaleString()}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-brandMuted">Shipping</span>
-                  <span>Free</span>
+                  <span>Included</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold pt-2 border-t border-cardBorder">
                   <span>Grand Total</span>

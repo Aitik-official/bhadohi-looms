@@ -11,7 +11,7 @@ export const revalidate = 60;
 async function loadPosts(): Promise<BlogPost[]> {
   try {
     await connectDB();
-    const dbPosts = await BlogPostModel.find().lean();
+    const dbPosts = await BlogPostModel.find().sort({ createdAt: -1 }).lean();
     if (dbPosts.length > 0) {
       return JSON.parse(JSON.stringify(dbPosts));
     }

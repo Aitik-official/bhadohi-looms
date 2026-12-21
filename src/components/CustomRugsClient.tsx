@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -17,6 +17,7 @@ import { useStore } from '@/context/StoreContext';
 import { ASSETS, PolicyFaqItem } from '@/data/catalog';
 import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 import { FaqAccordion } from '@/components/FaqAccordion';
+import { EnquiryAuthGate } from '@/components/EnquiryAuthGate';
 
 const GALLERY_PIECES = [
   {
@@ -169,7 +170,16 @@ export function CustomRugsClient({
   supportEmail: string;
   supportPhone: string;
 }) {
-  const { formatPrice } = useStore();
+  const { formatPrice, customer, customerLoaded, currencies, siteMedia } = useStore();
+  const inrRate = currencies.find((c) => c.code === 'INR')?.rateFromUsd || 84;
+  const fiberOptions =
+    siteMedia.customRugsConfig?.fibers && siteMedia.customRugsConfig.fibers.length > 0
+      ? siteMedia.customRugsConfig.fibers
+      : FIBERS;
+  const weaveOptions =
+    siteMedia.customRugsConfig?.weaves && siteMedia.customRugsConfig.weaves.length > 0
+      ? siteMedia.customRugsConfig.weaves
+      : WEAVES;
 
   const [galleryIdx, setGalleryIdx] = useState(0);
   const [stageIdx, setStageIdx] = useState(0);
@@ -193,6 +203,14 @@ export function CustomRugsClient({
   const [error, setError] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (customer) {
+      setName((prev) => prev || customer.name || '');
+      setEmail((prev) => prev || customer.email || '');
+      setPhone((prev) => prev || customer.phone || '');
+    }
+  }, [customer]);
+
   const effectiveLength = shape === 'Round' || shape === 'Square' ? widthFt : lengthFt;
   const areaSqFt = useMemo(() => {
     if (shape === 'Round') {
@@ -202,12 +220,12 @@ export function CustomRugsClient({
     return Math.max(4, Math.round(widthFt * effectiveLength));
   }, [shape, widthFt, effectiveLength]);
 
-  const activeFiber = FIBERS.find((f) => f.id === fiberId) || FIBERS[0];
-  const activeWeave = WEAVES.find((w) => w.id === weaveId) || WEAVES[1];
+  const activeFiber = fiberOptions.find((f) => f.id === fiberId) || fiberOptions[0];
+  const activeWeave = weaveOptions.find((w) => w.id === weaveId) || weaveOptions[0];
 
-  // StoreContext formatPrice multiplies by active currency rateFromUsd (84 for INR)
+  // StoreContext formatPrice multiplies by active currency rateFromUsd (dynamic INR rate)
   const estimatedInr = Math.round(areaSqFt * activeFiber.inrPerSqFt * activeWeave.mult);
-  const estimatedBaseUsd = estimatedInr / 84;
+  const estimatedBaseUsd = estimatedInr / inrRate;
 
   const toggleColor = (cName: string) => {
     setSelectedColors((prev) =>
@@ -245,6 +263,7 @@ export function CustomRugsClient({
           body: JSON.stringify({
             name: name.trim(),
             email: email.trim(),
+            phone: phone.trim(),
             message: specSummary,
           }),
         }),
@@ -259,22 +278,21 @@ export function CustomRugsClient({
             estimatedPrice: estimatedBaseUsd,
             customerName: name.trim(),
             customerEmail: email.trim(),
+            customerPhone: phone.trim(),
             notes: specSummary.slice(0, 1000),
           }),
         }),
       ]);
 
-      if (!contactRes.ok) {
-        const d = await contactRes.json().catch(() => ({}));
-        setError(d.error || 'Please verify your name, email, and project details.');
+      if (!contactRes.ok || !customRes.ok) {
+        const failedRes = !contactRes.ok ? contactRes : customRes;
+        const d = await failedRes.json().catch(() => ({}));
+        setError(d.error || 'Please verify your name, email, phone, and project details.');
         return;
       }
 
       const customData = await customRes.json().catch(() => ({}));
       setSubmittedRef(customData?.id ? `BL-${String(customData.id).slice(-6).toUpperCase()}` : 'RECEIVED');
-      setName('');
-      setEmail('');
-      setPhone('');
       setReferenceRug('');
       setNotes('');
     } catch {
@@ -297,12 +315,11 @@ export function CustomRugsClient({
               <Sparkles size={14} /> Bhadohi Looms Bespoke Atelier
             </span>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-[44px] font-bold text-brandText leading-[1.12]">
-              Custom Rugs, Woven to Your Architecture
+              {siteMedia.customRugsConfig?.heroTitle || 'Custom Rugs, Woven to Your Architecture'}
             </h1>
             <p className="text-sm sm:text-[15px] text-brandMuted leading-relaxed max-w-[560px]">
-              Commission a handcrafted rug tailored to your exact floor plan, color palette, fiber,
-              and weave—loomed by third-generation Bhadohi artisans with{' '}
-              <strong className="text-brandText">zero extra customization fees</strong>.
+              {siteMedia.customRugsConfig?.heroSubtitle ||
+                'Commission a handcrafted rug tailored to your exact floor plan, color palette, fiber, and weave—loomed by third-generation Bhadohi artisans with zero extra customization fees.'}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-2.5 pt-1">
@@ -575,7 +592,7 @@ export function CustomRugsClient({
                 03. Fiber &amp; Material
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {FIBERS.map((fb) => (
+                {fiberOptions.map((fb) => (
                   <button
                     key={fb.id}
                     type="button"
@@ -605,7 +622,7 @@ export function CustomRugsClient({
                   04. Weave Construction
                 </label>
                 <div className="flex flex-col gap-1.5">
-                  {WEAVES.map((wv) => (
+                  {weaveOptions.map((wv) => (
                     <button
                       key={wv.id}
                       type="button"
@@ -715,6 +732,17 @@ export function CustomRugsClient({
               </dl>
             </div>
 
+            {!customerLoaded ? (
+              <div className="bg-white border border-cardBorder p-6 text-center text-xs text-brandMuted">
+                Checking account session...
+              </div>
+            ) : !customer ? (
+              <EnquiryAuthGate
+                redirectPath="/pages/custom-rugs"
+                title="Sign In or Create an Account to Request a Bespoke Quote"
+                description="Sign in or sign up before sending your custom rug commission brief so we can save your email and phone contact details and share CAD previews inside your account."
+              />
+            ) : (
             <form
               onSubmit={handleSubmit}
               className="bg-white border border-cardBorder p-5 sm:p-6 flex flex-col gap-3.5"
@@ -765,9 +793,10 @@ export function CustomRugsClient({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Phone / WhatsApp</label>
+                  <label className="block text-xs font-semibold mb-1">Phone / WhatsApp *</label>
                   <input
                     type="tel"
+                    required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98..."
@@ -814,6 +843,7 @@ export function CustomRugsClient({
                 &bull; {supportPhone}
               </p>
             </form>
+            )}
           </div>
         </div>
       </section>

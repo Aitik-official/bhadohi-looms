@@ -34,6 +34,7 @@ interface LeanUserDoc {
   passwordHash?: string;
   addresses?: unknown[];
   wishlist?: string[];
+  isDisabled?: boolean;
   createdAt?: string | Date;
 }
 
@@ -72,7 +73,7 @@ export async function GET(req: NextRequest) {
     const user = await UserModel.findById(userId)
       .select('-passwordHash')
       .lean<LeanUserDoc | null>();
-    if (!user) {
+    if (!user || user.isDisabled) {
       return NextResponse.json({ user: null, orders: [], customRequests: [], inquiries: [] });
     }
 
@@ -85,11 +86,15 @@ export async function GET(req: NextRequest) {
       })
         .sort({ createdAt: -1 })
         .lean(),
-      CustomSizeModel.find({ customerEmail: user.email })
+      CustomSizeModel.find({
+        $or: [{ userId }, { customerEmail: emailMatcher }],
+      })
         .sort({ createdAt: -1 })
         .lean(),
-      ContactModel.find({ email: emailMatcher })
-        .select('_id message status createdAt')
+      ContactModel.find({
+        $or: [{ userId }, { email: emailMatcher }],
+      })
+        .select('_id name email phone message status createdAt')
         .sort({ createdAt: -1 })
         .lean(),
     ]);
