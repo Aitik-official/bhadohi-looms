@@ -17,6 +17,7 @@ import { ASSETS, ProductItem, buildDefaultSizes } from '@/data/catalog';
 import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
 import { useStore } from '@/context/StoreContext';
 import { ProductCard } from '@/components/ProductCard';
+import { PaginationBar } from '@/components/PaginationBar';
 
 function WishlistItemCard({ product }: { product: ProductItem }) {
   const { toggleWishlist, addToCart, setQuickViewProduct, formatPrice, t } = useStore();
@@ -220,11 +221,17 @@ function WishlistItemCard({ product }: { product: ProductItem }) {
 export function WishlistClient({ products }: { products: ProductItem[] }) {
   const { wishlist, toggleWishlist, addToCart, formatPrice, t } = useStore();
   const [copied, setCopied] = useState(false);
+  const [page, setPage] = useState(1);
+  const perPage = 8;
 
   const items = useMemo(
     () => products.filter((p) => wishlist.includes(p.id)),
     [products, wishlist]
   );
+
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedItems = items.slice((currentPage - 1) * perPage, currentPage * perPage);
 
   const recommended = useMemo(
     () => products.filter((p) => !wishlist.includes(p.id)).slice(0, 4),
@@ -349,9 +356,19 @@ export function WishlistClient({ products }: { products: ProductItem[] }) {
 
             {/* Saved Carpets Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {items.map((p) => (
+              {paginatedItems.map((p) => (
                 <WishlistItemCard key={p.id} product={p} />
               ))}
+            </div>
+
+            <div className="mt-5">
+              <PaginationBar
+                total={items.length}
+                page={currentPage}
+                pageSize={perPage}
+                onPageChange={setPage}
+                itemLabel="saved carpets"
+              />
             </div>
 
             {/* Helpful Sizing & Bespoke Guidance Strip */}

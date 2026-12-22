@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Check, MessageSquare, Plus, Search, Star, Tag, Trash2 } from 'lucide-react';
+import { TablePagination } from './TablePagination';
 
 export interface AdminCoupon {
   _id: string;
@@ -44,6 +45,8 @@ export function AdminCouponsTab({
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,7 +220,9 @@ export function AdminCouponsTab({
             <p className="p-6 text-xs text-brandMuted">No promo coupons created yet.</p>
           ) : (
             <div className="divide-y divide-[#f0ece6]">
-              {coupons.map((c) => (
+              {coupons
+                .slice((page - 1) * pageSize, page * pageSize)
+                .map((c) => (
                 <div
                   key={c._id}
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
@@ -277,6 +282,13 @@ export function AdminCouponsTab({
               ))}
             </div>
           )}
+          <TablePagination
+            total={coupons.length}
+            page={page}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
         </div>
       </div>
     </div>
@@ -296,6 +308,8 @@ export function AdminReviewsTab({
   const [statusFilter, setStatusFilter] = useState('all');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const filtered = reviews.filter((r) => {
     const st = r.status || 'approved';
@@ -340,13 +354,19 @@ export function AdminReviewsTab({
               type="text"
               placeholder="Search reviewer, carpet, comment..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               className="text-xs outline-none flex-1 min-w-0"
             />
           </div>
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
             className="p-2 border border-frameBorder text-xs bg-white"
           >
             <option value="all">All Statuses</option>
@@ -363,7 +383,9 @@ export function AdminReviewsTab({
           </div>
         ) : (
           <div className="divide-y divide-[#f0ece6]">
-            {filtered.map((r) => {
+            {filtered
+              .slice((page - 1) * pageSize, page * pageSize)
+              .map((r) => {
               const st = r.status || 'approved';
               const draft = replyDrafts[r._id] ?? r.adminReply ?? '';
               return (
@@ -452,6 +474,13 @@ export function AdminReviewsTab({
             })}
           </div>
         )}
+        <TablePagination
+          total={filtered.length}
+          page={page}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
     </div>
   );

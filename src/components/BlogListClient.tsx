@@ -14,10 +14,13 @@ import {
 } from 'lucide-react';
 import { ASSETS, BlogPost } from '@/data/catalog';
 import { optimizeCloudinaryUrl } from '@/lib/catalogQueries';
+import { PaginationBar } from '@/components/PaginationBar';
 
 export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
   const [selectedTag, setSelectedTag] = useState<string>('ALL');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const perPage = 6;
 
   const tags = useMemo(() => {
     const unique = Array.from(new Set(posts.map((p) => p.tag.trim().toUpperCase()).filter(Boolean)));
@@ -40,6 +43,9 @@ export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
   const showSpotlight = selectedTag === 'ALL' && !search.trim() && filtered.length > 0;
   const spotlightPost = showSpotlight ? filtered[0] : null;
   const gridPosts = showSpotlight ? filtered.slice(1) : filtered;
+  const totalPages = Math.max(1, Math.ceil(gridPosts.length / perPage));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedGridPosts = gridPosts.slice((currentPage - 1) * perPage, currentPage * perPage);
 
   return (
     <div className="pb-16">
@@ -68,7 +74,10 @@ export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
               <button
                 key={tag}
                 type="button"
-                onClick={() => setSelectedTag(tag)}
+                onClick={() => {
+                  setSelectedTag(tag);
+                  setPage(1);
+                }}
                 className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-[3px] border transition-colors ${
                   selectedTag === tag
                     ? 'bg-headerBg text-white border-headerBg'
@@ -89,7 +98,10 @@ export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
               type="text"
               placeholder="Search carpet guides..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               className="w-full pl-9 pr-3 py-2 border border-frameBorder text-xs sm:text-sm rounded-[3px]"
             />
           </div>
@@ -177,8 +189,9 @@ export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
           </div>
         ) : (
           gridPosts.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {gridPosts.map((post) => (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {paginatedGridPosts.map((post) => (
                 <article
                   key={post.id}
                   className="bg-white border border-cardBorder rounded-[4px] overflow-hidden flex flex-col transition-shadow hover:shadow-md"
@@ -223,6 +236,14 @@ export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
                   </div>
                 </article>
               ))}
+              </div>
+              <PaginationBar
+                total={gridPosts.length}
+                page={currentPage}
+                pageSize={perPage}
+                onPageChange={setPage}
+                itemLabel="articles"
+              />
             </div>
           )
         )}

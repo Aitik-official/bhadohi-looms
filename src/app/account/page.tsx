@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { CustomerAddress, useStore } from '@/context/StoreContext';
 import { AccountProfilePanel } from '@/components/AccountProfilePanel';
+import { PaginationBar } from '@/components/PaginationBar';
 
 interface OrderItemLine {
   productId?: string;
@@ -145,8 +146,14 @@ export default function AccountPage() {
   const [savingAddr, setSavingAddr] = useState(false);
   const [addrMsg, setAddrMsg] = useState<string | null>(null);
 
-  // Order filter
+  // Order filter & list pagination
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>('all');
+  const [ordersPage, setOrdersPage] = useState(1);
+  const [customPage, setCustomPage] = useState(1);
+  const [inqPage, setInqPage] = useState(1);
+  const ACCOUNT_ORDERS_PER_PAGE = 5;
+  const ACCOUNT_CUSTOM_PER_PAGE = 6;
+  const ACCOUNT_INQ_PER_PAGE = 5;
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -754,7 +761,10 @@ export default function AccountPage() {
                         <button
                           key={st}
                           type="button"
-                          onClick={() => setOrderStatusFilter(st)}
+                          onClick={() => {
+                            setOrderStatusFilter(st);
+                            setOrdersPage(1);
+                          }}
                           className={`px-2.5 py-1 text-[11px] font-semibold uppercase rounded-[2px] border transition-colors ${
                             orderStatusFilter === st
                               ? 'bg-headerBg text-white border-headerBg'
@@ -782,7 +792,12 @@ export default function AccountPage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {filteredOrders.map((ord) => (
+                    {filteredOrders
+                      .slice(
+                        (ordersPage - 1) * ACCOUNT_ORDERS_PER_PAGE,
+                        ordersPage * ACCOUNT_ORDERS_PER_PAGE
+                      )
+                      .map((ord) => (
                       <div
                         key={ord._id}
                         className="border border-cardBorder rounded-[4px] overflow-hidden"
@@ -882,6 +897,13 @@ export default function AccountPage() {
                         </div>
                       </div>
                     ))}
+                    <PaginationBar
+                      total={filteredOrders.length}
+                      page={ordersPage}
+                      pageSize={ACCOUNT_ORDERS_PER_PAGE}
+                      onPageChange={setOrdersPage}
+                      itemLabel="orders"
+                    />
                   </div>
                 )}
               </div>
@@ -917,8 +939,14 @@ export default function AccountPage() {
                     </Link>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {customRequests.map((req) => (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {customRequests
+                        .slice(
+                          (customPage - 1) * ACCOUNT_CUSTOM_PER_PAGE,
+                          customPage * ACCOUNT_CUSTOM_PER_PAGE
+                        )
+                        .map((req) => (
                       <div
                         key={req._id}
                         className="border border-cardBorder rounded-[4px] p-4 space-y-2 text-xs bg-pageBg/40"
@@ -994,6 +1022,14 @@ export default function AccountPage() {
                         </p>
                       </div>
                     ))}
+                    </div>
+                    <PaginationBar
+                      total={customRequests.length}
+                      page={customPage}
+                      pageSize={ACCOUNT_CUSTOM_PER_PAGE}
+                      onPageChange={setCustomPage}
+                      itemLabel="quotes"
+                    />
                   </div>
                 )}
               </div>
@@ -1029,7 +1065,12 @@ export default function AccountPage() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {inquiries.map((inq) => {
+                    {inquiries
+                      .slice(
+                        (inqPage - 1) * ACCOUNT_INQ_PER_PAGE,
+                        inqPage * ACCOUNT_INQ_PER_PAGE
+                      )
+                      .map((inq) => {
                       const statusKey = (inq.status || 'pending').toLowerCase();
                       const statusLabel =
                         statusKey === 'in-review'
@@ -1075,6 +1116,13 @@ export default function AccountPage() {
                         </div>
                       );
                     })}
+                    <PaginationBar
+                      total={inquiries.length}
+                      page={inqPage}
+                      pageSize={ACCOUNT_INQ_PER_PAGE}
+                      onPageChange={setInqPage}
+                      itemLabel="inquiries"
+                    />
                   </div>
                 )}
               </div>

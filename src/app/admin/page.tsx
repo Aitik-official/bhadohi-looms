@@ -230,6 +230,18 @@ function AdminDashboardInner() {
   const [contacts, setContacts] = useState<ContactInquiry[]>([]);
   const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
   const [productSearch, setProductSearch] = useState('');
+  const [featuredPickerSearch, setFeaturedPickerSearch] = useState('');
+  const [trendingPickerSearch, setTrendingPickerSearch] = useState('');
+  const [mediaCatPage, setMediaCatPage] = useState(1);
+  const [mediaCatPageSize, setMediaCatPageSize] = useState(9);
+  const [featPickerPage, setFeatPickerPage] = useState(1);
+  const [featPickerPageSize, setFeatPickerPageSize] = useState(12);
+  const [trendPickerPage, setTrendPickerPage] = useState(1);
+  const [trendPickerPageSize, setTrendPickerPageSize] = useState(12);
+  const [inqPage, setInqPage] = useState(1);
+  const [inqPageSize, setInqPageSize] = useState(10);
+  const [subPage, setSubPage] = useState(1);
+  const [subPageSize, setSubPageSize] = useState(10);
   const [productCategoryFilter, setProductCategoryFilter] = useState('all');
   const [productStockFilter, setProductStockFilter] = useState<'all' | 'in' | 'out' | 'low'>('all');
   const [orderSearch, setOrderSearch] = useState('');
@@ -430,12 +442,40 @@ function AdminDashboardInner() {
       formData.append('file', file);
       formData.append('folder', 'carpet-haven');
       const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok && data.url) {
         setter(data.url);
+      } else {
+        setMediaMsg(`Upload failed: ${data.error || 'Could not upload image'}`);
       }
+    } catch {
+      setMediaMsg('Upload failed: Network error while uploading image.');
     } finally {
       setUploadingField(null);
+    }
+  };
+
+  const saveHomepageMedia = async () => {
+    setSavingMedia(true);
+    setMediaMsg(null);
+    try {
+      const res = await fetch('/api/media', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(siteMedia),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        if (data.media) setSiteMedia(data.media);
+        await refreshSiteChrome();
+        setMediaMsg('Homepage media saved to MongoDB!');
+      } else {
+        setMediaMsg(`Failed to save: ${data.error || 'Unknown error'}`);
+      }
+    } catch {
+      setMediaMsg('Failed to save: Network error.');
+    } finally {
+      setSavingMedia(false);
     }
   };
 
@@ -2622,25 +2662,18 @@ function AdminDashboardInner() {
               <button
                 type="button"
                 disabled={savingMedia}
-                onClick={async () => {
-                  setSavingMedia(true);
-                  setMediaMsg(null);
-                  const res = await fetch('/api/seed', { method: 'POST' });
-                  if (res.ok) {
-                    await loadData();
-                    setMediaMsg('All product, category, blog, and homepage images synced to Cloudinary!');
-                  } else {
-                    setMediaMsg('Failed to sync images to Cloudinary.');
-                  }
-                  setSavingMedia(false);
-                }}
+                onClick={saveHomepageMedia}
                 className="btn-primary py-2 px-4 text-xs"
               >
-                {savingMedia ? 'Syncing...' : 'Sync All Images to Cloudinary'}
+                {savingMedia ? 'Saving...' : 'Save Homepage Media'}
               </button>
               <button
                 type="button"
+                disabled={savingMedia}
                 onClick={async () => {
+                  if (!window.confirm('Reset homepage hero, banners, offer, and copy back to defaults?')) {
+                    return;
+                  }
                   setSavingMedia(true);
                   setMediaMsg(null);
                   const res = await fetch('/api/media', {
@@ -2651,7 +2684,10 @@ function AdminDashboardInner() {
                   if (res.ok) {
                     const data = await res.json();
                     setSiteMedia(data.media);
+                    await refreshSiteChrome();
                     setMediaMsg('Reset to default media.');
+                  } else {
+                    setMediaMsg('Failed to reset homepage media.');
                   }
                   setSavingMedia(false);
                 }}
@@ -2659,14 +2695,25 @@ function AdminDashboardInner() {
               >
                 Reset Defaults
               </button>
-              <Link href="/" target="_blank" className="btn-dark py-2 px-4 text-xs">
+              <Link
+                href="/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-dark py-2 px-4 text-xs"
+              >
                 Preview Homepage
               </Link>
             </div>
           </div>
 
           {mediaMsg && (
-            <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 font-medium">
+            <p
+              className={`text-sm border p-3 font-medium ${
+                mediaMsg.toLowerCase().includes('failed') || mediaMsg.toLowerCase().includes('error')
+                  ? 'text-red-700 bg-red-50 border-red-200'
+                  : 'text-green-700 bg-green-50 border-green-200'
+              }`}
+            >
               {mediaMsg}
             </p>
           )}
@@ -2944,8 +2991,22 @@ function AdminDashboardInner() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {categories.map((cat, cIdx) => {
-                const isHomeVisible = cat.showOnHome !== false;
+              {categories
+                .slice(
+                  (Math.min(mediaCatPage, Math.max(1, Math.ceil(categories.length / mediaCatPageSize))) - 1) *
+                    mediaCatPageSize,
+                  Math.min(mediaCatPage, Math.max(1, Math.ceil(categories.length / mediaCatPageSize))) *
+                    mediaCatPageSize
+                )
+                .map((cat, localIdx) => {
+                  const curMediaPage = Math.min(
+                    mediaCatPage,
+                    Math.max(1, Math.ceil(categories.length / mediaCatPageSize))
+                  );
+                  const cIdx = (curMediaPage - 1) * mediaCatPageSize + localIdx;
+                  const isHomeVisible = !cat.parentSlug
+                    ? cat.showOnHome !== false
+                    : cat.showOnHome === true;
                 const updateCategoryField = async (patch: Partial<CategoryItem>) => {
                   const res = await fetch('/api/admin/categories', {
                     method: 'PATCH',
@@ -2982,6 +3043,7 @@ function AdminDashboardInner() {
                       body: JSON.stringify({ id: reordered[swapIdx].id, homeOrder: swapIdx }),
                     }),
                   ]);
+                  await refreshSiteChrome();
                   setMediaMsg('Updated category display order.');
                 };
 
@@ -3025,6 +3087,9 @@ function AdminDashboardInner() {
                           />
                           <span className="text-[10px] font-mono text-brandMuted truncate">
                             /{cat.slug}
+                          </span>
+                          <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 bg-white border border-cardBorder text-brandMuted shrink-0">
+                            {cat.parentSlug ? 'Sub' : 'Group'}
                           </span>
                         </div>
                       </div>
@@ -3089,6 +3154,13 @@ function AdminDashboardInner() {
                 );
               })}
             </div>
+            <TablePagination
+              total={categories.length}
+              page={Math.min(mediaCatPage, Math.max(1, Math.ceil(categories.length / mediaCatPageSize)))}
+              pageSize={mediaCatPageSize}
+              onPageChange={setMediaCatPage}
+              onPageSizeChange={setMediaCatPageSize}
+            />
           </div>
 
           {/* Offer Section */}
@@ -3483,51 +3555,85 @@ function AdminDashboardInner() {
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-                    <span className="text-[11px] font-semibold text-brandMuted">
-                      Curated Featured Carpets ({products.filter((p) => p.isFeatured).length} active)
-                    </span>
-                    <span className="text-[11px] text-brandMuted">
-                      Click toggle to pin/unpin carpets instantly
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
-                    {products.map((prod) => (
-                      <div
-                        key={`feat-${prod.id}`}
-                        className="flex items-center justify-between gap-2 p-2 border border-cardBorder bg-pageBg/40 text-xs"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <img
-                            src={prod.image}
-                            alt={prod.title}
-                            className="w-9 h-10 object-cover shrink-0 bg-white"
-                          />
-                          <div className="min-w-0">
-                            <strong className="block truncate">{prod.title}</strong>
-                            <span className="text-[10px] text-brandMuted truncate block">
-                              {prod.category}
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            toggleProductFlag(prod.id, 'isFeatured', !prod.isFeatured)
-                          }
-                          className={`px-2 py-1 text-[10px] font-bold rounded-[2px] shrink-0 ${
-                            prod.isFeatured
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-neutral-200 text-neutral-700'
-                          }`}
-                        >
-                          {prod.isFeatured ? 'FEATURED' : 'OFF'}
-                        </button>
+                {(() => {
+                  const q = featuredPickerSearch.trim().toLowerCase();
+                  const filteredFeat = products.filter(
+                    (prod) =>
+                      !q ||
+                      prod.title.toLowerCase().includes(q) ||
+                      prod.category.toLowerCase().includes(q)
+                  );
+                  const curFeatPage = Math.min(
+                    featPickerPage,
+                    Math.max(1, Math.ceil(filteredFeat.length / featPickerPageSize))
+                  );
+                  const pagedFeat = filteredFeat.slice(
+                    (curFeatPage - 1) * featPickerPageSize,
+                    curFeatPage * featPickerPageSize
+                  );
+                  return (
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-[11px] font-semibold text-brandMuted">
+                          Curated Featured Carpets ({products.filter((p) => p.isFeatured).length} active &bull;{' '}
+                          {filteredFeat.length} shown)
+                        </span>
+                        <input
+                          type="text"
+                          placeholder="Filter carpets..."
+                          value={featuredPickerSearch}
+                          onChange={(e) => {
+                            setFeaturedPickerSearch(e.target.value);
+                            setFeatPickerPage(1);
+                          }}
+                          className="w-full sm:w-56 p-1.5 border border-frameBorder text-xs bg-white"
+                        />
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-2">
+                        {pagedFeat.map((prod) => (
+                          <div
+                            key={`feat-${prod.id}`}
+                            className="flex items-center justify-between gap-2 p-2 border border-cardBorder bg-pageBg/40 text-xs"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <img
+                                src={prod.image}
+                                alt={prod.title}
+                                className="w-9 h-10 object-cover shrink-0 bg-white"
+                              />
+                              <div className="min-w-0">
+                                <strong className="block truncate">{prod.title}</strong>
+                                <span className="text-[10px] text-brandMuted truncate block">
+                                  {prod.category}
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                toggleProductFlag(prod.id, 'isFeatured', !prod.isFeatured)
+                              }
+                              className={`px-2 py-1 text-[10px] font-bold rounded-[2px] shrink-0 ${
+                                prod.isFeatured
+                                  ? 'bg-green-100 text-green-800'
+                                  : 'bg-neutral-200 text-neutral-700'
+                              }`}
+                            >
+                              {prod.isFeatured ? 'FEATURED' : 'OFF'}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <TablePagination
+                        total={filteredFeat.length}
+                        page={curFeatPage}
+                        pageSize={featPickerPageSize}
+                        onPageChange={setFeatPickerPage}
+                        onPageSizeChange={setFeatPickerPageSize}
+                      />
+                    </div>
+                  );
+                })()}
               </div>
             );
           })()}
@@ -3655,49 +3761,83 @@ function AdminDashboardInner() {
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-                    <span className="text-[11px] font-semibold text-brandMuted">
-                      Trending Products Selection ({products.filter((p) => p.isTrending).length} selected)
-                    </span>
-                    <span className="text-[11px] text-brandMuted">
-                      Toggles save immediately to MongoDB
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
-                    {products.map((prod) => (
-                      <div
-                        key={`trend-${prod.id}`}
-                        className="flex items-center justify-between gap-2 p-2 border border-cardBorder bg-pageBg/40 text-xs"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <img
-                            src={prod.image}
-                            alt={prod.title}
-                            className="w-9 h-10 object-cover shrink-0 bg-white"
-                          />
-                          <div className="min-w-0">
-                            <strong className="block truncate">{prod.title}</strong>
-                            <span className="text-[10px] text-brandMuted">
-                              ₹{Math.round(prod.price * inrRate).toLocaleString('en-IN')}
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleTrending(prod.id, !prod.isTrending)}
-                          className={`px-2 py-1 text-[10px] font-bold rounded-[2px] shrink-0 ${
-                            prod.isTrending
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-neutral-200 text-neutral-700'
-                          }`}
-                        >
-                          {prod.isTrending ? 'TRENDING' : 'OFF'}
-                        </button>
+                {(() => {
+                  const q = trendingPickerSearch.trim().toLowerCase();
+                  const filteredTrend = products.filter(
+                    (prod) =>
+                      !q ||
+                      prod.title.toLowerCase().includes(q) ||
+                      prod.category.toLowerCase().includes(q)
+                  );
+                  const curTrendPage = Math.min(
+                    trendPickerPage,
+                    Math.max(1, Math.ceil(filteredTrend.length / trendPickerPageSize))
+                  );
+                  const pagedTrend = filteredTrend.slice(
+                    (curTrendPage - 1) * trendPickerPageSize,
+                    curTrendPage * trendPickerPageSize
+                  );
+                  return (
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-[11px] font-semibold text-brandMuted">
+                          Trending Products Selection ({products.filter((p) => p.isTrending).length} selected &bull;{' '}
+                          {filteredTrend.length} shown)
+                        </span>
+                        <input
+                          type="text"
+                          placeholder="Filter carpets..."
+                          value={trendingPickerSearch}
+                          onChange={(e) => {
+                            setTrendingPickerSearch(e.target.value);
+                            setTrendPickerPage(1);
+                          }}
+                          className="w-full sm:w-56 p-1.5 border border-frameBorder text-xs bg-white"
+                        />
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-2">
+                        {pagedTrend.map((prod) => (
+                          <div
+                            key={`trend-${prod.id}`}
+                            className="flex items-center justify-between gap-2 p-2 border border-cardBorder bg-pageBg/40 text-xs"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <img
+                                src={prod.image}
+                                alt={prod.title}
+                                className="w-9 h-10 object-cover shrink-0 bg-white"
+                              />
+                              <div className="min-w-0">
+                                <strong className="block truncate">{prod.title}</strong>
+                                <span className="text-[10px] text-brandMuted">
+                                  ₹{Math.round(prod.price * inrRate).toLocaleString('en-IN')}
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => toggleTrending(prod.id, !prod.isTrending)}
+                              className={`px-2 py-1 text-[10px] font-bold rounded-[2px] shrink-0 ${
+                                prod.isTrending
+                                  ? 'bg-green-100 text-green-800'
+                                  : 'bg-neutral-200 text-neutral-700'
+                              }`}
+                            >
+                              {prod.isTrending ? 'TRENDING' : 'OFF'}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <TablePagination
+                        total={filteredTrend.length}
+                        page={curTrendPage}
+                        pageSize={trendPickerPageSize}
+                        onPageChange={setTrendPickerPage}
+                        onPageSizeChange={setTrendPickerPageSize}
+                      />
+                    </div>
+                  );
+                })()}
               </div>
             );
           })()}
@@ -4223,6 +4363,7 @@ function AdminDashboardInner() {
           <AdminExtendedCmsSection
             siteMedia={siteMedia}
             setSiteMedia={setSiteMedia}
+            uploadingField={uploadingField}
             onUploadImage={(file, fieldKey) =>
               new Promise((resolve) => {
                 let uploaded = '';
@@ -4240,20 +4381,7 @@ function AdminDashboardInner() {
           <button
             type="button"
             disabled={savingMedia}
-            onClick={async () => {
-              setSavingMedia(true);
-              setMediaMsg(null);
-              const res = await fetch('/api/media', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(siteMedia),
-              });
-              if (res.ok) {
-                await refreshSiteChrome();
-                setMediaMsg('Homepage media saved to MongoDB!');
-              }
-              setSavingMedia(false);
-            }}
+            onClick={saveHomepageMedia}
             className="btn-primary self-start text-xs"
           >
             {savingMedia ? 'Saving...' : 'Save Homepage Media'}
@@ -4839,8 +4967,16 @@ function AdminDashboardInner() {
                   No customer contact messages yet.
                 </p>
               ) : (
-                <div className="divide-y divide-[#f0ece6]">
-                  {contacts.map((c) => {
+                <>
+                  <div className="divide-y divide-[#f0ece6]">
+                    {contacts
+                      .slice(
+                        (Math.min(inqPage, Math.max(1, Math.ceil(contacts.length / inqPageSize))) - 1) *
+                          inqPageSize,
+                        Math.min(inqPage, Math.max(1, Math.ceil(contacts.length / inqPageSize))) *
+                          inqPageSize
+                      )
+                      .map((c) => {
                     const status = c.status || 'pending';
                     const badgeClass =
                       status === 'resolved'
@@ -4924,7 +5060,15 @@ function AdminDashboardInner() {
                       </div>
                     );
                   })}
-                </div>
+                  </div>
+                  <TablePagination
+                    total={contacts.length}
+                    page={Math.min(inqPage, Math.max(1, Math.ceil(contacts.length / inqPageSize)))}
+                    pageSize={inqPageSize}
+                    onPageChange={setInqPage}
+                    onPageSizeChange={setInqPageSize}
+                  />
+                </>
               )}
             </div>
 
@@ -4963,16 +5107,32 @@ function AdminDashboardInner() {
                   No newsletter subscribers yet.
                 </p>
               ) : (
-                <div className="divide-y divide-[#f0ece6] max-h-[480px] overflow-y-auto">
-                  {subscribers.map((s) => (
-                    <div key={s._id} className="px-4 py-3 flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-brandText truncate">{s.email}</span>
-                      <span className="text-[11px] text-brandMuted shrink-0">
-                        {new Date(s.createdAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <div className="divide-y divide-[#f0ece6]">
+                    {subscribers
+                      .slice(
+                        (Math.min(subPage, Math.max(1, Math.ceil(subscribers.length / subPageSize))) - 1) *
+                          subPageSize,
+                        Math.min(subPage, Math.max(1, Math.ceil(subscribers.length / subPageSize))) *
+                          subPageSize
+                      )
+                      .map((s) => (
+                        <div key={s._id} className="px-4 py-3 flex items-center justify-between gap-2 text-xs">
+                          <span className="font-medium text-brandText truncate">{s.email}</span>
+                          <span className="text-[11px] text-brandMuted shrink-0">
+                            {new Date(s.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                  <TablePagination
+                    total={subscribers.length}
+                    page={Math.min(subPage, Math.max(1, Math.ceil(subscribers.length / subPageSize)))}
+                    pageSize={subPageSize}
+                    onPageChange={setSubPage}
+                    onPageSizeChange={setSubPageSize}
+                  />
+                </>
               )}
             </div>
           </div>

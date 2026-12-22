@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import {
   CommerceConfig,
+  DEFAULT_SITE_MEDIA,
   LanguageOption,
   SiteMediaData,
 } from '@/data/catalog';
 import { TRANSLATIONS } from '@/lib/i18n';
+import { Plus, Trash2 } from 'lucide-react';
 
 export function AdminCommerceSettingsCard({
   commerceConfig,
@@ -310,26 +312,142 @@ export function AdminExtendedCmsSection({
   siteMedia,
   setSiteMedia,
   onUploadImage,
+  uploadingField = null,
 }: {
   siteMedia: SiteMediaData;
   setSiteMedia: (next: SiteMediaData) => void;
   onUploadImage: (file: File, fieldKey: string) => Promise<string | null>;
+  uploadingField?: string | null;
 }) {
-  const branding = siteMedia.branding || {};
-  const heroCtas = siteMedia.heroCtas || {};
-  const aboutPage = siteMedia.aboutPage || {};
-  const contactConfig = siteMedia.contactConfig || {};
-  const sizeGuideConfig = siteMedia.sizeGuideConfig || {};
-  const quickLinks = siteMedia.quickLinks || [];
-  const marqueeItems = siteMedia.marqueeItems || [];
+  const branding = siteMedia.branding || DEFAULT_SITE_MEDIA.branding!;
+  const heroCtas = siteMedia.heroCtas || DEFAULT_SITE_MEDIA.heroCtas!;
+  const aboutPage = siteMedia.aboutPage || DEFAULT_SITE_MEDIA.aboutPage!;
+  const contactConfig = siteMedia.contactConfig || DEFAULT_SITE_MEDIA.contactConfig!;
+  const sizeGuideConfig = siteMedia.sizeGuideConfig || DEFAULT_SITE_MEDIA.sizeGuideConfig!;
+  const whyChooseUs = siteMedia.whyChooseUsSection || DEFAULT_SITE_MEDIA.whyChooseUsSection!;
+  const whyItems =
+    whyChooseUs.items && whyChooseUs.items.length > 0
+      ? whyChooseUs.items
+      : DEFAULT_SITE_MEDIA.whyChooseUsSection?.items || [];
+  const quickLinks =
+    siteMedia.quickLinks && siteMedia.quickLinks.length > 0
+      ? siteMedia.quickLinks
+      : DEFAULT_SITE_MEDIA.quickLinks!;
+  const marqueeItems =
+    siteMedia.marqueeItems && siteMedia.marqueeItems.length > 0
+      ? siteMedia.marqueeItems
+      : DEFAULT_SITE_MEDIA.marqueeItems!;
 
   return (
     <div className="flex flex-col gap-5">
+      <datalist id="cms-route-suggestions">
+        <option value="/collections/all" />
+        <option value="/collections/living-room-rugs" />
+        <option value="/collections/modern-rugs" />
+        <option value="/collections/traditional-rugs" />
+        <option value="/collections/wool-rugs" />
+        <option value="/pages/custom-rugs" />
+        <option value="/pages/size-guide" />
+        <option value="/pages/about-us" />
+        <option value="/pages/contact" />
+        <option value="/pages/wishlist" />
+        <option value="/blogs/news" />
+        <option value="/track-order" />
+      </datalist>
+
       <div className="bg-pageBg/80 border-l-4 border-accent px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-[0.09em] text-accent">
-          Part IV — Branding, SEO, Hero CTAs, Offer Timer &amp; Static Pages CMS
+          Part IV — Why Choose Us, Branding, SEO, Hero CTAs, Offer Timer &amp; Static Pages CMS
         </span>
         <span className="text-xs text-brandMuted">Global site copy &amp; rates</span>
+      </div>
+
+      {/* Why Choose Us (Homepage Section 07 Features) */}
+      <div className="border border-cardBorder p-4 sm:p-5 space-y-3 bg-white text-xs">
+        <h3 className="text-base font-bold border-b border-cardBorder pb-2">
+          Why Choose Us Showcase (4 Homepage Feature Cards)
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block font-semibold text-brandMuted mb-1">Section Eyebrow</label>
+            <input
+              type="text"
+              value={whyChooseUs.eyebrow || ''}
+              onChange={(e) =>
+                setSiteMedia({
+                  ...siteMedia,
+                  whyChooseUsSection: { ...whyChooseUs, eyebrow: e.target.value, items: whyItems },
+                })
+              }
+              className="w-full min-w-0 p-2 border border-frameBorder"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-brandMuted mb-1">Section Heading</label>
+            <input
+              type="text"
+              value={whyChooseUs.title || ''}
+              onChange={(e) =>
+                setSiteMedia({
+                  ...siteMedia,
+                  whyChooseUsSection: { ...whyChooseUs, title: e.target.value, items: whyItems },
+                })
+              }
+              className="w-full min-w-0 p-2 border border-frameBorder"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block font-semibold text-brandMuted mb-1">Section Subtitle</label>
+            <input
+              type="text"
+              value={whyChooseUs.subtitle || ''}
+              onChange={(e) =>
+                setSiteMedia({
+                  ...siteMedia,
+                  whyChooseUsSection: { ...whyChooseUs, subtitle: e.target.value, items: whyItems },
+                })
+              }
+              className="w-full min-w-0 p-2 border border-frameBorder"
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          {whyItems.map((feat, fIdx) => (
+            <div key={fIdx} className="border border-cardBorder bg-pageBg/40 p-3 space-y-2">
+              <span className="text-[10px] font-bold uppercase text-accent">Feature #{fIdx + 1}</span>
+              <input
+                type="text"
+                placeholder="Feature Title"
+                value={feat.title}
+                onChange={(e) => {
+                  const next = whyItems.map((it, i) =>
+                    i === fIdx ? { ...it, title: e.target.value } : it
+                  );
+                  setSiteMedia({
+                    ...siteMedia,
+                    whyChooseUsSection: { ...whyChooseUs, items: next },
+                  });
+                }}
+                className="w-full p-1.5 border border-frameBorder bg-white font-semibold"
+              />
+              <textarea
+                rows={3}
+                placeholder="Feature Description"
+                value={feat.desc}
+                onChange={(e) => {
+                  const next = whyItems.map((it, i) =>
+                    i === fIdx ? { ...it, desc: e.target.value } : it
+                  );
+                  setSiteMedia({
+                    ...siteMedia,
+                    whyChooseUsSection: { ...whyChooseUs, items: next },
+                  });
+                }}
+                className="w-full p-1.5 border border-frameBorder bg-white"
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Branding & SEO */}
@@ -372,7 +490,7 @@ export function AdminExtendedCmsSection({
                 className="flex-1 min-w-0 p-2 border border-frameBorder"
               />
               <label className="btn-outline py-1.5 px-3 text-[11px] cursor-pointer shrink-0">
-                Upload
+                {uploadingField === 'cms-logo' ? 'Uploading...' : 'Upload'}
                 <input
                   type="file"
                   accept="image/*"
@@ -391,6 +509,37 @@ export function AdminExtendedCmsSection({
             </div>
           </div>
           <div>
+            <label className="block font-semibold text-brandMuted mb-1">Favicon Icon URL (Optional)</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="https://... (uses Bhadohi Looms diamond if blank)"
+                value={branding.faviconUrl || ''}
+                onChange={(e) =>
+                  setSiteMedia({ ...siteMedia, branding: { ...branding, faviconUrl: e.target.value } })
+                }
+                className="flex-1 min-w-0 p-2 border border-frameBorder"
+              />
+              <label className="btn-outline py-1.5 px-3 text-[11px] cursor-pointer shrink-0">
+                {uploadingField === 'cms-favicon' ? 'Uploading...' : 'Upload'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      const url = await onUploadImage(f, 'cms-favicon');
+                      if (url) {
+                        setSiteMedia({ ...siteMedia, branding: { ...branding, faviconUrl: url } });
+                      }
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+          <div>
             <label className="block font-semibold text-brandMuted mb-1">SEO Browser Title</label>
             <input
               type="text"
@@ -401,7 +550,7 @@ export function AdminExtendedCmsSection({
               className="w-full min-w-0 p-2 border border-frameBorder"
             />
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <label className="block font-semibold text-brandMuted mb-1">SEO Meta Description</label>
             <input
               type="text"
@@ -439,6 +588,7 @@ export function AdminExtendedCmsSection({
             <label className="block font-semibold text-brandMuted mb-1">Primary Link</label>
             <input
               type="text"
+              list="cms-route-suggestions"
               value={heroCtas.primaryLink || ''}
               onChange={(e) =>
                 setSiteMedia({ ...siteMedia, heroCtas: { ...heroCtas, primaryLink: e.target.value } })
@@ -461,6 +611,7 @@ export function AdminExtendedCmsSection({
             <label className="block font-semibold text-brandMuted mb-1">Secondary Link</label>
             <input
               type="text"
+              list="cms-route-suggestions"
               value={heroCtas.secondaryLink || ''}
               onChange={(e) =>
                 setSiteMedia({ ...siteMedia, heroCtas: { ...heroCtas, secondaryLink: e.target.value } })
@@ -470,17 +621,34 @@ export function AdminExtendedCmsSection({
           </div>
           <div>
             <label className="block font-semibold text-brandMuted mb-1">Offer Ends At</label>
-            <input
-              type="datetime-local"
-              value={siteMedia.offer.offerEndAt || ''}
-              onChange={(e) =>
-                setSiteMedia({
-                  ...siteMedia,
-                  offer: { ...siteMedia.offer, offerEndAt: e.target.value },
-                })
-              }
-              className="w-full min-w-0 p-2 border border-frameBorder"
-            />
+            <div className="flex gap-1.5">
+              <input
+                type="datetime-local"
+                value={(siteMedia.offer.offerEndAt || '').slice(0, 16)}
+                onChange={(e) =>
+                  setSiteMedia({
+                    ...siteMedia,
+                    offer: { ...siteMedia.offer, offerEndAt: e.target.value },
+                  })
+                }
+                className="flex-1 min-w-0 p-2 border border-frameBorder"
+              />
+              {siteMedia.offer.offerEndAt && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteMedia({
+                      ...siteMedia,
+                      offer: { ...siteMedia.offer, offerEndAt: '' },
+                    })
+                  }
+                  className="btn-outline px-2 text-[11px] shrink-0"
+                  title="Clear target date (uses default rolling countdown)"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
           <div>
             <label className="block font-semibold text-brandMuted mb-1">Offer CTA Label</label>
@@ -500,6 +668,7 @@ export function AdminExtendedCmsSection({
             <label className="block font-semibold text-brandMuted mb-1">Offer CTA Link</label>
             <input
               type="text"
+              list="cms-route-suggestions"
               value={siteMedia.offer.ctaLink || ''}
               onChange={(e) =>
                 setSiteMedia({
@@ -516,28 +685,70 @@ export function AdminExtendedCmsSection({
       {/* Marquee & Quick Links */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="border border-cardBorder p-4 sm:p-5 space-y-2.5 bg-white text-xs">
-          <h3 className="text-base font-bold border-b border-cardBorder pb-2">Marquee Ticker Phrases</h3>
+          <div className="flex items-center justify-between border-b border-cardBorder pb-2">
+            <h3 className="text-base font-bold">Marquee Ticker Phrases</h3>
+            <button
+              type="button"
+              onClick={() =>
+                setSiteMedia({
+                  ...siteMedia,
+                  marqueeItems: [...marqueeItems, 'Handcrafted in Bhadohi'],
+                })
+              }
+              className="btn-outline py-1 px-2.5 text-[11px]"
+            >
+              <Plus size={12} /> Add Phrase
+            </button>
+          </div>
           {marqueeItems.map((m, idx) => (
-            <input
-              key={idx}
-              type="text"
-              value={m}
-              onChange={(e) => {
-                const next = [...marqueeItems];
-                next[idx] = e.target.value;
-                setSiteMedia({ ...siteMedia, marqueeItems: next });
-              }}
-              className="w-full min-w-0 p-2 border border-frameBorder"
-            />
+            <div key={idx} className="flex gap-2 items-center">
+              <input
+                type="text"
+                value={m}
+                onChange={(e) => {
+                  const next = [...marqueeItems];
+                  next[idx] = e.target.value;
+                  setSiteMedia({ ...siteMedia, marqueeItems: next });
+                }}
+                className="flex-1 min-w-0 p-2 border border-frameBorder"
+              />
+              {marqueeItems.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteMedia({
+                      ...siteMedia,
+                      marqueeItems: marqueeItems.filter((_, i) => i !== idx),
+                    })
+                  }
+                  className="p-1.5 text-brandMuted hover:text-red-700"
+                  title="Remove phrase"
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+            </div>
           ))}
         </div>
 
         <div className="border border-cardBorder p-4 sm:p-5 space-y-2.5 bg-white text-xs">
-          <h3 className="text-base font-bold border-b border-cardBorder pb-2">
-            Footer Quick Links (Column 3)
-          </h3>
+          <div className="flex items-center justify-between border-b border-cardBorder pb-2">
+            <h3 className="text-base font-bold">Footer Quick Links (Column 3)</h3>
+            <button
+              type="button"
+              onClick={() =>
+                setSiteMedia({
+                  ...siteMedia,
+                  quickLinks: [...quickLinks, { label: 'New Link', href: '/collections/all' }],
+                })
+              }
+              className="btn-outline py-1 px-2.5 text-[11px]"
+            >
+              <Plus size={12} /> Add Link
+            </button>
+          </div>
           {quickLinks.map((ql, idx) => (
-            <div key={idx} className="grid grid-cols-2 gap-2">
+            <div key={idx} className="flex gap-2 items-center">
               <input
                 type="text"
                 placeholder="Label"
@@ -547,10 +758,11 @@ export function AdminExtendedCmsSection({
                   next[idx] = { ...ql, label: e.target.value };
                   setSiteMedia({ ...siteMedia, quickLinks: next });
                 }}
-                className="w-full min-w-0 p-1.5 border border-frameBorder"
+                className="flex-1 min-w-0 p-1.5 border border-frameBorder"
               />
               <input
                 type="text"
+                list="cms-route-suggestions"
                 placeholder="/pages/..."
                 value={ql.href}
                 onChange={(e) => {
@@ -558,8 +770,23 @@ export function AdminExtendedCmsSection({
                   next[idx] = { ...ql, href: e.target.value };
                   setSiteMedia({ ...siteMedia, quickLinks: next });
                 }}
-                className="w-full min-w-0 p-1.5 border border-frameBorder"
+                className="flex-1 min-w-0 p-1.5 border border-frameBorder"
               />
+              {quickLinks.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteMedia({
+                      ...siteMedia,
+                      quickLinks: quickLinks.filter((_, i) => i !== idx),
+                    })
+                  }
+                  className="p-1.5 text-brandMuted hover:text-red-700"
+                  title="Remove link"
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -572,12 +799,34 @@ export function AdminExtendedCmsSection({
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
+            <label className="block font-semibold text-brandMuted mb-1">About Page Eyebrow</label>
+            <input
+              type="text"
+              value={aboutPage.eyebrow || ''}
+              onChange={(e) =>
+                setSiteMedia({ ...siteMedia, aboutPage: { ...aboutPage, eyebrow: e.target.value } })
+              }
+              className="w-full min-w-0 p-2 border border-frameBorder"
+            />
+          </div>
+          <div>
             <label className="block font-semibold text-brandMuted mb-1">About Page Title</label>
             <input
               type="text"
               value={aboutPage.title || ''}
               onChange={(e) =>
                 setSiteMedia({ ...siteMedia, aboutPage: { ...aboutPage, title: e.target.value } })
+              }
+              className="w-full min-w-0 p-2 border border-frameBorder"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-brandMuted mb-1">About Heritage Heading</label>
+            <input
+              type="text"
+              value={aboutPage.heading || ''}
+              onChange={(e) =>
+                setSiteMedia({ ...siteMedia, aboutPage: { ...aboutPage, heading: e.target.value } })
               }
               className="w-full min-w-0 p-2 border border-frameBorder"
             />
@@ -596,13 +845,24 @@ export function AdminExtendedCmsSection({
               className="w-full min-w-0 p-2 border border-frameBorder"
             />
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <label className="block font-semibold text-brandMuted mb-1">About Heritage Paragraph 1</label>
             <textarea
               rows={2}
               value={aboutPage.body1 || ''}
               onChange={(e) =>
                 setSiteMedia({ ...siteMedia, aboutPage: { ...aboutPage, body1: e.target.value } })
+              }
+              className="w-full min-w-0 p-2 border border-frameBorder"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-brandMuted mb-1">About Heritage Paragraph 2</label>
+            <textarea
+              rows={2}
+              value={aboutPage.body2 || ''}
+              onChange={(e) =>
+                setSiteMedia({ ...siteMedia, aboutPage: { ...aboutPage, body2: e.target.value } })
               }
               className="w-full min-w-0 p-2 border border-frameBorder"
             />
