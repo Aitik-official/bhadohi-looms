@@ -266,18 +266,6 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ siteMedia }) => {
           </>
         )}
       </div>
-
-      {/* Scroll Down Cue */}
-      <a
-        href="#shop-by-categories"
-        aria-label="Scroll to Shop by Categories"
-        className="hidden md:inline-flex items-center gap-2 absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-cardBorder shadow-md text-[10px] font-bold uppercase tracking-[0.16em] text-brandText hover:border-accent hover:text-accent transition-colors"
-      >
-        <span>Scroll</span>
-        <span className="relative w-1.5 h-3.5 rounded-full border border-brandText/40 overflow-hidden inline-flex justify-center">
-          <span className="w-0.5 h-1.5 bg-accent rounded-full animate-scrollLine" />
-        </span>
-      </a>
     </section>
   );
 };

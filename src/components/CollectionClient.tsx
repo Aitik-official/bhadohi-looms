@@ -225,18 +225,18 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
 
   return (
     <div>
-      <div className="bg-geometric-pattern py-6 md:py-8 text-center">
-        <div className="max-w-site mx-auto px-4 sm:px-6 space-y-1.5">
-          <span className="inline-block text-[10px] uppercase tracking-[0.2em] font-bold text-accent">
+      <div className="bg-geometric-pattern py-3.5 md:py-4 text-center">
+        <div className="max-w-site mx-auto px-4 sm:px-6 space-y-0.5">
+          <span className="inline-block text-[10px] uppercase tracking-[0.18em] font-bold text-accent">
             Bhadohi Looms Collection
           </span>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-brandText">
+          <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold text-brandText leading-tight">
             {activeCategory ? activeCategory.title : slug === 'all' ? t('allCarpets') : 'Carpets Collection'}
           </h1>
-          <p className="text-xs sm:text-sm text-brandMuted max-w-2xl mx-auto">
+          <p className="text-xs text-brandMuted max-w-xl mx-auto line-clamp-1 sm:line-clamp-2">
             {collectionSubtitle}
           </p>
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold">
+          <div className="pt-0.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-semibold">
             <Link href="/pages/size-guide" className="text-accent hover:underline">
               Need sizing help? Room Size Guide &rarr;
             </Link>
