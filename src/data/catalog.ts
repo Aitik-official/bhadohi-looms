@@ -85,9 +85,10 @@ export interface TestimonialItem {
 
 export const ASSETS = {
   logoWhite: '/logo.svg',
-  heroBanner: 'https://carpet-haven.myshopify.com/cdn/shop/files/hero-banner.png?v=1732360326',
+  heroBanner:
+    'https://res.cloudinary.com/rpdxkihi/image/upload/v1796645481/carpet-haven/carpet-asset-13.jpg',
   fallbackCarpet:
-    'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=900&q=80',
+    'https://res.cloudinary.com/rpdxkihi/image/upload/v1796634946/carpet-haven/carpet-asset-8.jpg',
 };
 
 export const CATEGORIES: CategoryItem[] = [
@@ -129,14 +130,13 @@ export const CATEGORIES: CategoryItem[] = [
   { id: 'cat-view-all', title: 'View All Rugs', slug: 'all', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 35, parentSlug: 'area-rugs' },
 ];
 
-const IMG_BASE = 'https://carpet-haven.myshopify.com/cdn/shop/files';
 const RUG_PHOTOS = [
-  `${IMG_BASE}/product-16.png`,
-  'https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1575414003591-ece8d0416c7a?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=80',
+  'https://res.cloudinary.com/rpdxkihi/image/upload/v1796635039/carpet-haven/carpet-asset-7.jpg',
+  'https://res.cloudinary.com/rpdxkihi/image/upload/v1796634946/carpet-haven/carpet-asset-8.jpg',
+  'https://res.cloudinary.com/rpdxkihi/image/upload/v1796634947/carpet-haven/carpet-asset-9.jpg',
+  'https://res.cloudinary.com/rpdxkihi/image/upload/v1796634948/carpet-haven/carpet-asset-10.jpg',
+  'https://res.cloudinary.com/rpdxkihi/image/upload/v1796635041/carpet-haven/carpet-asset-11.jpg',
+  'https://res.cloudinary.com/rpdxkihi/image/upload/v1796635042/carpet-haven/carpet-asset-12.jpg',
 ];
 
 export const RUG_PAD_PRICE = 45;
@@ -632,7 +632,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
     rating: 5,
     quote:
       'The craftsmanship and texture of our hand-knotted wool carpet exceeded every expectation. It completely transformed our living room.',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80',
+    avatar:
+      'https://res.cloudinary.com/rpdxkihi/image/upload/v1797923380/carpet-haven/testimonial-avatar-1.jpg',
   },
   {
     id: 't-2',
@@ -641,7 +642,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
     rating: 5,
     quote:
       'Fast delivery, rich natural colors, and zero shedding. Ordering our custom 8x10 rug online was effortless from start to finish.',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80',
+    avatar:
+      'https://res.cloudinary.com/rpdxkihi/image/upload/v1797923381/carpet-haven/testimonial-avatar-2.jpg',
   },
   {
     id: 't-3',
@@ -650,7 +652,8 @@ export const TESTIMONIALS: TestimonialItem[] = [
     rating: 5,
     quote:
       'True heirloom quality. The detail in the border and the softness underfoot make it feel like a gallery piece in our home.',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80',
+    avatar:
+      'https://res.cloudinary.com/rpdxkihi/image/upload/v1797923383/carpet-haven/testimonial-avatar-3.jpg',
   },
 ];
 
