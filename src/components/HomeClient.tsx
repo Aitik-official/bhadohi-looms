@@ -121,7 +121,8 @@ export const HomeClient: React.FC<HomeClientProps> = ({
         ].slice(0, 6)
       : [];
 
-  const trendingList = products.filter((p) => p.isTrending).slice(0, 8);
+  const flaggedTrending = products.filter((p) => p.isTrending);
+  const trendingList = (flaggedTrending.length > 0 ? flaggedTrending : products).slice(0, 8);
   const visibleTrending =
     trendingList.length > 0
       ? [...trendingList.slice(trendingOffset), ...trendingList.slice(0, trendingOffset)].slice(0, 6)
