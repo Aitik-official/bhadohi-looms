@@ -16,7 +16,7 @@ export default async function TermsPage() {
       title={policy.title}
       subtitle={
         policy.subtitle ||
-        'Clear terms covering order fulfillment, authentic hand-crafted variations, pricing, and trial guarantees.'
+        'Clear terms covering order fulfillment, authentic hand-crafted variations, pricing, and our final-sale policy.'
       }
       allPolicies={allPolicies}
       supportPhone={supportPhone}
@@ -38,7 +38,7 @@ export default async function TermsPage() {
           : undefined
       }
       primaryCta={{ label: 'Shop Collections', href: '/collections/all' }}
-      secondaryCta={{ label: 'View Returns Policy', href: '/pages/returns' }}
+      secondaryCta={{ label: 'No-Return Policy', href: '/pages/returns' }}
     />
   );
 }

@@ -81,7 +81,7 @@ export const Footer: React.FC = () => {
     <footer className="bg-geometric-pattern bg-footerBg border-t border-cardBorder text-brandText">
       {/* Heritage Assurance Strip */}
       <div className="border-b border-frameBorder/70 bg-white/45 backdrop-blur-[2px]">
-        <div className="max-w-site mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="max-w-site mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
           {[
             {
               icon: Award,
@@ -92,11 +92,6 @@ export const Footer: React.FC = () => {
               icon: Truck,
               title: t('insuredExpressTitle'),
               desc: commerceConfig.deliveryWindowText || t('insuredExpressDesc'),
-            },
-            {
-              icon: RotateCcw,
-              title: t('homeTrialTitle'),
-              desc: t('homeTrialDesc'),
             },
             {
               icon: Lock,

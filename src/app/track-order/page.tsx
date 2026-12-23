@@ -80,7 +80,7 @@ const TIMELINE_STAGES = [
   {
     key: 'delivered',
     title: 'Delivered to Your Home',
-    desc: '30-day home trial begins upon arrival.',
+    desc: 'Safely delivered and inspected at your doorstep.',
     icon: Home,
   },
 ] as const;
@@ -614,7 +614,7 @@ function TrackOrderInner() {
                       href="/pages/returns"
                       className="text-xs font-semibold text-brandMuted hover:text-accent"
                     >
-                      30-Day Home Trial &amp; Returns &rarr;
+                      No-Return / Final Sale Policy &rarr;
                     </Link>
                     <div className="flex flex-wrap gap-2">
                       <Link href="/pages/contact" className="btn-outline text-xs px-4 py-2">

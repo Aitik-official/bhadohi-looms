@@ -217,7 +217,7 @@ export default function ContactPage() {
                   href="/pages/returns"
                   className="bg-white border border-cardBorder px-3 py-2 hover:border-accent hover:text-accent font-medium transition-colors"
                 >
-                  30-Day Returns →
+                  No-Return Policy →
                 </Link>
                 <Link
                   href="/pages/custom-carpets"

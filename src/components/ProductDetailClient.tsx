@@ -498,11 +498,11 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
               </span>
             </p>
             <p className="flex items-start gap-2">
-              <RotateCcw size={15} className="shrink-0 mt-0.5" />
+              <ShieldCheck size={15} className="shrink-0 mt-0.5" />
               <span className="flex-1 min-w-0">
-                30-day risk-free home trial.{' '}
+                All sales are final &amp; non-returnable.{' '}
                 <Link href="/pages/returns" className="text-accent underline ml-1">
-                  Returns Policy
+                  No-Return Policy
                 </Link>
               </span>
             </p>
@@ -791,10 +791,6 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                   <div>
                     <span className="text-brandMuted block">Packaging</span>
                     <strong className="text-brandText">Dual-Layer Moisture-Sealed Roll</strong>
-                  </div>
-                  <div>
-                    <span className="text-brandMuted block">Home Trial</span>
-                    <strong className="text-brandText">30-Day Risk-Free Exchange</strong>
                   </div>
                   <div>
                     <span className="text-brandMuted block">Custom Loom Lead Time</span>

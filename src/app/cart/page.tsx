@@ -697,22 +697,13 @@ export default function CartPage() {
                     )}
 
                     {/* Bhadohi Order Guarantees */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div className="bg-cardBg border border-cardBorder rounded-[4px] p-4 flex items-start gap-2.5">
                         <Truck size={16} className="text-accent shrink-0 mt-0.5" />
                         <div>
                           <strong className="text-brandText block">Express Delivery</strong>
                           <span className="text-[11px] text-brandMuted">
                             {commerceConfig.deliveryWindowText}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="bg-cardBg border border-cardBorder rounded-[4px] p-4 flex items-start gap-2.5">
-                        <RotateCcw size={16} className="text-accent shrink-0 mt-0.5" />
-                        <div>
-                          <strong className="text-brandText block">30-Day Home Trial</strong>
-                          <span className="text-[11px] text-brandMuted">
-                            Free return pickup on standard sizes
                           </span>
                         </div>
                       </div>
@@ -955,7 +946,7 @@ export default function CartPage() {
                       </Link>
                       ,{' '}
                       <Link href="/pages/returns" className="text-accent underline">
-                        30-Day Returns
+                        No-Return Policy
                       </Link>
                       ,{' '}
                       <Link href="/pages/privacy" className="text-accent underline">
@@ -1151,7 +1142,7 @@ export default function CartPage() {
                 <div className="pt-2 border-t border-cardBorder space-y-2.5">
                   <div className="flex items-center justify-center gap-1.5 text-[11px] text-brandMuted">
                     <ShieldCheck size={14} className="text-accent" />
-                    <span>30-Day Home Trial · Insured Packaging</span>
+                    <span>All Sales Final · Insured Packaging</span>
                   </div>
                   <div className="flex items-center justify-center gap-1.5 flex-wrap">
                     {PAYMENT_MARKS.map((pm) => (

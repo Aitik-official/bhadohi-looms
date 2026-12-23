@@ -417,7 +417,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <div className="bg-[#eae6e1] border-y border-cardBorder py-2.5 overflow-hidden">
         <div className="marquee-track">
           {[...Array(3)].flatMap((_, loopIdx) => {
-            const marqueeIcons = [Truck, RotateCcw, Scissors, Award];
+            const marqueeIcons = [Truck, Scissors, Award];
             const items =
               language !== 'HI' && siteMedia.marqueeItems && siteMedia.marqueeItems.length > 0
                 ? siteMedia.marqueeItems.map((txt, idx) => ({
@@ -426,7 +426,6 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                   }))
                 : [
                     { icon: Truck, text: t('marqueeDelivery') },
-                    { icon: RotateCcw, text: t('marqueeTrial') },
                     { icon: Scissors, text: t('marqueeCustom') },
                     { icon: Award, text: t('marqueeWool') },
                   ];
@@ -468,7 +467,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
               <ShieldCheck key="s" size={22} />,
               <Headphones key="h" size={22} />,
               <Truck key="t" size={22} />,
-              <RotateCcw key="r" size={22} />,
+              <Award key="a" size={22} />,
             ];
             const cmsItems =
               language !== 'HI' &&

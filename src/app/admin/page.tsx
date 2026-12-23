@@ -2806,7 +2806,7 @@ function AdminDashboardInner() {
               </label>
               <input
                 type="text"
-                placeholder="Express delivery and free returns within 30 days"
+                placeholder="Free insured express delivery across India"
                 value={siteMedia.announcementText ?? DEFAULT_SITE_MEDIA.announcementText ?? ''}
                 onChange={(e) =>
                   setSiteMedia({

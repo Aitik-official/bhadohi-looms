@@ -226,7 +226,7 @@ function LoginInner() {
 
             <div className="border-t border-frameBorder/60 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-brandMuted inline-flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-accent" /> 30-Day Home Trial on standard sizes
+                <CheckCircle2 size={14} className="text-accent" /> Insured express delivery on every order
               </span>
               <Link href="/track-order" className="text-accent font-semibold hover:underline">
                 Guest Order Lookup &rarr;

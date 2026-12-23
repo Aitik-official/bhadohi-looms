@@ -198,7 +198,7 @@ export function PolicyPageLayout({
                   Ready to continue exploring Bhadohi Looms?
                 </strong>
                 <span className="text-xs text-brandMuted">
-                  Every carpet ships insured with our 30-day home trial.
+                  Every carpet ships moisture-sealed and insured. All orders are final sale.
                 </span>
               </div>
               <div className="flex flex-wrap gap-3">

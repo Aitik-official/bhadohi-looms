@@ -1509,14 +1509,14 @@ export const SizeGuideClient: React.FC = () => {
 
           <div className="bg-white border border-cardBorder rounded-[4px] p-5 space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-accent">
-              Tip 03 • 30-Day Home Trial
+              Tip 03 • Measure Before Ordering
             </span>
             <h3 className="text-lg font-bold text-brandText">
-              Exchange Standard Sizes Easily
+              Confirm Exact Room Dimensions
             </h3>
             <p className="text-xs sm:text-sm text-brandMuted leading-relaxed">
-              Unsure between 6×9 ft and 8×10 ft? Every ready-to-ship standard size qualifies for our
-              30-day risk-free home trial and free size exchange pickup.
+              Since all orders are final sale and non-returnable, double-check your floor clearance
+              using painter’s tape—or request a custom size or swatch before placing your order.
             </p>
           </div>
         </section>

@@ -431,7 +431,7 @@ export const Header: React.FC = () => {
                           </div>
 
                           <div className="mt-5 pt-3 border-t border-cardBorder flex items-center justify-between text-[11px] text-brandMuted">
-                            <span>Handcrafted in Bhadohi &bull; 30-Day Home Trial</span>
+                            <span>Handcrafted in Bhadohi &bull; Insured Express Delivery</span>
                             <Link
                               href="/pages/size-guide"
                               onClick={() => setShopMenuOpen(false)}

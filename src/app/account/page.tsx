@@ -746,7 +746,7 @@ export default function AccountPage() {
                         Bhadohi Looms Collector Privileges
                       </h3>
                       <p className="text-xs text-brandMuted mt-0.5">
-                        30-day risk-free home trial on standard sizes, insured express delivery, and
+                        Insured express delivery across India, multi-point quality inspection, and
                         complimentary CAD mockups on bespoke loom commissions.
                       </p>
                     </div>

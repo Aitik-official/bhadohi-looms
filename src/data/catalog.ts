@@ -274,43 +274,44 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
   },
   {
     slug: 'returns',
-    label: 'Returns & 30-Day Trial',
-    eyebrow: 'Risk-Free Home Trial',
-    title: 'Returns & 30-Day Home Trial',
+    label: 'No-Return Policy',
+    eyebrow: 'All Sales Final',
+    title: 'No-Return & Final Sale Policy',
     subtitle:
-      'Live with your carpet for 30 days at home. Need a different size or weave? Request a complimentary pickup.',
+      'All orders placed on Bhadohi Looms are final sale and non-returnable. Please verify dimensions, color, and weave carefully before ordering.',
     content:
-      "Try your carpet at home for 30 days. If the weave, tone, or size doesn't fit your space, request a free pickup for a full refund or exchange.\n\nReturned carpets must be unused, unwashed, and in original protective packaging. Custom commissioned sizes are eligible for exchange or store credit.",
+      'Because Bhadohi Looms fulfills every order directly as a final sale without supplier returns, we are unable to accept returns, refunds, or exchanges once an order is placed.\n\nWe encourage customers to confirm room dimensions with our Size Guide, review product photos carefully, or contact our team with any questions before checkout. If an order arrives visibly damaged in transit, please reach out to support with clear photos within 48 hours of delivery so we can assist with the carrier claim.',
     enabled: true,
     highlights: [
       {
-        title: '30-Day Home Trial',
-        desc: 'Test color, texture, and scale naturally in your room lighting for 30 days.',
+        title: 'All Sales Final',
+        desc: 'Standard and custom-sized carpet orders cannot be returned or exchanged once placed.',
       },
       {
-        title: 'Free Pickup & Exchange',
-        desc: 'Zero return pickup charges on standard ready-to-ship sizes.',
+        title: 'Measure Before Ordering',
+        desc: 'Use our Room Size Guide or ask our support team to confirm sizing and details first.',
       },
       {
-        title: 'Prompt Refund',
-        desc: 'Refunds are initiated within 3–5 business days after doorstep pickup inspection.',
+        title: 'Quality Checked & Insured',
+        desc: 'Every carpet is inspected and moisture-sealed before insured dispatch from Bhadohi.',
       },
     ],
-    sectionHeading: 'How to Request a Return or Exchange',
+    sectionHeading: 'Before You Place an Order',
     sectionItems: [
       {
-        label: 'Step 1 — Contact Concierge',
-        detail: 'Share your Order ID through Contact Us or email us within 30 days of delivery.',
+        label: 'Step 1 — Verify Dimensions',
+        detail:
+          'Measure your room carefully and leave desired floor clearance before selecting a size.',
       },
       {
-        label: 'Step 2 — Condition Check',
+        label: 'Step 2 — Ask Questions First',
         detail:
-          'Carpets must be unused, unwashed, stain-free, and rolled cleanly in protective wrapping.',
+          'Contact us anytime for fiber, weave, or lighting guidance prior to completing checkout.',
       },
       {
-        label: 'Step 3 — Custom Sizes',
+        label: 'Step 3 — Transit Damage Support',
         detail:
-          'Custom-commissioned loom sizes are woven to your measurements and qualify for store credit or dimension exchange.',
+          'Inspect outer packaging upon delivery and share photos within 48 hours if transit damage occurs.',
       },
     ],
   },
@@ -320,13 +321,13 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
     eyebrow: 'Help Center',
     title: 'Frequently Asked Questions',
     subtitle:
-      'Instant answers on insured delivery, our 30-day home trial, bespoke loom sizes, and pure wool care.',
+      'Instant answers on insured delivery, our final-sale policy, bespoke loom sizes, and pure wool care.',
     content: '',
     enabled: true,
     highlights: [
       {
-        title: 'Delivery & Trial',
-        desc: '4–6 business day insured shipping and 30-day risk-free home returns.',
+        title: 'Insured Delivery',
+        desc: '4–6 business day insured shipping in moisture-sealed protective rolls.',
       },
       {
         title: 'Bespoke Sizing',
@@ -339,19 +340,19 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
     ],
     faqItems: [
       {
-        category: 'Delivery & Trial',
+        category: 'Delivery & Orders',
         q: 'How long does carpet delivery take?',
         a: 'Ready-to-ship carpets are dispatched within 24–48 hours in moisture-resistant protective wrapping and arrive insured within 4–6 business days across India.',
       },
       {
-        category: 'Delivery & Trial',
-        q: 'How does the 30-day at-home trial work?',
-        a: 'Place the carpet in your space for up to 30 days. If the scale, weave, or tone is not right, request a free return pickup through Contact Us for a full refund or size exchange.',
+        category: 'Delivery & Orders',
+        q: 'Can I return or exchange a carpet after delivery?',
+        a: 'No. All sales on Bhadohi Looms are final and we do not accept returns, refunds, or exchanges. Please double-check your dimensions, color, and weave details before placing an order.',
       },
       {
-        category: 'Delivery & Trial',
-        q: 'Are there extra charges for shipping or pickup?',
-        a: 'Standard insured shipping and 30-day return pickups for ready-to-ship carpets are completely free.',
+        category: 'Delivery & Orders',
+        q: 'Are there extra charges for shipping?',
+        a: 'Standard insured shipping across India is completely free on ready-to-ship carpets.',
       },
       {
         category: 'Custom Looms',
@@ -360,8 +361,8 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
       },
       {
         category: 'Custom Looms',
-        q: 'Can I return a custom-commissioned carpet?',
-        a: 'Custom-woven dimensions are crafted exclusively to your floor plan, so they are eligible for seamless exchange or store credit rather than cash refunds.',
+        q: 'Can I cancel or return a custom-commissioned carpet?',
+        a: 'All orders—including custom-woven dimensions crafted to your floor plan—are final sale and non-returnable once confirmed.',
       },
       {
         category: 'Material & Care',
@@ -433,9 +434,9 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
     eyebrow: 'Storefront Agreement',
     title: 'Terms & Conditions',
     subtitle:
-      'Clear terms covering order fulfillment, authentic hand-crafted variations, pricing, and trial guarantees.',
+      'Clear terms covering order fulfillment, authentic hand-crafted variations, pricing, and our final-sale policy.',
     content:
-      'By placing an order with Bhadohi Looms, you agree to our 30-day return policy, insured shipping terms, and natural-fiber care guidelines.\n\nHand-knotted carpets may exhibit subtle artisanal variations in knot density and natural dye tone, which are hallmarks of authentic craftsmanship.',
+      'By placing an order with Bhadohi Looms, you agree to our no-return (final sale) policy, insured shipping terms, and natural-fiber care guidelines.\n\nHand-knotted carpets may exhibit subtle artisanal variations in knot density and natural dye tone, which are hallmarks of authentic craftsmanship.',
     enabled: false,
     highlights: [
       {
@@ -466,7 +467,7 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
       {
         label: 'Governing Care Guidelines',
         detail:
-          'Following our natural-fiber care steps preserves warranty and 30-day trial eligibility.',
+          'Following our natural-fiber care steps helps preserve weave integrity and longevity. All sales are final and non-returnable.',
       },
     ],
   },
@@ -658,7 +659,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
 ];
 
 export const DEFAULT_SITE_MEDIA: SiteMediaData = {
-  announcementText: 'Express delivery and free returns within 30 days',
+  announcementText: 'Free insured express delivery across India',
   categorySectionTitle: 'Shop By',
   categorySectionHighlight: 'Categories',
   hero: {
@@ -783,14 +784,13 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
         desc: 'Get free delivery on all carpet orders, carefully rolled and moisture-sealed to your doorstep.',
       },
       {
-        title: 'Money-Back Guarantee',
-        desc: 'Try your carpet at home with our hassle-free 30-day return and exchange guarantee.',
+        title: 'Quality Inspected',
+        desc: 'Every carpet undergoes hand-shearing and multi-point quality checks before insured dispatch.',
       },
     ],
   },
   marqueeItems: [
     'Free Insured Express Delivery',
-    '30-Day Risk-Free Home Trial',
     'Bespoke Loom Sizing — Zero Custom Fee',
     '100% Hand-Knotted NZ Wool & Mulberry Silk',
   ],
@@ -814,7 +814,7 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
     imageBadge: 'Bhadohi Atelier • Hand-Knotted & Hand-Tufted',
     ctaTitle: 'Looking for a bespoke dimension or shade?',
     ctaBody:
-      'Commission a custom carpet tailored to your floor plan, or test our ready collections risk-free.',
+      'Commission a custom carpet tailored to your floor plan, or explore our curated ready-to-ship collections.',
   },
   customRugsConfig: {
     heroTitle: 'Custom Carpets, Woven to Your Architecture',
@@ -839,7 +839,7 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
       'Room Styling & Sizing Advice',
       'Custom Loom Size Inquiry',
       'Order Status & Tracking',
-      '30-Day Home Trial / Return',
+      'Transit Damage / Order Help',
       'Trade & Interior Designer Inquiry',
     ],
   },

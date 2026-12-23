@@ -42,8 +42,8 @@ export default async function AboutPage() {
     },
     {
       step: '03',
-      title: 'Finishing & 30-Day Trial',
-      desc: 'Every carpet undergoes herbal washing, hand-shearing, and multi-point inspection before arriving at your doorstep with our 30-day home trial.',
+      title: 'Finishing & Quality Check',
+      desc: 'Every carpet undergoes herbal washing, hand-shearing, and multi-point inspection before being moisture-sealed and shipped insured to your doorstep.',
     },
   ];
 
@@ -51,7 +51,7 @@ export default async function AboutPage() {
     { icon: <Award size={18} />, value: '100% Artisan', label: 'Hand-Loomed Craft' },
     { icon: <Layers size={18} />, value: `${categoryCount}+ Styles`, label: 'Curated Collections' },
     { icon: <Sparkles size={18} />, value: `${productCount}+ Designs`, label: 'Ready & Custom Sizes' },
-    { icon: <ShieldCheck size={18} />, value: '30 Days', label: 'At-Home Trial Guarantee' },
+    { icon: <ShieldCheck size={18} />, value: 'Insured', label: 'Moisture-Sealed Dispatch' },
   ];
 
   return (

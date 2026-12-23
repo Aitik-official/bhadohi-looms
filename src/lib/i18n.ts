@@ -2,7 +2,7 @@ export const TRANSLATIONS = {
   EN: {
     // Top bar & Navigation
     followUs: 'Follow Us:',
-    announcement: 'Express delivery and free returns within 30 days',
+    announcement: 'Free insured express delivery across India',
     seeDetails: 'See details',
     navHome: 'Home',
     navShopAll: 'Shop All',
@@ -33,7 +33,7 @@ export const TRANSLATIONS = {
     readMore: 'Read more',
     commentsSuffix: 'Comments',
     marqueeDelivery: 'Free Insured Express Delivery',
-    marqueeTrial: '30-Day Risk-Free Home Trial',
+    marqueeTrial: 'Quality Inspected Before Dispatch',
     marqueeCustom: 'Bespoke Loom Sizing — Zero Custom Fee',
     marqueeWool: '100% Hand-Knotted NZ Wool & Mulberry Silk',
     whyChooseUs: 'WHY CHOOSE US',
@@ -49,9 +49,9 @@ export const TRANSLATIONS = {
     featShippingTitle: 'Free Insured Shipping',
     featShippingDesc:
       'Get free delivery on all carpet orders, carefully rolled and moisture-sealed to your doorstep.',
-    featTrialTitle: 'Money-Back Guarantee',
+    featTrialTitle: 'Quality Inspected',
     featTrialDesc:
-      'Try your carpet at home with our hassle-free 30-day return and exchange guarantee.',
+      'Every carpet undergoes hand-shearing and multi-point quality checks before insured dispatch.',
     customAtelierBadge: 'Bhadohi Custom Loom Atelier',
     customAtelierTitle: 'Commission a Carpet in Your Exact Room Dimensions',
     customAtelierDesc:
@@ -77,7 +77,7 @@ export const TRANSLATIONS = {
     includeRugPad: 'Include Non-Slip Carpet Pad',
     orderSwatch: 'Order a 12×12" Texture Swatch',
     freeDeliveryBadge: 'Free Delivery',
-    thirtyDayTrial: '30-day risk-free home trial.',
+    thirtyDayTrial: 'All sales are final and non-returnable.',
     handmade: 'Handmade',
 
     // Collections & Filters
@@ -127,8 +127,8 @@ export const TRANSLATIONS = {
     artisanCertifiedDesc: 'Genuine Bhadohi hand-knotted & tufted looms',
     insuredExpressTitle: 'Insured Express Delivery',
     insuredExpressDesc: 'Protective roll packaging worldwide',
-    homeTrialTitle: '30-Day Home Trial',
-    homeTrialDesc: 'Complimentary pickup on standard sizes',
+    homeTrialTitle: 'Quality Inspected',
+    homeTrialDesc: 'Hand-checked before moisture-sealed dispatch',
     secureCheckoutTitle: '256-Bit Secure Checkout',
     secureCheckoutDesc: 'UPI, cards, wallets & net banking',
     usefulLinks: 'USEFUL LINKS',
@@ -147,7 +147,7 @@ export const TRANSLATIONS = {
   HI: {
     // Top bar & Navigation
     followUs: 'हमसे जुड़ें:',
-    announcement: '30 दिनों के भीतर एक्सप्रेस डिलीवरी और मुफ्त रिटर्न',
+    announcement: 'संपूर्ण भारत में मुफ्त बीमित एक्सप्रेस डिलीवरी',
     seeDetails: 'विवरण देखें',
     navHome: 'होम',
     navShopAll: 'सभी कालीन',
@@ -178,7 +178,7 @@ export const TRANSLATIONS = {
     readMore: 'और पढ़ें',
     commentsSuffix: 'टिप्पणियाँ',
     marqueeDelivery: 'मुफ्त बीमित एक्सप्रेस डिलीवरी',
-    marqueeTrial: '30-दिन का होम ट्रायल',
+    marqueeTrial: 'डिस्पैच से पहले गुणवत्ता जांच',
     marqueeCustom: 'मनचाहा कस्टम साइज़ — बिना अतिरिक्त शुल्क',
     marqueeWool: '100% शुद्ध न्यूज़ीलैंड ऊन व मलबरी सिल्क',
     whyChooseUs: 'हमें क्यों चुनें',
@@ -194,9 +194,9 @@ export const TRANSLATIONS = {
     featShippingTitle: 'मुफ्त बीमित डिलीवरी',
     featShippingDesc:
       'हर ऑर्डर सुरक्षित नमी-रोधी पैकिंग में आपके घर तक मुफ्त पहुंचाया जाता है।',
-    featTrialTitle: '30-दिन की वापसी गारंटी',
+    featTrialTitle: 'गुणवत्ता प्रमाणित',
     featTrialDesc:
-      'घर पर बिछाकर देखें—पसंद न आने पर मानक साइज़ में आसान 30-दिन की वापसी।',
+      'हर कालीन भेजने से पहले हैंड-शियरिंग और बहु-स्तरीय गुणवत्ता जांच से गुजरता है।',
     customAtelierBadge: 'भदोही कस्टम लूम स्टूडियो',
     customAtelierTitle: 'अपने कमरे के सटीक माप में कालीन बनवाएं',
     customAtelierDesc:
@@ -222,7 +222,7 @@ export const TRANSLATIONS = {
     includeRugPad: 'नॉन-स्लिप रग पैड जोड़ें',
     orderSwatch: '12×12" टेक्सचर स्वैच मंगाएं',
     freeDeliveryBadge: 'मुफ्त डिलीवरी',
-    thirtyDayTrial: '30-दिन का जोखिम-मुक्त होम ट्रायल।',
+    thirtyDayTrial: 'सभी ऑर्डर अंतिम बिक्री (नॉन-रिटर्नेबल) हैं।',
     handmade: 'हस्तनिर्मित',
 
     // Collections & Filters
@@ -272,8 +272,8 @@ export const TRANSLATIONS = {
     artisanCertifiedDesc: 'असली भदोही हैंड-नॉटेड व टफ्टेड बुनाई',
     insuredExpressTitle: 'बीमित एक्सप्रेस डिलीवरी',
     insuredExpressDesc: 'सुरक्षित रोल पैकेजिंग में शिपिंग',
-    homeTrialTitle: '30-दिन का होम ट्रायल',
-    homeTrialDesc: 'मानक साइज़ पर मुफ्त पिकअप',
+    homeTrialTitle: 'गुणवत्ता जांच',
+    homeTrialDesc: 'डिस्पैच से पहले पूर्ण कारीगरी जांच',
     secureCheckoutTitle: '256-बिट सुरक्षित चेकआउट',
     secureCheckoutDesc: 'UPI, कार्ड, वॉलेट और नेट बैंकिंग',
     usefulLinks: 'उपयोगी लिंक',

@@ -12,11 +12,11 @@ export default async function ReturnsPage() {
   return (
     <PolicyPageLayout
       activeSlug="returns"
-      eyebrow={policy.eyebrow || 'Risk-Free Home Trial'}
+      eyebrow={policy.eyebrow || 'All Sales Final'}
       title={policy.title}
       subtitle={
         policy.subtitle ||
-        'Live with your carpet for 30 days at home. Need a different size or weave? Request a complimentary pickup.'
+        'All orders placed on Bhadohi Looms are final sale and non-returnable. Please verify dimensions and details carefully before checkout.'
       }
       allPolicies={allPolicies}
       supportPhone={supportPhone}
@@ -31,13 +31,13 @@ export default async function ReturnsPage() {
         policy.sectionItems && policy.sectionItems.length > 0
           ? [
               {
-                heading: policy.sectionHeading || 'How to Request a Return or Exchange',
+                heading: policy.sectionHeading || 'Before You Place an Order',
                 items: policy.sectionItems,
               },
             ]
           : undefined
       }
-      primaryCta={{ label: 'Request a Return', href: '/pages/contact' }}
+      primaryCta={{ label: 'Contact Support', href: '/pages/contact' }}
       secondaryCta={{ label: 'Room Size Guide', href: '/pages/size-guide' }}
     />
   );

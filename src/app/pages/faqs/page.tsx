@@ -16,7 +16,7 @@ export default async function FaqsPage() {
       title={policy.title}
       subtitle={
         policy.subtitle ||
-        'Instant answers on insured delivery, our 30-day home trial, bespoke loom sizes, and pure wool care.'
+        'Instant answers on insured delivery, our final-sale policy, bespoke loom sizes, and pure wool care.'
       }
       allPolicies={allPolicies}
       supportPhone={supportPhone}
