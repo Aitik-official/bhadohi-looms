@@ -28,6 +28,7 @@ const VALID_ORDER_STATUSES = new Set([
 
 interface IncomingOrderItem {
   productId?: unknown;
+  title?: unknown;
   color?: unknown;
   size?: unknown;
   quantity?: unknown;
@@ -146,7 +147,14 @@ export async function POST(req: NextRequest) {
       const productId = typeof item?.productId === 'string' ? item.productId.trim() : '';
       const product = productMap.get(productId);
       if (!product) {
-        return NextResponse.json({ error: `Product not found: ${productId}` }, { status: 400 });
+        const itemLabel =
+          typeof item?.title === 'string' && item.title.trim() ? item.title.trim() : productId;
+        return NextResponse.json(
+          {
+            error: `"${itemLabel}" is no longer available in our catalog. Please remove it from your bag and choose a current carpet.`,
+          },
+          { status: 400 }
+        );
       }
 
       const quantity = Number(item?.quantity);

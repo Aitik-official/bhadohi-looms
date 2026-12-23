@@ -55,11 +55,6 @@ const PAYMENT_MARKS = [
     src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/wallets/google-pay.svg',
     imgClass: 'w-full h-full object-cover',
   },
-  {
-    name: 'Apple Pay',
-    src: 'https://cdn.jsdelivr.net/gh/datatrans/payment-logos@master/assets/wallets/apple-pay.svg',
-    imgClass: 'w-full h-full object-cover',
-  },
 ];
 
 interface OrderReceipt {
@@ -913,7 +908,7 @@ export default function CartPage() {
                               {
                                 id: 'card' as const,
                                 label: 'Credit / Debit Card',
-                                sub: 'Visa, Mastercard, RuPay & Amex · 256-bit encrypted',
+                                sub: 'Visa, Mastercard & RuPay · 256-bit encrypted',
                               },
                             ]
                           : []),

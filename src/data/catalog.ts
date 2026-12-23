@@ -376,7 +376,7 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
       {
         category: 'Orders & Payments',
         q: 'What payment methods do you accept?',
-        a: 'We accept UPI, RuPay, major credit/debit cards, Apple Pay, and Cash on Delivery (COD) depending on your location. You can also apply discount codes such as WELCOME10 in the cart.',
+        a: 'We accept UPI, RuPay, major credit/debit cards, and Cash on Delivery (COD) depending on your location. You can also apply discount codes such as WELCOME10 in the cart.',
       },
       {
         category: 'Orders & Payments',

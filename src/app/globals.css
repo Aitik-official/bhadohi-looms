@@ -471,3 +471,20 @@ textarea:focus-visible {
     font-size: 0.875rem;
   }
 }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  header,
+  footer,
+  [data-sticky-atc='true'] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

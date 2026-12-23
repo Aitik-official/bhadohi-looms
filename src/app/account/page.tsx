@@ -15,6 +15,7 @@ import {
   Package,
   Phone,
   Plus,
+  Printer,
   Ruler,
   Scissors,
   ShieldCheck,
@@ -28,6 +29,7 @@ import {
 import { CustomerAddress, useStore } from '@/context/StoreContext';
 import { AccountProfilePanel } from '@/components/AccountProfilePanel';
 import { PaginationBar } from '@/components/PaginationBar';
+import { TaxInvoiceModal } from '@/components/TaxInvoiceModal';
 
 interface OrderItemLine {
   productId?: string;
@@ -41,6 +43,9 @@ interface OrderItemLine {
 
 interface CustomerOrder {
   _id: string;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
   subtotal: number;
   currency: string;
   status: string;
@@ -48,6 +53,10 @@ interface CustomerOrder {
   shippingAddress?: string;
   promoCode?: string;
   discountAmount?: number;
+  codFee?: number;
+  gstRate?: number;
+  taxAmount?: number;
+  orderNote?: string;
   courierName?: string;
   trackingNumber?: string;
   trackingUrl?: string;
@@ -123,12 +132,15 @@ export default function AccountPage() {
     cartCount,
     cartSubtotal,
     wishlist,
+    siteMedia,
+    commerceConfig,
     formatPrice,
     setIsCartOpen,
     t,
   } = useStore();
 
   const [tab, setTab] = useState<AccountTab>('overview');
+  const [printingOrder, setPrintingOrder] = useState<CustomerOrder | null>(null);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [customRequests, setCustomRequests] = useState<CustomRequestItem[]>([]);
   const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
@@ -294,6 +306,7 @@ export default function AccountPage() {
 
   return (
     <div className="pb-16">
+      <div className={printingOrder ? 'print:hidden' : ''}>
       {/* Editorial Member Header */}
       <div className="bg-geometric-pattern py-6 md:py-9">
         <div className="max-w-site mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -881,10 +894,17 @@ export default function AccountPage() {
                               </p>
                             )}
                           </div>
-                          <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
                             <span className="font-bold text-brandText">
                               Total: {ord.currency} {ord.subtotal.toLocaleString()}
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => setPrintingOrder(ord)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 border border-frameBorder bg-white hover:border-accent hover:text-accent font-semibold rounded-[2px] text-[11px]"
+                            >
+                              <Printer size={12} /> Invoice
+                            </button>
                             <Link
                               href={`/track-order?orderId=${encodeURIComponent(
                                 ord._id
@@ -1378,6 +1398,20 @@ export default function AccountPage() {
           </main>
         </div>
       </div>
+      </div>
+
+      {printingOrder && (
+        <TaxInvoiceModal
+          order={printingOrder}
+          siteMedia={siteMedia}
+          commerceConfig={commerceConfig}
+          buyerFallbackName={customer.name}
+          buyerFallbackEmail={customer.email}
+          buyerFallbackPhone={customer.phone}
+          buyerGstin={customer.gstin}
+          onClose={() => setPrintingOrder(null)}
+        />
+      )}
     </div>
   );
 }

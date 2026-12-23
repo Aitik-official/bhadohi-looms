@@ -240,16 +240,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   useEffect(() => {
+    let initialIds: string[] = [];
     try {
       const savedCart = localStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
-        if (Array.isArray(parsed)) setCart(parsed);
+        if (Array.isArray(parsed)) {
+          setCart(parsed);
+          initialIds.push(...parsed.map((l) => l?.product?.id).filter(Boolean));
+        }
       }
       const savedWishlist = localStorage.getItem(WISHLIST_STORAGE_KEY);
       if (savedWishlist) {
         const parsed = JSON.parse(savedWishlist);
-        if (Array.isArray(parsed)) setWishlist(parsed);
+        if (Array.isArray(parsed)) {
+          setWishlist(parsed);
+          initialIds.push(...parsed.filter((x): x is string => typeof x === 'string'));
+        }
       }
       const savedCurrency = localStorage.getItem(CURRENCY_STORAGE_KEY);
       if (savedCurrency) setCurrency(savedCurrency);
@@ -262,9 +269,36 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } finally {
       setHydrated(true);
     }
+
+    const pruneStaleItems = async (ids: string[]) => {
+      const uniqueIds = Array.from(new Set(ids)).filter(Boolean);
+      if (uniqueIds.length === 0) return;
+      try {
+        const res = await fetch(`/api/products?ids=${encodeURIComponent(uniqueIds.join(','))}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data.products)) return;
+        const validSet = new Set<string>(
+          data.products.map((p: { id: string }) => p.id).filter(Boolean)
+        );
+        setCart((prev) => {
+          const next = prev.filter((line) => validSet.has(line.product?.id));
+          return next.length === prev.length ? prev : next;
+        });
+        setWishlist((prev) => {
+          const next = prev.filter((id) => validSet.has(id));
+          return next.length === prev.length ? prev : next;
+        });
+      } catch {
+        // Ignore network pruning error
+      }
+    };
+
     refreshStoreSettings();
     refreshSiteChrome();
-    refreshCustomer();
+    refreshCustomer().then(() => {
+      pruneStaleItems(initialIds);
+    });
   }, []);
 
   useEffect(() => {

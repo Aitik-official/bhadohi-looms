@@ -18,6 +18,7 @@ import {
 import { AdminSidebar, AdminTab } from './components/AdminSidebar';
 import { AdminHeader } from './components/AdminHeader';
 import { TablePagination } from './components/TablePagination';
+import { TaxInvoiceModal } from '@/components/TaxInvoiceModal';
 import {
   AdminCoupon,
   AdminCouponsTab,
@@ -6004,171 +6005,12 @@ function AdminDashboardInner() {
 
       {/* Printable Order Invoice Modal */}
       {printingOrder && (
-        <div
-          className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 print:static print:bg-white print:p-0"
-          onClick={() => setPrintingOrder(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-8 shadow-2xl border border-cardBorder print:shadow-none print:border-0 print:max-h-none print:w-full"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-cardBorder pb-4 sm:pb-5 mb-5 sm:mb-6">
-              <div>
-                <img src="/logo.svg" alt="Bhadohi Looms" className="h-10 sm:h-12 w-auto mb-2" />
-                <p className="text-xs text-brandMuted">
-                  {siteMedia.footer?.phone || DEFAULT_FOOTER.phone} &bull;{' '}
-                  {siteMedia.footer?.email || DEFAULT_FOOTER.email}
-                </p>
-                {commerceConfig.storeGstin && (
-                  <p className="text-[11px] font-mono text-brandText mt-0.5">
-                    GSTIN: {commerceConfig.storeGstin}
-                  </p>
-                )}
-              </div>
-              <div className="text-left sm:text-right">
-                <h2 className="text-xl font-bold uppercase tracking-wider text-accent">
-                  Tax Invoice
-                </h2>
-                <p className="text-xs font-mono mt-1">Order #{printingOrder._id.slice(-8)}</p>
-                <p className="text-xs text-brandMuted">
-                  Date: {new Date(printingOrder.createdAt).toLocaleDateString()}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6 text-xs">
-              <div className="min-w-0">
-                <p className="font-bold uppercase text-brandMuted mb-1">Bill / Ship To</p>
-                <p className="font-bold text-sm">{printingOrder.customerName}</p>
-                <p className="break-all">{printingOrder.customerEmail}</p>
-                {printingOrder.customerPhone && <p>{printingOrder.customerPhone}</p>}
-                <p className="text-brandMuted mt-1">{printingOrder.shippingAddress}</p>
-              </div>
-              <div className="text-left sm:text-right">
-                <p className="font-bold uppercase text-brandMuted mb-1">Order Info</p>
-                <p>
-                  Status: <strong className="uppercase">{printingOrder.status}</strong>
-                </p>
-                <p>
-                  Payment:{' '}
-                  <strong className="uppercase">
-                    {printingOrder.paymentMethod || 'COD'}
-                  </strong>
-                </p>
-                {printingOrder.trackingNumber && (
-                  <p>
-                    {printingOrder.courierName || 'Courier'}:{' '}
-                    <strong className="font-mono">{printingOrder.trackingNumber}</strong>
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="overflow-x-auto mb-6 -mx-1 px-1">
-              <table className="w-full min-w-[460px] text-left text-xs border-collapse">
-                <thead>
-                  <tr className="bg-pageBg border-y border-cardBorder">
-                    <th className="py-2.5 px-3">Carpet</th>
-                    <th className="py-2.5 px-3">Variant</th>
-                    <th className="py-2.5 px-3 text-right">Qty</th>
-                    <th className="py-2.5 px-3 text-right">Price</th>
-                    <th className="py-2.5 px-3 text-right">Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-cardBorder">
-                  {printingOrder.items.map((it, idx) => (
-                    <tr key={idx}>
-                      <td className="py-2.5 px-3 font-semibold">{it.title}</td>
-                      <td className="py-2.5 px-3 text-brandMuted">
-                        {it.size}, {it.color}
-                      </td>
-                      <td className="py-2.5 px-3 text-right">{it.quantity}</td>
-                      <td className="py-2.5 px-3 text-right">
-                        {printingOrder.currency} {it.price.toLocaleString()}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-semibold">
-                        {printingOrder.currency} {(it.price * it.quantity).toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex flex-wrap justify-between items-start gap-4 border-t border-cardBorder pt-4 mb-6">
-              <div className="flex-1 min-w-[200px] text-xs text-brandMuted space-y-1">
-                {printingOrder.orderNote && (
-                  <p className="bg-pageBg border border-cardBorder p-2 rounded-[2px] text-brandText">
-                    <strong className="block text-[10px] uppercase tracking-wider text-brandMuted mb-0.5">
-                      Order Note
-                    </strong>
-                    {printingOrder.orderNote}
-                  </p>
-                )}
-              </div>
-              <div className="w-56 text-xs space-y-1 ml-auto">
-                {(printingOrder.discountAmount ?? 0) > 0 && (
-                  <div className="flex justify-between text-emerald-700 font-medium">
-                    <span>
-                      Discount {printingOrder.promoCode ? `(${printingOrder.promoCode})` : ''}
-                    </span>
-                    <span>
-                      -{printingOrder.currency}{' '}
-                      {(printingOrder.discountAmount || 0).toLocaleString()}
-                    </span>
-                  </div>
-                )}
-                {(printingOrder.codFee ?? 0) > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-brandMuted">COD Handling Fee</span>
-                    <span>
-                      {printingOrder.currency} {(printingOrder.codFee || 0).toLocaleString()}
-                    </span>
-                  </div>
-                )}
-                {(printingOrder.taxAmount ?? 0) > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-brandMuted">GST ({printingOrder.gstRate ?? 0}%)</span>
-                    <span>
-                      {printingOrder.currency} {(printingOrder.taxAmount || 0).toLocaleString()}
-                    </span>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <span className="text-brandMuted">Shipping</span>
-                  <span>Included</span>
-                </div>
-                <div className="flex justify-between text-sm font-bold pt-2 border-t border-cardBorder">
-                  <span>Grand Total</span>
-                  <span>
-                    {printingOrder.currency} {printingOrder.subtotal.toLocaleString()}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-brandMuted text-center border-t border-cardBorder pt-4">
-              Thank you for choosing Bhadohi Looms — Handcrafted Luxury Carpets.
-            </p>
-
-            <div className="flex justify-end gap-2 mt-6 print:hidden">
-              <button
-                type="button"
-                onClick={() => setPrintingOrder(null)}
-                className="btn-outline py-2 px-4 text-xs"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="btn-primary py-2 px-5 text-xs"
-              >
-                <Printer size={14} /> Print Invoice
-              </button>
-            </div>
-          </div>
-        </div>
+        <TaxInvoiceModal
+          order={printingOrder}
+          siteMedia={siteMedia}
+          commerceConfig={commerceConfig}
+          onClose={() => setPrintingOrder(null)}
+        />
       )}
     </div>
   );
