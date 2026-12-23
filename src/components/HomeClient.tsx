@@ -60,7 +60,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   const configuredTabSlugs =
     featuredCfg.tabSlugs && featuredCfg.tabSlugs.length > 0
       ? featuredCfg.tabSlugs
-      : ['modern-rugs', 'traditional-rugs', 'wool-rugs'];
+      : ['modern-carpets', 'traditional-carpets', 'wool-carpets'];
 
   const featuredTabs = configuredTabSlugs.map((slug) => {
     const matched = categories.find((c) => c.slug === slug);
@@ -70,10 +70,10 @@ export const HomeClient: React.FC<HomeClientProps> = ({
     };
   });
 
-  const [activeTab, setActiveTab] = useState<string>(featuredTabs[0]?.id || 'modern-rugs');
+  const [activeTab, setActiveTab] = useState<string>(featuredTabs[0]?.id || 'modern-carpets');
   const currentTab = featuredTabs.some((t) => t.id === activeTab)
     ? activeTab
-    : featuredTabs[0]?.id || 'modern-rugs';
+    : featuredTabs[0]?.id || 'modern-carpets';
   const [featureOffset, setFeatureOffset] = useState(0);
   const [trendingOffset, setTrendingOffset] = useState(0);
 
@@ -531,7 +531,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
               ))}
             </div>
             <Link
-              href={siteMedia.offer.ctaLink || '/collections/living-room-rugs'}
+              href={siteMedia.offer.ctaLink || '/collections/living-room-carpets'}
               className="btn-primary py-2.5 px-6"
             >
               {language === 'HI' ? t('exploreNow') : siteMedia.offer.ctaLabel || t('exploreNow')}
@@ -611,7 +611,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
         </div>
       </section>
 
-      {/* 9B. Tailored Studios: Custom Rugs Atelier & Size Recommender */}
+      {/* 9B. Tailored Studios: Custom Carpets Atelier & Size Recommender */}
       <section className="max-w-site mx-auto px-4 sm:px-6 pt-2 pb-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           <ScrollReveal variant="slideRight" delayMs={0} className="h-full">
@@ -628,10 +628,10 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                 </p>
               </div>
               <Link
-                href="/pages/custom-rugs"
+                href="/pages/custom-carpets"
                 className="self-start btn-primary bg-gold border-gold text-headerBg hover:bg-[#d89c45] hover:border-[#d89c45] text-xs px-5 py-2.5"
               >
-                {t('designCustomRug')} <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-1" />
+                {t('designCustomCarpet')} <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </div>
           </ScrollReveal>

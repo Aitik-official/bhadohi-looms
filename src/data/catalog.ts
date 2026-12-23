@@ -93,44 +93,44 @@ export const ASSETS = {
 
 export const CATEGORIES: CategoryItem[] = [
   { id: 'cat-style', title: 'Style', slug: 'style', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: true, homeOrder: 0, parentSlug: '' },
-  { id: 'cat-traditional', title: 'Traditional', slug: 'traditional-rugs', count: 41, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 1, parentSlug: 'style' },
-  { id: 'cat-modern', title: 'Modern', slug: 'modern-rugs', count: 153, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 2, parentSlug: 'style' },
-  { id: 'cat-contemporary', title: 'Contemporary', slug: 'contemporary-rugs', count: 59, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 3, parentSlug: 'style' },
-  { id: 'cat-abstract', title: 'Abstract', slug: 'abstract-rugs', count: 31, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 4, parentSlug: 'style' },
-  { id: 'cat-minimalist', title: 'Minimalist', slug: 'minimalist-rugs', count: 70, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 5, parentSlug: 'style' },
-  { id: 'cat-neutral', title: 'Neutral', slug: 'neutral-rugs', count: 33, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 6, parentSlug: 'style' },
-  { id: 'cat-ombre', title: 'Ombre', slug: 'ombre-rugs', count: 10, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 7, parentSlug: 'style' },
+  { id: 'cat-traditional', title: 'Traditional', slug: 'traditional-carpets', count: 41, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 1, parentSlug: 'style' },
+  { id: 'cat-modern', title: 'Modern', slug: 'modern-carpets', count: 153, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 2, parentSlug: 'style' },
+  { id: 'cat-contemporary', title: 'Contemporary', slug: 'contemporary-carpets', count: 59, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 3, parentSlug: 'style' },
+  { id: 'cat-abstract', title: 'Abstract', slug: 'abstract-carpets', count: 31, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 4, parentSlug: 'style' },
+  { id: 'cat-minimalist', title: 'Minimalist', slug: 'minimalist-carpets', count: 70, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 5, parentSlug: 'style' },
+  { id: 'cat-neutral', title: 'Neutral', slug: 'neutral-carpets', count: 33, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 6, parentSlug: 'style' },
+  { id: 'cat-ombre', title: 'Ombre', slug: 'ombre-carpets', count: 10, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 7, parentSlug: 'style' },
   { id: 'cat-room', title: 'Room', slug: 'room', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: true, homeOrder: 8, parentSlug: '' },
-  { id: 'cat-living-room', title: 'Living Room', slug: 'living-room-rugs', count: 298, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 9, parentSlug: 'room' },
-  { id: 'cat-bedroom', title: 'Bedroom', slug: 'bedroom-rugs', count: 269, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 10, parentSlug: 'room' },
-  { id: 'cat-dining-room', title: 'Dining Room', slug: 'dining-room-rugs', count: 74, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 11, parentSlug: 'room' },
-  { id: 'cat-hallway', title: 'Hallway & Entryway', slug: 'hallway-entryway-rugs', count: 18, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 12, parentSlug: 'room' },
+  { id: 'cat-living-room', title: 'Living Room', slug: 'living-room-carpets', count: 298, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 9, parentSlug: 'room' },
+  { id: 'cat-bedroom', title: 'Bedroom', slug: 'bedroom-carpets', count: 269, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 10, parentSlug: 'room' },
+  { id: 'cat-dining-room', title: 'Dining Room', slug: 'dining-room-carpets', count: 74, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 11, parentSlug: 'room' },
+  { id: 'cat-hallway', title: 'Hallway & Entryway', slug: 'hallway-entryway-carpets', count: 18, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 12, parentSlug: 'room' },
   { id: 'cat-construction', title: 'Construction', slug: 'construction', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: true, homeOrder: 13, parentSlug: '' },
-  { id: 'cat-hand-knotted', title: 'Hand Knotted', slug: 'hand-knotted-rugs', count: 53, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 14, parentSlug: 'construction' },
-  { id: 'cat-hand-tufted', title: 'Hand Tufted', slug: 'hand-tufted-rugs', count: 234, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 15, parentSlug: 'construction' },
-  { id: 'cat-hand-woven', title: 'Hand Woven', slug: 'hand-woven-rugs', count: 24, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 16, parentSlug: 'construction' },
-  { id: 'cat-handloom', title: 'Handloom', slug: 'handloom-rugs', count: 10, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 17, parentSlug: 'construction' },
+  { id: 'cat-hand-knotted', title: 'Hand Knotted', slug: 'hand-knotted-carpets', count: 53, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 14, parentSlug: 'construction' },
+  { id: 'cat-hand-tufted', title: 'Hand Tufted', slug: 'hand-tufted-carpets', count: 234, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 15, parentSlug: 'construction' },
+  { id: 'cat-hand-woven', title: 'Hand Woven', slug: 'hand-woven-carpets', count: 24, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 16, parentSlug: 'construction' },
+  { id: 'cat-handloom', title: 'Handloom', slug: 'handloom-carpets', count: 10, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 17, parentSlug: 'construction' },
   { id: 'cat-material', title: 'Material', slug: 'material', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: true, homeOrder: 18, parentSlug: '' },
-  { id: 'cat-wool', title: 'Wool', slug: 'wool-rugs', count: 240, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 19, parentSlug: 'material' },
-  { id: 'cat-silk', title: 'Silk', slug: 'silk-rugs', count: 35, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 20, parentSlug: 'material' },
-  { id: 'cat-jute', title: 'Jute', slug: 'jute-rugs', count: 18, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 21, parentSlug: 'material' },
+  { id: 'cat-wool', title: 'Wool', slug: 'wool-carpets', count: 240, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 19, parentSlug: 'material' },
+  { id: 'cat-silk', title: 'Silk', slug: 'silk-carpets', count: 35, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 20, parentSlug: 'material' },
+  { id: 'cat-jute', title: 'Jute', slug: 'jute-carpets', count: 18, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 21, parentSlug: 'material' },
   { id: 'cat-size', title: 'Size', slug: 'size', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: true, homeOrder: 22, parentSlug: '' },
-  { id: 'cat-4x6', title: '4x6 ft Rugs', slug: '4x6-ft-rugs', count: 282, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 23, parentSlug: 'size' },
-  { id: 'cat-5x8', title: '5x8 ft Rugs', slug: '5x8-ft-rugs', count: 300, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 24, parentSlug: 'size' },
-  { id: 'cat-6x9', title: '6x9 ft Rugs', slug: '6x9-ft-rugs', count: 300, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 25, parentSlug: 'size' },
-  { id: 'cat-8x10', title: '8x10 ft Rugs', slug: '8x10-ft-rugs', count: 301, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 26, parentSlug: 'size' },
-  { id: 'cat-9x12', title: '9x12 ft Rugs', slug: '9x12-ft-rugs', count: 301, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 27, parentSlug: 'size' },
-  { id: 'cat-10x14', title: '10x14 ft Rugs', slug: '10x14-ft-rugs', count: 206, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 28, parentSlug: 'size' },
-  { id: 'cat-area-rugs', title: 'Area Rugs', slug: 'area-rugs', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: true, homeOrder: 29, parentSlug: '' },
-  { id: 'cat-bestseller', title: 'Bestseller', slug: 'best-seller', count: 97, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 30, parentSlug: 'area-rugs' },
-  { id: 'cat-runners', title: 'Runners', slug: 'runner-rugs', count: 7, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 31, parentSlug: 'area-rugs' },
-  { id: 'cat-premium', title: 'Premium Rugs', slug: 'premium-rugs', count: 80, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 32, parentSlug: 'area-rugs' },
-  { id: 'cat-round', title: 'Round Rugs', slug: 'round-rugs', count: 14, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 33, parentSlug: 'area-rugs' },
-  { id: 'cat-shaped', title: 'Shaped Rugs', slug: 'shaped-rugs', count: 39, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 34, parentSlug: 'area-rugs' },
-  { id: 'cat-view-all', title: 'View All Rugs', slug: 'all', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 35, parentSlug: 'area-rugs' },
+  { id: 'cat-4x6', title: '4x6 ft Carpets', slug: '4x6-ft-carpets', count: 282, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 23, parentSlug: 'size' },
+  { id: 'cat-5x8', title: '5x8 ft Carpets', slug: '5x8-ft-carpets', count: 300, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 24, parentSlug: 'size' },
+  { id: 'cat-6x9', title: '6x9 ft Carpets', slug: '6x9-ft-carpets', count: 300, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 25, parentSlug: 'size' },
+  { id: 'cat-8x10', title: '8x10 ft Carpets', slug: '8x10-ft-carpets', count: 301, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 26, parentSlug: 'size' },
+  { id: 'cat-9x12', title: '9x12 ft Carpets', slug: '9x12-ft-carpets', count: 301, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 27, parentSlug: 'size' },
+  { id: 'cat-10x14', title: '10x14 ft Carpets', slug: '10x14-ft-carpets', count: 206, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 28, parentSlug: 'size' },
+  { id: 'cat-area-carpets', title: 'Area Carpets', slug: 'area-carpets', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: true, homeOrder: 29, parentSlug: '' },
+  { id: 'cat-bestseller', title: 'Bestseller', slug: 'best-seller', count: 97, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 30, parentSlug: 'area-carpets' },
+  { id: 'cat-runners', title: 'Runners', slug: 'runner-carpets', count: 7, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 31, parentSlug: 'area-carpets' },
+  { id: 'cat-premium', title: 'Premium Carpets', slug: 'premium-carpets', count: 80, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 32, parentSlug: 'area-carpets' },
+  { id: 'cat-round', title: 'Round Carpets', slug: 'round-carpets', count: 14, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 33, parentSlug: 'area-carpets' },
+  { id: 'cat-shaped', title: 'Shaped Carpets', slug: 'shaped-carpets', count: 39, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 34, parentSlug: 'area-carpets' },
+  { id: 'cat-view-all', title: 'View All Carpets', slug: 'all', count: 318, image: ASSETS.fallbackCarpet, showInNavbar: true, showOnHome: false, homeOrder: 35, parentSlug: 'area-carpets' },
 ];
 
-const RUG_PHOTOS = [
+const CARPET_PHOTOS = [
   'https://res.cloudinary.com/rpdxkihi/image/upload/v1796635039/carpet-haven/carpet-asset-7.jpg',
   'https://res.cloudinary.com/rpdxkihi/image/upload/v1796634946/carpet-haven/carpet-asset-8.jpg',
   'https://res.cloudinary.com/rpdxkihi/image/upload/v1796634947/carpet-haven/carpet-asset-9.jpg',
@@ -139,7 +139,7 @@ const RUG_PHOTOS = [
   'https://res.cloudinary.com/rpdxkihi/image/upload/v1796635042/carpet-haven/carpet-asset-12.jpg',
 ];
 
-export const RUG_PAD_PRICE = 45;
+export const CARPET_PAD_PRICE = 45;
 export const TEXTURE_SWATCH_PRICE = 15;
 export const PKR_PER_USD = 278;
 
@@ -242,7 +242,7 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
     highlights: [
       {
         title: '24–48h Dispatch',
-        desc: 'In-stock rugs are rolled, inspected, and handed over to courier within 2 business days.',
+        desc: 'In-stock carpets are rolled, inspected, and handed over to courier within 2 business days.',
       },
       {
         title: '4–6 Business Days',
@@ -256,7 +256,7 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
     sectionHeading: 'Delivery Schedule & Packaging Standards',
     sectionItems: [
       {
-        label: 'Ready-to-Ship Rugs',
+        label: 'Ready-to-Ship Carpets',
         detail:
           'Orders placed before 2:00 PM IST are dispatched within 24–48 hours with free Pan-India insured shipping.',
       },
@@ -641,7 +641,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
     role: 'Customer',
     rating: 5,
     quote:
-      'Fast delivery, rich natural colors, and zero shedding. Ordering our custom 8x10 rug online was effortless from start to finish.',
+      'Fast delivery, rich natural colors, and zero shedding. Ordering our custom 8x10 carpet online was effortless from start to finish.',
     avatar:
       'https://res.cloudinary.com/rpdxkihi/image/upload/v1797923381/carpet-haven/testimonial-avatar-2.jpg',
   },
@@ -677,13 +677,13 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
       id: 'hero-2',
       eyebrow: 'Hand-Knotted in Bhadohi',
       headline: 'Timeless Persian & Silk Craftsmanship',
-      image: RUG_PHOTOS[1],
+      image: CARPET_PHOTOS[1],
     },
     {
       id: 'hero-3',
       eyebrow: 'Artisanal Pure Wool',
       headline: 'Woven for Comfort, Built for Generations',
-      image: RUG_PHOTOS[4],
+      image: CARPET_PHOTOS[4],
     },
   ],
   featuredSection: {
@@ -691,7 +691,7 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
     title: 'Exclusive Carpet Designs',
     subtitle:
       'Discover our curated selection of premium carpets, designed to elevate your space with style and comfort..',
-    tabSlugs: ['modern-rugs', 'traditional-rugs', 'wool-rugs'],
+    tabSlugs: ['modern-carpets', 'traditional-carpets', 'wool-carpets'],
     ctaLabel: 'See All Products',
     ctaLink: '/collections/all',
   },
@@ -724,29 +724,29 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
     image: ASSETS.heroBanner,
     offerEndAt: '',
     ctaLabel: 'Explore Now',
-    ctaLink: '/collections/living-room-rugs',
+    ctaLink: '/collections/living-room-carpets',
   },
   promoBanners: [
     {
       id: 'promo-1',
       eyebrow: 'HAND-KNOTTED HERITAGE',
-      title: 'Vintage Persian Rugs',
-      link: '/collections/traditional-rugs',
-      image: RUG_PHOTOS[1],
+      title: 'Vintage Persian Carpets',
+      link: '/collections/traditional-carpets',
+      image: CARPET_PHOTOS[1],
     },
     {
       id: 'promo-2',
       eyebrow: 'ARTISANAL TEXTURES',
       title: 'Pure Wool Carpets',
-      link: '/collections/wool-rugs',
-      image: RUG_PHOTOS[2],
+      link: '/collections/wool-carpets',
+      image: CARPET_PHOTOS[2],
     },
     {
       id: 'promo-3',
       eyebrow: 'CONTEMPORARY LIVING',
-      title: 'Modern Designer Rugs',
-      link: '/collections/modern-rugs',
-      image: RUG_PHOTOS[3],
+      title: 'Modern Designer Carpets',
+      link: '/collections/modern-carpets',
+      image: CARPET_PHOTOS[3],
     },
   ],
   branding: {
@@ -795,7 +795,7 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
     '100% Hand-Knotted NZ Wool & Mulberry Silk',
   ],
   quickLinks: [
-    { label: 'Custom Rugs Atelier', href: '/pages/custom-rugs' },
+    { label: 'Custom Carpets Atelier', href: '/pages/custom-carpets' },
     { label: 'Carpet Size Guide', href: '/pages/size-guide' },
     { label: 'Wishlist', href: '/pages/wishlist' },
     { label: 'Track Your Order', href: '/track-order' },
@@ -805,21 +805,21 @@ export const DEFAULT_SITE_MEDIA: SiteMediaData = {
   aboutPage: {
     eyebrow: 'Our Weaving Heritage',
     title: 'Bhadohi Looms',
-    subtitle: 'Handcrafted rugs rooted in India’s historic carpet capital.',
+    subtitle: 'Handcrafted carpets rooted in India’s historic carpet capital.',
     heading: 'Master Artisans, Generations of Loom Craft',
     body1:
       'Born in the historic weaving clusters of Bhadohi, Uttar Pradesh, Bhadohi Looms partners directly with multi-generational master weavers, wool carders, and natural dyers to craft heirloom carpets without middleman markups.',
     body2:
-      'Every rug passes a multi-point hand-shearing, wash, and knot-density inspection before being moisture-wrapped and shipped insured to living rooms worldwide.',
+      'Every carpet passes a multi-point hand-shearing, wash, and knot-density inspection before being moisture-wrapped and shipped insured to living rooms worldwide.',
     imageBadge: 'Bhadohi Atelier • Hand-Knotted & Hand-Tufted',
     ctaTitle: 'Looking for a bespoke dimension or shade?',
     ctaBody:
-      'Commission a custom rug tailored to your floor plan, or test our ready collections risk-free.',
+      'Commission a custom carpet tailored to your floor plan, or test our ready collections risk-free.',
   },
   customRugsConfig: {
-    heroTitle: 'Custom Rugs, Woven to Your Architecture',
+    heroTitle: 'Custom Carpets, Woven to Your Architecture',
     heroSubtitle:
-      'Commission a handcrafted rug tailored to your exact floor plan, color palette, fiber, and weave—loomed by third-generation Bhadohi artisans with zero extra customization fees.',
+      'Commission a handcrafted carpet tailored to your exact floor plan, color palette, fiber, and weave—loomed by third-generation Bhadohi artisans with zero extra customization fees.',
     fibers: [
       { id: 'nz-wool', label: 'New Zealand Wool', inrPerSqFt: 850, desc: 'Soft, resilient & dense plush comfort' },
       { id: 'wool-silk', label: 'NZ Wool & Silk Blend', inrPerSqFt: 1150, desc: 'Matte wool foundation with silk highlights' },
@@ -871,24 +871,24 @@ export const PRODUCTS: ProductItem[] = [];
 export const PROMO_BANNERS = [
   {
     id: 'promo-1',
-    eyebrow: 'ISTANBUL RUGS',
+    eyebrow: 'ISTANBUL CARPETS',
     title: 'MODERN MASTERPIECES',
-    image: RUG_PHOTOS[1],
-    link: '/collections/modern-rugs',
+    image: CARPET_PHOTOS[1],
+    link: '/collections/modern-carpets',
   },
   {
     id: 'promo-2',
-    eyebrow: 'ISTANBUL RUGS',
+    eyebrow: 'ISTANBUL CARPETS',
     title: 'LUXURIOUS WEAVES',
-    image: RUG_PHOTOS[2],
-    link: '/collections/wool-rugs',
+    image: CARPET_PHOTOS[2],
+    link: '/collections/wool-carpets',
   },
   {
     id: 'promo-3',
-    eyebrow: 'ISTANBUL RUGS',
+    eyebrow: 'ISTANBUL CARPETS',
     title: 'LUXURIOUS WEAVES',
-    image: RUG_PHOTOS[4],
-    link: '/collections/traditional-rugs',
+    image: CARPET_PHOTOS[4],
+    link: '/collections/traditional-carpets',
   },
 ];
 
@@ -909,12 +909,12 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
     excerpt:
       'Discover why natural wool remains the gold standard for durability, warmth, and timeless interior comfort.',
-    image: RUG_PHOTOS[5],
+    image: CARPET_PHOTOS[5],
     content: [
       '## Built-In Resilience From Nature',
       'Natural wool fibers have been prized by master carpet weavers across Bhadohi for centuries. Unlike flat synthetic yarns that crush permanently under heavy furniture legs, wool possesses a natural coiled crimp that acts like a microscopic spring—recovering its loft even in high-traffic hallways and family living rooms.',
       '## Stain Resistance & Easy Upkeep',
-      'Each wool strand carries a microscopic outer layer of natural lanolin that helps bead liquid spills on the surface instead of soaking straight through. With regular suction-only vacuuming and quick blotting using a clean white cotton cloth, a pure wool rug effortlessly looks vibrant for decades.',
+      'Each wool strand carries a microscopic outer layer of natural lanolin that helps bead liquid spills on the surface instead of soaking straight through. With regular suction-only vacuuming and quick blotting using a clean white cotton cloth, a pure wool carpet effortlessly looks vibrant for decades.',
       '## Thermal Comfort & Acoustic Calm',
       'Beyond texture and durability, dense hand-knotted wool naturally traps a thin layer of insulating air underfoot—keeping marble and hardwood floors warm during winter mornings while absorbing echo in open-plan living and dining spaces.',
     ],
@@ -934,15 +934,15 @@ export const BLOG_POSTS: BlogPost[] = [
       'Vegetable-dyed heirloom knots mellow gently over years of sunlight instead of fading flatly.',
     ],
     excerpt:
-      'Explore the symbolism, medallion symmetry, and hand-knotted artistry behind classic Persian rugs.',
-    image: RUG_PHOTOS[4],
+      'Explore the symbolism, medallion symmetry, and hand-knotted artistry behind classic Persian carpets.',
+    image: CARPET_PHOTOS[4],
     content: [
       '## Medallion Architecture & Storycraft',
       'Every traditional Persian-inspired carpet tells a story through scrolling lotus vines, symmetrical central medallions, and balanced multi-guard borders. Woven knot by knot on vertical looms in Bhadohi, each motif anchors architectural balance inside a room.',
-      '## Styling Classic Rugs in Modern Homes',
-      'One of interior design’s strongest pairings is placing a richly detailed antique or Kashan medallion rug beneath sleek linen sofas and minimalist timber tables. The warm burgundy, indigo, and sand dyes soften contemporary sharp edges immediately.',
+      '## Styling Classic Carpets in Modern Homes',
+      'One of interior design’s strongest pairings is placing a richly detailed antique or Kashan medallion carpet beneath sleek linen sofas and minimalist timber tables. The warm burgundy, indigo, and sand dyes soften contemporary sharp edges immediately.',
       '## What Makes Hand-Knotted Truly Heirloom',
-      'Because the pile is tied individually onto structural warp threads rather than glued to backing latex, high-knot-count heritage rugs can be heirloom-washed, passed down, and enjoyed for generations.',
+      'Because the pile is tied individually onto structural warp threads rather than glued to backing latex, high-knot-count heritage carpets can be heirloom-washed, passed down, and enjoyed for generations.',
     ],
   },
   {
@@ -955,20 +955,20 @@ export const BLOG_POSTS: BlogPost[] = [
     author: 'Bhadohi Looms Atelier',
     readTime: '4 min read',
     keyTakeaways: [
-      'Select an 8×10 ft or 9×12 ft carpet so at least the front legs of every accent chair rest on the rug.',
+      'Select an 8×10 ft or 9×12 ft carpet so at least the front legs of every accent chair rest on the carpet.',
       'High-low carved geometric pile creates depth in monochrome or neutral living spaces.',
       'Leave 12–18 inches of exposed hardwood or stone border around the room perimeter for balanced proportions.',
     ],
     excerpt:
-      'Learn how architectural geometry, subtle textures, and proper rug sizing elevate contemporary rooms.',
-    image: RUG_PHOTOS[3],
+      'Learn how architectural geometry, subtle textures, and proper carpet sizing elevate contemporary rooms.',
+    image: CARPET_PHOTOS[3],
     content: [
       '## Getting Proportions Right First',
-      'Choosing a generous rug size is the fastest way to make a living room look cohesive and expansive. A carpet that floats too small under just a coffee table makes seating feel disconnected—aim instead for at least the front two legs of your sofa and lounge chairs to sit firmly on the weave.',
+      'Choosing a generous carpet size is the fastest way to make a living room look cohesive and expansive. A carpet that floats too small under just a coffee table makes seating feel disconnected—aim instead for at least the front two legs of your sofa and lounge chairs to sit firmly on the weave.',
       '## Using Texture Over Loud Color',
       'Modern interiors thrive on calm palettes—warm oat, slate, terracotta, and bone. Hand-tufted and flatweave contemporary carpets pair tonal wool-and-silk stripes or subtle organic arcs that add depth without overwhelming artwork.',
-      '## Don’t Forget a Non-Slip Rug Pad',
-      'Adding a cushioned felt-and-rubber rug pad beneath your modern carpet prevents corner curl, keeps runners aligned safely, and extends pile comfort underfoot.',
+      '## Don’t Forget a Non-Slip Carpet Pad',
+      'Adding a cushioned felt-and-rubber carpet pad beneath your modern carpet prevents corner curl, keeps runners aligned safely, and extends pile comfort underfoot.',
     ],
   },
   {
@@ -983,11 +983,11 @@ export const BLOG_POSTS: BlogPost[] = [
     keyTakeaways: [
       'Mulberry silk allows extraordinary knot densities for jewel-like floral and architectural clarity.',
       'Silk pile refracts daylight differently from two directions—creating rich sheen from every angle.',
-      'Pure silk and silk-blend rugs shine best in low-to-moderate traffic bedrooms and formal parlors.',
+      'Pure silk and silk-blend carpets shine best in low-to-moderate traffic bedrooms and formal parlors.',
     ],
     excerpt:
-      'From luminous sheen to ultra-fine knot counts, see what makes silk-blend rugs true collectible works of art.',
-    image: RUG_PHOTOS[2],
+      'From luminous sheen to ultra-fine knot counts, see what makes silk-blend carpets true collectible works of art.',
+    image: CARPET_PHOTOS[2],
     content: [
       '## Precision Knot Density & Detail',
       'Fine silk threads allow Bhadohi’s master weavers to tie extraordinarily tight knots per square inch. That structural fineness captures petal curves, calligraphy-fine borders, and botanical veining impossible to achieve in heavier gauge yarns.',

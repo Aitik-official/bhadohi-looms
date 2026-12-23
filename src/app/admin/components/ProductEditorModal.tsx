@@ -63,8 +63,8 @@ const EMPTY_PRODUCT: ProductItem = {
   title: '',
   vendor: 'Bhadohi Looms',
   category: 'Wool',
-  categorySlug: 'wool-rugs',
-  categorySlugs: ['wool-rugs'],
+  categorySlug: 'wool-carpets',
+  categorySlugs: ['wool-carpets'],
   tags: [],
   size: '4×6 ft',
   sizes: [],
@@ -541,7 +541,7 @@ export function ProductEditorModal({
             <div className="flex gap-2">
               <input
                 type="text"
-                placeholder="Add custom tag (e.g. Ombre, Premium Rugs)"
+                placeholder="Add custom tag (e.g. Ombre, Premium Carpets)"
                 value={newTagInput}
                 onChange={(e) => setNewTagInput(e.target.value)}
                 className="flex-1 min-w-0 p-2 border border-frameBorder text-xs"
@@ -845,7 +845,7 @@ export function ProductEditorModal({
           </div>
           <div>
             <label className="block text-xs font-semibold text-brandText mb-1">
-              Rug Care &amp; Maintenance
+              Carpet Care &amp; Maintenance
             </label>
             <textarea
               rows={2}

@@ -299,15 +299,15 @@ export function WishlistClient({ products }: { products: ProductItem[] }) {
               Your Wishlist Is Waiting
             </h2>
             <p className="text-sm text-brandMuted mb-6 leading-relaxed">
-              Tap the heart icon on any hand-knotted, hand-tufted, or handwoven rug to save it
+              Tap the heart icon on any hand-knotted, hand-tufted, or handwoven carpet to save it
               here while you compare palettes and room sizes.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/collections/all" className="btn-primary py-2.5 px-6 text-xs sm:text-sm">
                 {t('exploreCarpets')}
               </Link>
-              <Link href="/pages/custom-rugs" className="btn-outline py-2.5 px-6 text-xs sm:text-sm">
-                {t('designCustomRug')}
+              <Link href="/pages/custom-carpets" className="btn-outline py-2.5 px-6 text-xs sm:text-sm">
+                {t('designCustomCarpet')}
               </Link>
             </div>
           </div>
@@ -379,7 +379,7 @@ export function WishlistClient({ products }: { products: ProductItem[] }) {
                 </div>
                 <div>
                   <strong className="font-serif text-lg text-brandText block leading-snug">
-                    Comparing Rugs for Your Room?
+                    Comparing Carpets for Your Room?
                   </strong>
                   <p className="text-xs text-brandMuted mt-0.5">
                     Check exact furniture proportions in our Size Guide or commission any saved
@@ -391,7 +391,7 @@ export function WishlistClient({ products }: { products: ProductItem[] }) {
                 <Link href="/pages/size-guide" className="btn-outline py-2 px-4 text-xs bg-white">
                   <Ruler size={13} /> Room Size Guide
                 </Link>
-                <Link href="/pages/custom-rugs" className="btn-dark py-2 px-4 text-xs">
+                <Link href="/pages/custom-carpets" className="btn-dark py-2 px-4 text-xs">
                   Request Custom Size
                 </Link>
               </div>

@@ -215,7 +215,7 @@ export async function PATCH(req: NextRequest) {
         image: String(body.offer.image || DEFAULT_SITE_MEDIA.offer.image).trim(),
         offerEndAt: typeof body.offer.offerEndAt === 'string' ? body.offer.offerEndAt.trim() : '',
         ctaLabel: String(body.offer.ctaLabel || DEFAULT_SITE_MEDIA.offer.ctaLabel || 'Explore Now').trim(),
-        ctaLink: String(body.offer.ctaLink || DEFAULT_SITE_MEDIA.offer.ctaLink || '/collections/living-room-rugs').trim(),
+        ctaLink: String(body.offer.ctaLink || DEFAULT_SITE_MEDIA.offer.ctaLink || '/collections/living-room-carpets').trim(),
       };
     }
     if (Array.isArray(body?.promoBanners) && body.promoBanners.length > 0) {

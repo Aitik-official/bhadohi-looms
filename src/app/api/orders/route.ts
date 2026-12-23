@@ -224,7 +224,7 @@ export async function POST(req: NextRequest) {
       serverSubtotal += convertedPrice * quantity;
       verifiedItems.push({
         productId: product.id,
-        title: `${product.title}${isSwatch ? ' (Swatch)' : ''}${includeRugPad ? ' + Rug Pad' : ''}`,
+        title: `${product.title}${isSwatch ? ' (Swatch)' : ''}${includeRugPad ? ' + Carpet Pad' : ''}`,
         color,
         size: isSwatch ? '12×12" Swatch' : size,
         price: convertedPrice,

@@ -220,7 +220,7 @@ export default function ContactPage() {
                   30-Day Returns →
                 </Link>
                 <Link
-                  href="/pages/custom-rugs"
+                  href="/pages/custom-carpets"
                   className="bg-white border border-cardBorder px-3 py-2 hover:border-accent hover:text-accent font-medium transition-colors"
                 >
                   Custom Loom Studio →

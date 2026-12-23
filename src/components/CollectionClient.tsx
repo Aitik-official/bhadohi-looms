@@ -42,17 +42,17 @@ const ROOM_OPTIONS = ['Living Room', 'Bedroom', 'Dining Room', 'Hallway & Entryw
 
 const COLLECTION_SUMMARIES: Record<string, string> = {
   all: 'Explore our complete Bhadohi-loomed collection across hand-knotted heirlooms, plush New Zealand wool tufted carpets, and organic jute flatweaves.',
-  'hand-knotted-rugs': 'Heirloom single-knot rugs woven strand by strand on vertical looms for lifelong durability and intricate patina.',
-  'hand-tufted-rugs': 'Plush, dense New Zealand & Indian wool pile backed with organic canvas—ideal comfort underfoot for living rooms and bedrooms.',
-  'hand-woven-rugs': 'Reversible low-profile flatweaves built for dining chairs, coastal warmth, and easy everyday care.',
-  'handloom-rugs': 'Shuttle-loomed solid and subtle tonal textures tailored to calm contemporary interiors.',
-  'wool-rugs': 'Naturally stain-resistant virgin wool carpets that insulate acoustics and bounce back cleanly beneath furniture.',
-  'silk-rugs': 'Hand-spun mulberry & bamboo silk highlights prized for shifting directional sheen in formal salons.',
-  'jute-rugs': 'Braided & handwoven natural plant fibers bringing grounded organic warmth to lounges and studies.',
-  'living-room-rugs': 'Statement weaves proportioned cleanly for 3-seat sofas, sectionals, and coffee table groupings.',
-  'bedroom-rugs': 'Soft-step wool and silk blends scaled to extend comfortably beneath Queen and King beds.',
-  'dining-room-rugs': 'Tight-weave carpets designed for smooth chair pull-out clearance and low-fuss maintenance.',
-  'hallway-entryway-rugs': 'Durable runners and entry pieces framed cleanly with 4–6 inches of visible corridor floor.',
+  'hand-knotted-carpets': 'Heirloom single-knot carpets woven strand by strand on vertical looms for lifelong durability and intricate patina.',
+  'hand-tufted-carpets': 'Plush, dense New Zealand & Indian wool pile backed with organic canvas—ideal comfort underfoot for living rooms and bedrooms.',
+  'hand-woven-carpets': 'Reversible low-profile flatweaves built for dining chairs, coastal warmth, and easy everyday care.',
+  'handloom-carpets': 'Shuttle-loomed solid and subtle tonal textures tailored to calm contemporary interiors.',
+  'wool-carpets': 'Naturally stain-resistant virgin wool carpets that insulate acoustics and bounce back cleanly beneath furniture.',
+  'silk-carpets': 'Hand-spun mulberry & bamboo silk highlights prized for shifting directional sheen in formal salons.',
+  'jute-carpets': 'Braided & handwoven natural plant fibers bringing grounded organic warmth to lounges and studies.',
+  'living-room-carpets': 'Statement weaves proportioned cleanly for 3-seat sofas, sectionals, and coffee table groupings.',
+  'bedroom-carpets': 'Soft-step wool and silk blends scaled to extend comfortably beneath Queen and King beds.',
+  'dining-room-carpets': 'Tight-weave carpets designed for smooth chair pull-out clearance and low-fuss maintenance.',
+  'hallway-entryway-carpets': 'Durable runners and entry pieces framed cleanly with 4–6 inches of visible corridor floor.',
 };
 
 export const CollectionClient: React.FC<Props> = ({ slug, categories, products }) => {
@@ -240,7 +240,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
             <Link href="/pages/size-guide" className="text-accent hover:underline">
               Need sizing help? Room Size Guide &rarr;
             </Link>
-            <Link href="/pages/custom-rugs" className="text-brandText hover:text-accent hover:underline">
+            <Link href="/pages/custom-carpets" className="text-brandText hover:text-accent hover:underline">
               Request Custom Dimensions &rarr;
             </Link>
           </div>
@@ -584,7 +584,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
             <div className="flex flex-1 min-w-0">
               <input
                 type="text"
-                placeholder="Search rugs, material, weave..."
+                placeholder="Search carpets, material, weave..."
                 value={searchText}
                 onChange={(e) => {
                   setSearchText(e.target.value);
@@ -702,7 +702,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
                   <Link href="/collections/all" className="btn-outline text-xs px-4 py-2.5">
                     {t('browseAllCarpets')}
                   </Link>
-                  <Link href="/pages/custom-rugs" className="btn-dark text-xs px-4 py-2.5">
+                  <Link href="/pages/custom-carpets" className="btn-dark text-xs px-4 py-2.5">
                     Request Custom Size
                   </Link>
                 </div>
@@ -799,7 +799,7 @@ export const CollectionClient: React.FC<Props> = ({ slug, categories, products }
           >
             <div className="flex items-center justify-between border-b border-cardBorder pb-3">
               <strong className="text-base font-bold">
-                Filter Rugs {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+                Filter Carpets {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
               </strong>
               <button
                 type="button"

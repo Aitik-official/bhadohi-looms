@@ -645,7 +645,7 @@ export default function AccountPage() {
                           >
                             {wishlist.length > 0
                               ? `Review ${wishlist.length} item(s) in your wishlist`
-                              : 'Discover handwoven rugs'}
+                              : 'Discover handwoven carpets'}
                             <ArrowRight size={13} />
                           </Link>
                         </div>
@@ -751,7 +751,7 @@ export default function AccountPage() {
                       </p>
                     </div>
                   </div>
-                  <Link href="/pages/custom-rugs" className="btn-dark text-xs px-4 py-2.5 shrink-0">
+                  <Link href="/pages/custom-carpets" className="btn-dark text-xs px-4 py-2.5 shrink-0">
                     Request Custom Loom
                   </Link>
                 </div>
@@ -939,7 +939,7 @@ export default function AccountPage() {
                       Bespoke dimension inquiries submitted with {customer.email}.
                     </p>
                   </div>
-                  <Link href="/pages/custom-rugs" className="btn-primary text-xs px-4 py-2">
+                  <Link href="/pages/custom-carpets" className="btn-primary text-xs px-4 py-2">
                     <Plus size={13} /> New Custom Request
                   </Link>
                 </div>
@@ -948,14 +948,14 @@ export default function AccountPage() {
                   <div className="py-10 text-center space-y-3">
                     <Scissors size={28} className="mx-auto text-brandMuted" />
                     <p className="text-sm font-semibold text-brandText">
-                      No custom rug requests submitted yet.
+                      No custom carpet requests submitted yet.
                     </p>
                     <p className="text-xs text-brandMuted max-w-md mx-auto">
                       Need a specific hallway length, round dining diameter, or custom color palette?
                       Commission a bespoke Bhadohi weave with zero extra customization fee.
                     </p>
-                    <Link href="/pages/custom-rugs" className="btn-outline text-xs px-5 py-2.5">
-                      Open Custom Rug Atelier
+                    <Link href="/pages/custom-carpets" className="btn-outline text-xs px-5 py-2.5">
+                      Open Custom Carpet Atelier
                     </Link>
                   </div>
                 ) : (

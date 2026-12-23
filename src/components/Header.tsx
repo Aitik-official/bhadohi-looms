@@ -275,12 +275,12 @@ export const Header: React.FC = () => {
               const spotlight = hoveredSubCat || currentSubs[0] || currentGroup;
 
               const sizeHints: Record<string, string> = {
-                '4x6-ft-rugs': 'Accent & Study Corners',
-                '5x8-ft-rugs': 'Compact Living & Queen Bed',
-                '6x9-ft-rugs': 'Standard Lounge & Dining',
-                '8x10-ft-rugs': 'Living Room Centerpiece',
-                '9x12-ft-rugs': 'Grand Seating & King Suite',
-                '10x14-ft-rugs': 'Banquet & Open Villa',
+                '4x6-ft-carpets': 'Accent & Study Corners',
+                '5x8-ft-carpets': 'Compact Living & Queen Bed',
+                '6x9-ft-carpets': 'Standard Lounge & Dining',
+                '8x10-ft-carpets': 'Living Room Centerpiece',
+                '9x12-ft-carpets': 'Grand Seating & King Suite',
+                '10x14-ft-carpets': 'Banquet & Open Villa',
               };
 
               return (
@@ -366,7 +366,7 @@ export const Header: React.FC = () => {
                             onClick={() => setShopMenuOpen(false)}
                             className="mt-4 mx-1 py-2 px-3 bg-headerBg hover:bg-accent text-white text-xs font-bold tracking-wider uppercase text-center rounded-[2px] transition-colors"
                           >
-                            View All Rugs &rarr;
+                            View All Carpets &rarr;
                           </Link>
                         </div>
 
@@ -469,7 +469,7 @@ export const Header: React.FC = () => {
                                 </h4>
                                 <p className="text-[11px] text-white/80 mt-1 line-clamp-2">
                                   {spotlight.description ||
-                                    'Artisanal rugs woven with pure natural fibers in Bhadohi.'}
+                                    'Artisanal carpets woven with pure natural fibers in Bhadohi.'}
                                 </p>
                                 <span className="inline-block mt-2.5 text-[11px] font-bold uppercase tracking-wider text-gold group-hover/card:underline">
                                   Browse Collection &rarr;
@@ -486,10 +486,10 @@ export const Header: React.FC = () => {
             })()}
 
             <Link
-              href="/pages/custom-rugs"
-              className={navLinkClass(pathname === '/pages/custom-rugs')}
+              href="/pages/custom-carpets"
+              className={navLinkClass(pathname === '/pages/custom-carpets')}
             >
-              {t('navCustomRugs')}
+              {t('navCustomCarpets')}
             </Link>
 
             <Link
@@ -740,11 +740,11 @@ export const Header: React.FC = () => {
                   </div>
                 ))}
               <Link
-                href="/pages/custom-rugs"
+                href="/pages/custom-carpets"
                 className="text-sm font-semibold py-1.5 border-b border-[#f0ece6] text-accent"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                {t('navCustomRugs')}
+                {t('navCustomCarpets')}
               </Link>
               <Link
                 href="/blogs/news"

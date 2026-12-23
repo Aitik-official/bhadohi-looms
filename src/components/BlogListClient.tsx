@@ -266,8 +266,8 @@ export const BlogListClient: React.FC<{ posts: BlogPost[] }> = ({ posts }) => {
             <Link href="/pages/size-guide" className="btn-outline bg-white text-xs px-4 py-2.5">
               <Ruler size={13} /> Room Size Guide
             </Link>
-            <Link href="/pages/custom-rugs" className="btn-primary text-xs px-5 py-2.5">
-              <Scissors size={13} /> Design Custom Rug
+            <Link href="/pages/custom-carpets" className="btn-primary text-xs px-5 py-2.5">
+              <Scissors size={13} /> Design Custom Carpet
             </Link>
           </div>
         </section>

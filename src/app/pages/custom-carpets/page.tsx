@@ -2,17 +2,17 @@ import type { Metadata } from 'next';
 import { DEFAULT_FOOTER } from '@/data/catalog';
 import { connectDB } from '@/lib/mongodb';
 import { SiteMediaModel } from '@/models/SiteMedia';
-import { CustomRugsClient } from '@/components/CustomRugsClient';
+import { CustomCarpetsClient } from '@/components/CustomCarpetsClient';
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Custom Rugs & Bespoke Loom Atelier | Bhadohi Looms',
+  title: 'Custom Carpets & Bespoke Loom Atelier | Bhadohi Looms',
   description:
-    'Design a bespoke hand-knotted or hand-tufted rug tailored to your exact dimensions, palette, and fiber with zero extra customization fees.',
+    'Design a bespoke hand-knotted or hand-tufted carpet tailored to your exact dimensions, palette, and fiber with zero extra customization fees.',
 };
 
-export default async function CustomRugsPage() {
+export default async function CustomCarpetsPage() {
   let supportEmail = DEFAULT_FOOTER.email;
   let supportPhone = DEFAULT_FOOTER.phone;
 
@@ -27,5 +27,5 @@ export default async function CustomRugsPage() {
     // fallback to defaults
   }
 
-  return <CustomRugsClient supportEmail={supportEmail} supportPhone={supportPhone} />;
+  return <CustomCarpetsClient supportEmail={supportEmail} supportPhone={supportPhone} />;
 }

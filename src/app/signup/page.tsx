@@ -23,7 +23,7 @@ const ACCOUNT_BENEFITS = [
   },
   {
     icon: Heart,
-    title: 'Save & Compare Your Favorite Rugs',
+    title: 'Save & Compare Your Favorite Carpets',
     desc: 'Keep curated weaves in your wishlist across visits and devices.',
   },
   {

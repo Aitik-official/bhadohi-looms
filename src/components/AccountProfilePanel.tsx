@@ -596,7 +596,7 @@ export const AccountProfilePanel: React.FC<Props> = ({
               },
               {
                 key: 'customLoomAlerts' as const,
-                title: 'Custom Rug CAD Mockup Notifications',
+                title: 'Custom Carpet CAD Mockup Notifications',
                 desc: 'Instant alerts when studio designers upload scaled bespoke loom quotes.',
               },
               {
@@ -801,7 +801,7 @@ export const AccountProfilePanel: React.FC<Props> = ({
           <h3 className="text-sm font-bold text-brandText">Your Account Data</h3>
           <p className="text-[11px] text-brandMuted leading-relaxed">
             Download a JSON copy of your profile details, saved delivery addresses, orders, and
-            custom rug quotes.
+            custom carpet quotes.
           </p>
           <button
             type="button"

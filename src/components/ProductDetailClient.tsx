@@ -380,7 +380,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
             </div>
           </div>
 
-          {/* 1-Click Non-Slip Rug Pad Upsell */}
+          {/* 1-Click Non-Slip Carpet Pad Upsell */}
           <label className="flex items-center justify-between gap-3 bg-cardBg border border-cardBorder p-3 mb-4 cursor-pointer">
             <div className="flex items-center gap-2.5 text-[13px] min-w-0">
               <input
@@ -390,7 +390,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                 className="shrink-0"
               />
               <div className="min-w-0">
-                <strong>Add Non-Slip Felt + Rubber Rug Pad</strong>
+                <strong>Add Non-Slip Felt + Rubber Carpet Pad</strong>
                 <span className="block text-[11px] text-brandMuted">
                   Prevents slipping &amp; adds plush cushion
                 </span>
@@ -642,7 +642,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                 <Phone size={15} />
               </a>
               <a
-                href={`https://wa.me/${supportPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi, I would like rug guidance for ${product.title}`)}`}
+                href={`https://wa.me/${supportPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi, I would like carpet guidance for ${product.title}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp Atelier"
@@ -651,7 +651,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                 <MessageCircle size={15} />
               </a>
               <Link
-                href="/pages/custom-rugs"
+                href="/pages/custom-carpets"
                 className="px-3.5 py-2 bg-gold hover:bg-accent text-white text-xs font-bold tracking-wide rounded-[2px] transition-colors whitespace-nowrap"
               >
                 Book Custom Loom &rarr;
@@ -752,7 +752,7 @@ export const ProductDetailClient: React.FC<Props> = ({ product, related }) => {
                   Fiber Longevity Guide
                 </span>
                 <h3 className="font-serif text-2xl font-bold text-brandText mb-3">
-                  Rug Care &amp; Maintenance
+                  Carpet Care &amp; Maintenance
                 </h3>
                 <p className="leading-relaxed mb-4">
                   {product.careInstructions ||

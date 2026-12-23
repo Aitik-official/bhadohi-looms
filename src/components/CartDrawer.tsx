@@ -115,12 +115,12 @@ export const CartDrawer: React.FC = () => {
                   <span>&rarr;</span>
                 </Link>
                 <Link
-                  href="/pages/custom-rugs"
+                  href="/pages/custom-carpets"
                   onClick={() => setIsCartOpen(false)}
                   className="flex items-center justify-between p-2.5 bg-pageBg border border-cardBorder rounded-[3px] text-brandText hover:border-accent font-semibold"
                 >
                   <span className="inline-flex items-center gap-2">
-                    <Scissors size={13} className="text-accent" /> Design a Custom Rug
+                    <Scissors size={13} className="text-accent" /> Design a Custom Carpet
                   </span>
                   <span>&rarr;</span>
                 </Link>
@@ -164,7 +164,7 @@ export const CartDrawer: React.FC = () => {
                         onChange={() => toggleRugPad(line.product.id, line.color, line.size)}
                       />
                       <span>
-                        Add Non-Slip Rug Pad (+{formatPrice(rugPadPriceUsd)})
+                        Add Non-Slip Carpet Pad (+{formatPrice(rugPadPriceUsd)})
                       </span>
                     </label>
                   )}

@@ -167,7 +167,7 @@ export async function POST(req: NextRequest) {
       const sizes =
         parsedSizes.length > 0 ? parsedSizes : buildDefaultSizes(price, compareAtPrice);
 
-      const categorySlug = String(row.categorySlug || 'wool-rugs').trim();
+      const categorySlug = String(row.categorySlug || 'wool-carpets').trim();
       const extraCategorySlugs = Array.isArray(row.categorySlugs)
         ? row.categorySlugs.map((s: unknown) => String(s).trim()).filter(Boolean)
         : String(row.categorySlugs || '')

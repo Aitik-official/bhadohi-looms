@@ -12,7 +12,7 @@ interface EnquiryAuthGateProps {
 }
 
 /**
- * Shared sign-in / sign-up prompt shown before submitting contact or bespoke rug enquiries.
+ * Shared sign-in / sign-up prompt shown before submitting contact or bespoke carpet enquiries.
  */
 export function EnquiryAuthGate({
   redirectPath,

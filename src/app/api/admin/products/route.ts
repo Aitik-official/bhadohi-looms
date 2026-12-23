@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     const compareAtPrice = body.compareAtPrice ? Number(body.compareAtPrice) : Math.round(price * 1.15);
     const image = body.image || 'https://res.cloudinary.com/rpdxkihi/image/upload/v1796635039/carpet-haven/carpet-asset-7.jpg';
 
-    const categorySlug = body.categorySlug || 'wool-rugs';
+    const categorySlug = body.categorySlug || 'wool-carpets';
     const categorySlugs = Array.isArray(body.categorySlugs)
       ? Array.from(new Set([categorySlug, ...body.categorySlugs.map((s: unknown) => String(s).trim()).filter(Boolean)]))
       : [categorySlug];

@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
   const userId = getCustomerIdFromRequest(req);
   if (!userId) {
     return NextResponse.json(
-      { error: 'Please sign in or create an account before submitting a custom rug enquiry.' },
+      { error: 'Please sign in or create an account before submitting a custom carpet enquiry.' },
       { status: 401 }
     );
   }
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     } | null>();
     if (!activeUser || activeUser.isDisabled) {
       return NextResponse.json(
-        { error: 'Please sign in with an active account to submit a custom rug enquiry.' },
+        { error: 'Please sign in with an active account to submit a custom carpet enquiry.' },
         { status: 401 }
       );
     }
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
     }
 
     const dbCount = await ProductModel.countDocuments();
-    let productTitle = asTrimmedString(body?.productTitle, 140) || 'Bespoke Custom Rug';
+    let productTitle = asTrimmedString(body?.productTitle, 140) || 'Bespoke Custom Carpet';
     let estimatedPrice = 0;
 
     if (productId === 'bespoke-custom') {

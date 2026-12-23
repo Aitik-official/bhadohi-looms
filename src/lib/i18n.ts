@@ -6,7 +6,7 @@ export const TRANSLATIONS = {
     seeDetails: 'See details',
     navHome: 'Home',
     navShopAll: 'Shop All',
-    navCustomRugs: 'Custom Rugs',
+    navCustomCarpets: 'Custom Carpets',
     navJournal: 'Journal',
     navAbout: 'About',
     navContact: 'Contact',
@@ -15,7 +15,7 @@ export const TRANSLATIONS = {
     shopAllCarpets: 'Shop All Carpets',
     sizeGuideNav: 'Size Guide',
     searchTitle: 'SEARCH BHADOHI LOOMS',
-    searchPlaceholder: 'Search hand-knotted wool, Persian rugs, silk...',
+    searchPlaceholder: 'Search hand-knotted wool, Persian carpets, silk...',
     languageAndCurrency: 'Language & Currency',
     myAccount: 'My Account',
     signIn: 'Sign In',
@@ -53,10 +53,10 @@ export const TRANSLATIONS = {
     featTrialDesc:
       'Try your carpet at home with our hassle-free 30-day return and exchange guarantee.',
     customAtelierBadge: 'Bhadohi Custom Loom Atelier',
-    customAtelierTitle: 'Commission a Rug in Your Exact Room Dimensions',
+    customAtelierTitle: 'Commission a Carpet in Your Exact Room Dimensions',
     customAtelierDesc:
       'Choose hand-knotted wool, mulberry silk, or natural jute tailored to any architectural size or palette—with scaled CAD mockups and zero extra customization fee.',
-    designCustomRug: 'Design a Custom Rug',
+    designCustomCarpet: 'Design a Custom Carpet',
     sizeStudioBadge: 'Interactive Proportion Studio',
     sizeStudioTitle: 'Unsure Between 6×9 ft and 8×10 ft?',
     sizeStudioDesc:
@@ -74,15 +74,15 @@ export const TRANSLATIONS = {
     colorLabel: 'Color',
     colorsSuffix: 'colors',
     requestCustomSize: 'Request Custom Size',
-    includeRugPad: 'Include Non-Slip Rug Pad',
+    includeRugPad: 'Include Non-Slip Carpet Pad',
     orderSwatch: 'Order a 12×12" Texture Swatch',
     freeDeliveryBadge: 'Free Delivery',
     thirtyDayTrial: '30-day risk-free home trial.',
     handmade: 'Handmade',
 
     // Collections & Filters
-    allCarpets: 'All Carpets & Rugs',
-    filterProducts: 'Filter Rugs',
+    allCarpets: 'All Carpets',
+    filterProducts: 'Filter Carpets',
     productCategories: 'Product Categories',
     clearAll: 'Clear All Filters',
     sortBy: 'Sort by:',
@@ -151,7 +151,7 @@ export const TRANSLATIONS = {
     seeDetails: 'विवरण देखें',
     navHome: 'होम',
     navShopAll: 'सभी कालीन',
-    navCustomRugs: 'कस्टम गलीचे',
+    navCustomCarpets: 'कस्टम गलीचे',
     navJournal: 'जर्नल',
     navAbout: 'हमारे बारे में',
     navContact: 'संपर्क करें',
@@ -201,7 +201,7 @@ export const TRANSLATIONS = {
     customAtelierTitle: 'अपने कमरे के सटीक माप में कालीन बनवाएं',
     customAtelierDesc:
       'अपने कमरे के आकार और रंग के अनुसार हैंड-नॉटेड ऊन, सिल्क या जूट का कस्टम डिज़ाइन चुनें — बिना किसी अतिरिक्त कस्टम शुल्क के।',
-    designCustomRug: 'कस्टम गलीचा डिज़ाइन करें',
+    designCustomCarpet: 'कस्टम गलीचा डिज़ाइन करें',
     sizeStudioBadge: 'इंटरैक्टिव साइज़ स्टूडियो',
     sizeStudioTitle: '6×9 फीट और 8×10 फीट में उलझन है?',
     sizeStudioDesc:

@@ -29,7 +29,7 @@ export async function generateMetadata({
       cat = CATEGORIES.find((c) => c.slug === slug);
     }
   }
-  const title = cat ? `${cat.title} Collection | Bhadohi Looms` : 'All Carpets & Rugs | Bhadohi Looms';
+  const title = cat ? `${cat.title} Collection | Bhadohi Looms` : 'All Carpets | Bhadohi Looms';
   return {
     title,
     description: `Browse ${cat ? cat.title : 'hand-knotted wool, vintage Persian, and modern carpets'} crafted in Bhadohi in multiple sizes and colors.`,

@@ -200,7 +200,7 @@ export default async function BlogDetailPage({
 
           <div className="bg-geometric-pattern border border-cardBorder p-5 flex flex-col gap-3">
             <h3 className="text-base font-bold text-brandText">
-              Looking for a Bespoke Rug Size?
+              Looking for a Bespoke Carpet Size?
             </h3>
             <p className="text-xs text-brandMuted leading-relaxed">
               Our Bhadohi master weavers craft custom wool, Persian, and silk dimensions tailored to

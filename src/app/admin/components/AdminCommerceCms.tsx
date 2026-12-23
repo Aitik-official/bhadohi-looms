@@ -36,7 +36,7 @@ export function AdminCommerceSettingsCard({
         <div>
           <h2 className="text-base font-bold">Checkout, Shipping, GST &amp; Add-On Pricing Rules</h2>
           <p className="text-[11px] text-brandMuted mt-0.5">
-            Controls live shipping fees, COD charges, rug pad/swatch add-ons, GST tax rate, and payment methods across Checkout &amp; Invoices.
+            Controls live shipping fees, COD charges, carpet pad/swatch add-ons, GST tax rate, and payment methods across Checkout &amp; Invoices.
           </p>
         </div>
         <button type="submit" disabled={saving} className="btn-primary py-2 px-4 text-xs shrink-0">
@@ -105,7 +105,7 @@ export function AdminCommerceSettingsCard({
         </div>
         <div>
           <label className="block text-[11px] font-bold uppercase text-brandMuted mb-1">
-            Non-Slip Rug Pad (₹)
+            Non-Slip Carpet Pad (₹)
           </label>
           <input
             type="number"
@@ -342,11 +342,11 @@ export function AdminExtendedCmsSection({
     <div className="flex flex-col gap-5">
       <datalist id="cms-route-suggestions">
         <option value="/collections/all" />
-        <option value="/collections/living-room-rugs" />
-        <option value="/collections/modern-rugs" />
-        <option value="/collections/traditional-rugs" />
-        <option value="/collections/wool-rugs" />
-        <option value="/pages/custom-rugs" />
+        <option value="/collections/living-room-carpets" />
+        <option value="/collections/modern-carpets" />
+        <option value="/collections/traditional-carpets" />
+        <option value="/collections/wool-carpets" />
+        <option value="/pages/custom-carpets" />
         <option value="/pages/size-guide" />
         <option value="/pages/about-us" />
         <option value="/pages/contact" />

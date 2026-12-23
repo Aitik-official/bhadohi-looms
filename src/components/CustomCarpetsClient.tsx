@@ -58,7 +58,7 @@ const ATELIER_STAGES = [
     title: 'Consultation & Room Brief',
     tagline: 'Share room measurements, photos, or inspiration',
     summary:
-      'Start by telling our Bhadohi weaving consultants about your room layout, seating arrangement, lighting, and daily foot traffic. Send room photos, floor plans, or an existing rug link you want adapted.',
+      'Start by telling our Bhadohi weaving consultants about your room layout, seating arrangement, lighting, and daily foot traffic. Send room photos, floor plans, or an existing carpet link you want adapted.',
     deliverables: ['Room Proportion Advice', 'Inspiration & Mood Board Review', 'Exact Dimension Planning'],
     image:
       'https://res.cloudinary.com/rpdxkihi/image/upload/v1797416458/bhadohi-rugs/ombre-green-hand-tufted-wool-rug-1-9dd6cbc7.jpg',
@@ -78,7 +78,7 @@ const ATELIER_STAGES = [
     title: 'Fiber, Weave & Pile Selection',
     tagline: 'New Zealand wool, mulberry silk, or natural jute',
     summary:
-      'Select your preferred loom technique (Hand-Knotted, Hand-Tufted, Handwoven, or Handloom), fiber blend, pile height, and backing finish so the rug looks luminous and feels right underfoot.',
+      'Select your preferred loom technique (Hand-Knotted, Hand-Tufted, Handwoven, or Handloom), fiber blend, pile height, and backing finish so the carpet looks luminous and feels right underfoot.',
     deliverables: ['Pure Fiber Blends', 'Custom Pile Height (6–14mm)', 'Optional Yarn Swatch Kit'],
     image:
       'https://res.cloudinary.com/rpdxkihi/image/upload/v1797416508/bhadohi-rugs/awox-hand-knotted-wool-rug-1-ee5eb092.jpg',
@@ -133,13 +133,13 @@ const PALETTE_SWATCHES = [
 const CUSTOM_FAQS: PolicyFaqItem[] = [
   {
     category: 'Bespoke Process',
-    q: 'What is a custom rug?',
-    a: 'A custom or bespoke rug is a made-to-order carpet tailored to your exact specifications—including dimensions, shape (rectangle, round, runner, or organic), color palette, fiber blend, and weave construction.',
+    q: 'What is a custom carpet?',
+    a: 'A custom or bespoke carpet is a made-to-order carpet tailored to your exact specifications—including dimensions, shape (rectangle, round, runner, or organic), color palette, fiber blend, and weave construction.',
   },
   {
     category: 'Timelines',
-    q: 'How long does a custom rug take to weave and deliver?',
-    a: 'Hand-tufted, handwoven, and handloom commissions typically take 4–7 weeks, while intricate high-knot-count hand-knotted heirloom rugs take 8–10 weeks. Our Bhadohi atelier confirms your exact dispatch schedule upon CAD approval.',
+    q: 'How long does a custom carpet take to weave and deliver?',
+    a: 'Hand-tufted, handwoven, and handloom commissions typically take 4–7 weeks, while intricate high-knot-count hand-knotted heirloom carpets take 8–10 weeks. Our Bhadohi atelier confirms your exact dispatch schedule upon CAD approval.',
   },
   {
     category: 'Design & Samples',
@@ -148,13 +148,13 @@ const CUSTOM_FAQS: PolicyFaqItem[] = [
   },
   {
     category: 'Pricing',
-    q: 'Is there any extra charge for custom rugs?',
-    a: 'No—we do not charge extra customization or design consultation fees. You pay based purely on your rug’s final square footage, fiber selection, and weave construction.',
+    q: 'Is there any extra charge for custom carpets?',
+    a: 'No—we do not charge extra customization or design consultation fees. You pay based purely on your carpet’s final square footage, fiber selection, and weave construction.',
   },
   {
     category: 'Catalog Adaptations',
-    q: 'Can I customize any rug design from your ready catalog?',
-    a: 'Yes! Pick any rug from Bhadohi Looms and request custom dimensions (including oversized rooms, runners, or round shapes), subtle color swaps, or border adjustments.',
+    q: 'Can I customize any carpet design from your ready catalog?',
+    a: 'Yes! Pick any carpet from Bhadohi Looms and request custom dimensions (including oversized rooms, runners, or round shapes), subtle color swaps, or border adjustments.',
   },
   {
     category: 'Materials',
@@ -163,7 +163,7 @@ const CUSTOM_FAQS: PolicyFaqItem[] = [
   },
 ];
 
-export function CustomRugsClient({
+export function CustomCarpetsClient({
   supportEmail,
   supportPhone,
 }: {
@@ -197,7 +197,7 @@ export function CustomRugsClient({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [referenceRug, setReferenceRug] = useState('');
+  const [referenceCarpet, setReferenceCarpet] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -240,7 +240,7 @@ export function CustomRugsClient({
     setSubmittedRef(null);
 
     const specSummary = [
-      `[Bespoke Custom Rug Commission]`,
+      `[Bespoke Custom Carpet Commission]`,
       `Shape: ${shape}`,
       `Dimensions: ${shape === 'Round' ? `${widthFt} ft Diameter` : `${widthFt}×${effectiveLength} ft`} (${areaSqFt} sq.ft.)`,
       `Fiber: ${activeFiber.label}`,
@@ -249,7 +249,7 @@ export function CustomRugsClient({
       `Palette: ${selectedColors.join(', ') || 'To be discussed'}`,
       `Est. Budget: ₹${estimatedInr.toLocaleString('en-IN')}`,
       phone.trim() ? `Phone: ${phone.trim()}` : '',
-      referenceRug.trim() ? `Reference Design: ${referenceRug.trim()}` : '',
+      referenceCarpet.trim() ? `Reference Design: ${referenceCarpet.trim()}` : '',
       notes.trim() ? `Notes: ${notes.trim()}` : '',
     ]
       .filter(Boolean)
@@ -293,10 +293,10 @@ export function CustomRugsClient({
 
       const customData = await customRes.json().catch(() => ({}));
       setSubmittedRef(customData?.id ? `BL-${String(customData.id).slice(-6).toUpperCase()}` : 'RECEIVED');
-      setReferenceRug('');
+      setReferenceCarpet('');
       setNotes('');
     } catch {
-      setError('Network error while submitting your custom rug brief. Please try again.');
+      setError('Network error while submitting your custom carpet brief. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -315,11 +315,11 @@ export function CustomRugsClient({
               <Sparkles size={14} /> Bhadohi Looms Bespoke Atelier
             </span>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-[44px] font-bold text-brandText leading-[1.12]">
-              {siteMedia.customRugsConfig?.heroTitle || 'Custom Rugs, Woven to Your Architecture'}
+              {siteMedia.customRugsConfig?.heroTitle || 'Custom Carpets, Woven to Your Architecture'}
             </h1>
             <p className="text-sm sm:text-[15px] text-brandMuted leading-relaxed max-w-[560px]">
               {siteMedia.customRugsConfig?.heroSubtitle ||
-                'Commission a handcrafted rug tailored to your exact floor plan, color palette, fiber, and weave—loomed by third-generation Bhadohi artisans with zero extra customization fees.'}
+                'Commission a handcrafted carpet tailored to your exact floor plan, color palette, fiber, and weave—loomed by third-generation Bhadohi artisans with zero extra customization fees.'}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-2.5 pt-1">
@@ -341,7 +341,7 @@ export function CustomRugsClient({
 
             <div className="flex flex-wrap gap-3 pt-2">
               <a href="#commission-form" className="btn-primary py-3 px-6 text-xs sm:text-sm">
-                Design Your Custom Rug
+                Design Your Custom Carpet
               </a>
               <Link href="/collections/all" className="btn-outline py-3 px-6 text-xs sm:text-sm bg-white/75">
                 Browse Ready Catalog
@@ -484,7 +484,7 @@ export function CustomRugsClient({
             Interactive Bespoke Builder
           </p>
           <h2 className="font-serif text-3xl sm:text-[36px] font-bold text-brandText">
-            Configure Your Custom Rug &amp; Request a CAD Quote
+            Configure Your Custom Carpet &amp; Request a CAD Quote
           </h2>
           <p className="text-sm text-brandMuted mt-1.5">
             Customize shape, dimensions, fiber, weave, and palette to see an instant studio estimate,
@@ -498,7 +498,7 @@ export function CustomRugsClient({
             {/* Shape */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-brandText mb-2">
-                01. Rug Shape
+                01. Carpet Shape
               </label>
               <div className="flex flex-wrap gap-2">
                 {SHAPES.map((sh) => (
@@ -738,9 +738,9 @@ export function CustomRugsClient({
               </div>
             ) : !customer ? (
               <EnquiryAuthGate
-                redirectPath="/pages/custom-rugs"
+                redirectPath="/pages/custom-carpets"
                 title="Sign In or Create an Account to Request a Bespoke Quote"
-                description="Sign in or sign up before sending your custom rug commission brief so we can save your email and phone contact details and share CAD previews inside your account."
+                description="Sign in or sign up before sending your custom carpet commission brief so we can save your email and phone contact details and share CAD previews inside your account."
               />
             ) : (
             <form
@@ -749,7 +749,7 @@ export function CustomRugsClient({
             >
               <div>
                 <h3 className="font-serif text-2xl font-bold text-brandText">
-                  Let&apos;s Make Your Rug
+                  Let&apos;s Make Your Carpet
                 </h3>
                 <p className="text-xs text-brandMuted mt-0.5">
                   Send your configuration to receive scaled CAD mock-ups &amp; exact pricing within 24 hours.
@@ -806,13 +806,13 @@ export function CustomRugsClient({
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
-                  Reference Catalog Rug or Mood-Board Link (Optional)
+                  Reference Catalog Carpet or Mood-Board Link (Optional)
                 </label>
                 <input
                   type="text"
-                  value={referenceRug}
-                  onChange={(e) => setReferenceRug(e.target.value)}
-                  placeholder="e.g. Ombre Green Hand Tufted Wool Rug"
+                  value={referenceCarpet}
+                  onChange={(e) => setReferenceCarpet(e.target.value)}
+                  placeholder="e.g. Ombre Green Hand Tufted Wool Carpet"
                   className="w-full p-2.5 border border-frameBorder text-sm bg-white"
                 />
               </div>
@@ -867,7 +867,7 @@ export function CustomRugsClient({
             {
               icon: <Layers size={18} />,
               title: 'Heritage Loom Choice',
-              desc: 'Choose 100+ knot heirloom hand-knotted rugs, plush hand-tufted, or crisp flatweaves.',
+              desc: 'Choose 100+ knot heirloom hand-knotted carpets, plush hand-tufted, or crisp flatweaves.',
             },
             {
               icon: <Compass size={18} />,

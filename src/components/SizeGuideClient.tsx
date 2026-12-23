@@ -44,7 +44,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 4,
     lengthFt: 6,
     shape: 'rect',
-    slug: '4x6-ft-rugs',
+    slug: '4x6-ft-carpets',
     areaSqFt: 24,
     cmLabel: '122 × 183 cm',
     badge: 'Accent & Study',
@@ -58,7 +58,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 5,
     lengthFt: 8,
     shape: 'rect',
-    slug: '5x8-ft-rugs',
+    slug: '5x8-ft-carpets',
     areaSqFt: 40,
     cmLabel: '152 × 244 cm',
     badge: 'Compact Lounge',
@@ -72,7 +72,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 6,
     lengthFt: 9,
     shape: 'rect',
-    slug: '6x9-ft-rugs',
+    slug: '6x9-ft-carpets',
     areaSqFt: 54,
     cmLabel: '183 × 274 cm',
     badge: 'Queen Suite Fit',
@@ -86,7 +86,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 8,
     lengthFt: 10,
     shape: 'rect',
-    slug: '8x10-ft-rugs',
+    slug: '8x10-ft-carpets',
     areaSqFt: 80,
     cmLabel: '244 × 305 cm',
     badge: 'Most Popular',
@@ -100,7 +100,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 9,
     lengthFt: 12,
     shape: 'rect',
-    slug: '9x12-ft-rugs',
+    slug: '9x12-ft-carpets',
     areaSqFt: 108,
     cmLabel: '274 × 366 cm',
     badge: 'Grand Living',
@@ -114,7 +114,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 10,
     lengthFt: 14,
     shape: 'rect',
-    slug: '10x14-ft-rugs',
+    slug: '10x14-ft-carpets',
     areaSqFt: 140,
     cmLabel: '305 × 427 cm',
     badge: 'Villa & Banquet',
@@ -128,7 +128,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 2.5,
     lengthFt: 10,
     shape: 'runner',
-    slug: 'runner-rugs',
+    slug: 'runner-carpets',
     areaSqFt: 25,
     cmLabel: '76 × 305 cm',
     badge: 'Corridors & Galleys',
@@ -142,7 +142,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 6,
     lengthFt: 6,
     shape: 'round',
-    slug: 'round-rugs',
+    slug: 'round-carpets',
     areaSqFt: 28,
     cmLabel: '122–244 cm Dia',
     badge: 'Architectural Focus',
@@ -156,7 +156,7 @@ const STANDARD_SIZES: StandardSizeOption[] = [
     widthFt: 6,
     lengthFt: 6,
     shape: 'square',
-    slug: 'shaped-rugs',
+    slug: 'shaped-carpets',
     areaSqFt: 36,
     cmLabel: '122–244 cm Sq',
     badge: 'Balanced Symmetry',
@@ -183,8 +183,8 @@ const ROOM_TABS: {
     defaultLength: 15,
     defaultSetup: 'front-legs',
     setups: [
-      { id: 'front-legs', label: 'Front Legs on Rug', hint: 'Classic tailored look — anchors sofa & chairs' },
-      { id: 'all-legs', label: 'All Legs on Rug', hint: 'Grand floating island for open-plan spaces' },
+      { id: 'front-legs', label: 'Front Legs on Carpet', hint: 'Classic tailored look — anchors sofa & chairs' },
+      { id: 'all-legs', label: 'All Legs on Carpet', hint: 'Grand floating island for open-plan spaces' },
       { id: 'coffee-only', label: 'Center Coffee Table', hint: 'Compact framing inside tight seating' },
     ],
   },
@@ -256,17 +256,17 @@ const PLAYBOOK_TABS = [
     rules: [
       'Front Legs On (Most Versatile): Rest the front two legs of your sofa and accent chairs at least 6–8 inches onto the carpet so the zone feels unified.',
       'All Legs On (Open Floor Plans): Ideal when seating floats away from walls; ensure at least 12–18 inches of bare floor around the room perimeter.',
-      'Avoid the "Postage Stamp" Look: A small rug stranded solely beneath the coffee table visually shrinks the room.',
+      'Avoid the "Postage Stamp" Look: A small carpet stranded solely beneath the coffee table visually shrinks the room.',
     ],
     idealTitle: 'Ideal · Front or All Legs Anchored',
-    avoidTitle: 'Avoid · Floating Undersized Rug',
+    avoidTitle: 'Avoid · Floating Undersized Carpet',
   },
   {
     id: 'bedroom',
     label: 'Bedroom',
     headline: 'Wake Up to Plush Wool Underfoot',
     rules: [
-      'Two-Thirds Under the Bed: Lay the rug perpendicular starting just in front of your nightstands so 24–30 inches extend along both sides and the foot.',
+      'Two-Thirds Under the Bed: Lay the carpet perpendicular starting just in front of your nightstands so 24–30 inches extend along both sides and the foot.',
       'Queen Bed Rule: Choose 6×9 ft in snug bedrooms or 8×10 ft when you want extra width for a foot-of-bed bench.',
       'King Bed Rule: Pair with 8×10 ft minimum, or 9×12 ft for effortless luxury wrap on all three exposed sides.',
     ],
@@ -283,7 +283,7 @@ const PLAYBOOK_TABS = [
       'Match Table Silhouette: Rectangular tables belong on 8×10 ft or 9×12 ft rectangles; circular bistro tables shine on 6 ft or 8 ft Round weaves.',
     ],
     idealTitle: 'Ideal · Pulled-Out Chairs Stay Inside Perimeter',
-    avoidTitle: 'Avoid · Back Chair Legs Catching Rug Edge',
+    avoidTitle: 'Avoid · Back Chair Legs Catching Carpet Edge',
   },
   {
     id: 'hallway',
@@ -462,7 +462,7 @@ function recommendForRoom(
       : {
           primary: getSizeOption('6x9'),
           alternate: getSizeOption('5x8'),
-          note: 'Allows smooth desk chair roll back without slipping off the rug border.',
+          note: 'Allows smooth desk chair roll back without slipping off the carpet border.',
           customNeeded: shortSide < 8,
         };
   }
@@ -581,8 +581,8 @@ export const SizeGuideClient: React.FC = () => {
     const orientMatch =
       (roomW <= roomL && displayedSize.widthFt <= displayedSize.lengthFt) ||
       (roomW > roomL && displayedSize.widthFt > displayedSize.lengthFt);
-    const rugW = orientMatch ? displayedSize.widthFt : displayedSize.lengthFt;
-    const rugL = orientMatch ? displayedSize.lengthFt : displayedSize.widthFt;
+    const carpetW = orientMatch ? displayedSize.widthFt : displayedSize.lengthFt;
+    const carpetL = orientMatch ? displayedSize.lengthFt : displayedSize.widthFt;
 
     const maxPxW = 330;
     const maxPxH = 220;
@@ -593,22 +593,22 @@ export const SizeGuideClient: React.FC = () => {
     const rX = (440 - rPxW) / 2;
     const rY = (300 - rPxH) / 2;
 
-    const clampedRugW = Math.min(rugW, roomW - 0.3);
-    const clampedRugL = Math.min(rugL, roomL - 0.3);
-    const cPxW = clampedRugW * scale;
-    const cPxH = clampedRugL * scale;
+    const clampedCarpetW = Math.min(carpetW, roomW - 0.3);
+    const clampedCarpetL = Math.min(carpetL, roomL - 0.3);
+    const cPxW = clampedCarpetW * scale;
+    const cPxH = clampedCarpetL * scale;
     const cX = (440 - cPxW) / 2;
     const cY = (300 - cPxH) / 2;
 
-    const sideMarginIn = Math.round(((roomW - rugW) / 2) * 12);
-    const endMarginIn = Math.round(((roomL - rugL) / 2) * 12);
+    const sideMarginIn = Math.round(((roomW - carpetW) / 2) * 12);
+    const endMarginIn = Math.round(((roomL - carpetL) / 2) * 12);
     const tooTight = sideMarginIn < 4 || endMarginIn < 4;
 
     return {
       roomW,
       roomL,
-      rugW,
-      rugL,
+      carpetW,
+      carpetL,
       rPxW,
       rPxH,
       rX,
@@ -1034,7 +1034,7 @@ export const SizeGuideClient: React.FC = () => {
                           height={8}
                           fill="#392014"
                         />
-                        {/* Nightstands flanking headboard outside rug */}
+                        {/* Nightstands flanking headboard outside carpet */}
                         <rect
                           x={220 - 66}
                           y={Math.max(blueprint.rY + 8, blueprint.cY - 32)}
@@ -1063,7 +1063,7 @@ export const SizeGuideClient: React.FC = () => {
                           rx="3"
                           fill="#392014"
                         />
-                        {/* Chair outlines inside rug edge */}
+                        {/* Chair outlines inside carpet edge */}
                         {[-24, 24].map((dx) => (
                           <React.Fragment key={dx}>
                             <rect
@@ -1211,7 +1211,7 @@ export const SizeGuideClient: React.FC = () => {
                     Shop {displayedSize.label} <ArrowRight size={14} />
                   </Link>
                   <Link
-                    href="/pages/custom-rugs"
+                    href="/pages/custom-carpets"
                     className="btn-outline text-xs px-4 py-2.5 bg-white"
                   >
                     <Scissors size={13} /> Request Exact Custom Size
@@ -1383,7 +1383,7 @@ export const SizeGuideClient: React.FC = () => {
             <div className="flex flex-wrap gap-1.5">
               {[
                 { id: 'all', label: 'All Shapes' },
-                { id: 'area', label: 'Area Rugs (4×6 to 10×14)' },
+                { id: 'area', label: 'Area Carpets (4×6 to 10×14)' },
                 { id: 'runner', label: 'Runners' },
                 { id: 'shaped', label: 'Round & Square' },
               ].map((f) => (
@@ -1466,7 +1466,7 @@ export const SizeGuideClient: React.FC = () => {
                       Browse {item.label} <ArrowRight size={13} />
                     </Link>
                     <Link
-                      href="/pages/custom-rugs"
+                      href="/pages/custom-carpets"
                       className="text-[11px] font-medium text-brandMuted hover:text-brandText"
                     >
                       Custom variation
@@ -1503,7 +1503,7 @@ export const SizeGuideClient: React.FC = () => {
             </h3>
             <p className="text-xs sm:text-sm text-brandMuted leading-relaxed">
               Our Flatweave &amp; Handloom carpets measure 6–8mm, ideal beneath tight door frames.
-              Hand-Tufted New Zealand wool ranges 10–14mm plus an optional 3mm anti-slip rug pad.
+              Hand-Tufted New Zealand wool ranges 10–14mm plus an optional 3mm anti-slip carpet pad.
             </p>
           </div>
 
@@ -1538,7 +1538,7 @@ export const SizeGuideClient: React.FC = () => {
 
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
-              href="/pages/custom-rugs"
+              href="/pages/custom-carpets"
               className="btn-primary bg-gold border-gold text-headerBg hover:bg-[#d89c45] hover:border-[#d89c45] text-xs px-6 py-3"
             >
               Design a Custom Size <ArrowRight size={14} />

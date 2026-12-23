@@ -546,7 +546,7 @@ export default function CartPage() {
                                   />
                                   <span>
                                     <strong className="text-brandText">
-                                      Add Non-Slip Cushioned Rug Pad (+{formatPrice(rugPadPriceUsd)})
+                                      Add Non-Slip Cushioned Carpet Pad (+{formatPrice(rugPadPriceUsd)})
                                     </strong>
                                     <span className="block sm:inline sm:ml-1.5 text-[11px] text-brandMuted">
                                       — Prevents corner curl &amp; protects hardwood floors

@@ -313,7 +313,7 @@ function TrackOrderInner() {
               </h3>
               <div className="space-y-2 text-brandMuted leading-relaxed">
                 <p>
-                  <strong className="text-brandText">Ready-to-Ship Rugs:</strong> Quality-checked
+                  <strong className="text-brandText">Ready-to-Ship Carpets:</strong> Quality-checked
                   and dispatched within 48 hours; delivered in 4–6 business days.
                 </p>
                 <p>
@@ -351,7 +351,7 @@ function TrackOrderInner() {
                   </h2>
                   <p className="text-xs sm:text-sm text-brandMuted mt-1">
                     Enter your Order ID on the left to load your live shipment milestone tracker,
-                    delivery address confirmation, and itemized rug summary.
+                    delivery address confirmation, and itemized carpet summary.
                   </p>
                 </div>
 

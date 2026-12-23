@@ -15,7 +15,7 @@ import {
   LanguageOption,
   PolicyItem,
   ProductItem,
-  RUG_PAD_PRICE,
+  CARPET_PAD_PRICE,
   SiteMediaData,
   TEXTURE_SWATCH_PRICE,
 } from '@/data/catalog';
@@ -351,7 +351,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const inrRate = currencies.find((c) => c.code === 'INR')?.rateFromUsd || 84;
   const rugPadPriceUsd =
-    commerceConfig.rugPadPriceInr > 0 ? commerceConfig.rugPadPriceInr / inrRate : RUG_PAD_PRICE;
+    commerceConfig.rugPadPriceInr > 0 ? commerceConfig.rugPadPriceInr / inrRate : CARPET_PAD_PRICE;
   const swatchPriceUsd =
     commerceConfig.textureSwatchPriceInr > 0
       ? commerceConfig.textureSwatchPriceInr / inrRate

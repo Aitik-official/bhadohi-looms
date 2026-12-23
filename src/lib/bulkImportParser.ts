@@ -197,9 +197,9 @@ export async function downloadBulkExcelTemplate() {
   const wb = XLSX.utils.book_new();
   const sampleProducts = [
     {
-      title: 'Royal Bhadohi Wool Rug',
-      categorySlug: 'modern-rugs',
-      categorySlugs: 'modern-rugs|ombre-rugs|living-room-rugs|hand-tufted-rugs|wool-rugs',
+      title: 'Royal Bhadohi Wool Carpet',
+      categorySlug: 'modern-carpets',
+      categorySlugs: 'modern-carpets|ombre-carpets|living-room-carpets|hand-tufted-carpets|wool-carpets',
       tags: 'Modern|Hand Tufted|Wool|Living Room',
       price: 20400,
       compareAtPrice: '',

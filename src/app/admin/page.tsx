@@ -14,6 +14,8 @@ import {
   Printer,
   Search,
   Eye,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import { AdminSidebar, AdminTab } from './components/AdminSidebar';
 import { AdminHeader } from './components/AdminHeader';
@@ -193,6 +195,7 @@ function AdminDashboardInner() {
   const [newSubDesc, setNewSubDesc] = useState('');
   const [newSubNavbar, setNewSubNavbar] = useState(true);
   const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(null);
+  const [expandedCatSlugs, setExpandedCatSlugs] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState('');
   const [blogs, setBlogs] = useState<BlogPost[]>(BLOG_POSTS);
@@ -308,7 +311,7 @@ function AdminDashboardInner() {
 
   // New Product Form
   const [title, setTitle] = useState('');
-  const [categorySlug, setCategorySlug] = useState('wool-rugs');
+  const [categorySlug, setCategorySlug] = useState('wool-carpets');
   const [price, setPrice] = useState(480);
   const [material, setMaterial] = useState('Wool');
   const [weave, setWeave] = useState('Hand-Knotted');
@@ -903,7 +906,7 @@ function AdminDashboardInner() {
                 onClick={() => {
                   const template = [
                     'title,categorySlug,categorySlugs,tags,price,compareAtPrice,priceCurrency,size,sizes,psft,material,weave,texture,pileThickness,room,colors,inStock,vendor,image,flatLayImage,macroImage,gallery,highlights,description,careInstructions,shippingDetails,additionalInfo',
-                    '"Royal Bhadohi Wool Rug",modern-rugs,"modern-rugs|ombre-rugs|living-room-rugs|hand-tufted-rugs|wool-rugs","Modern|Hand Tufted|Wool|Living Room",20400,"",INR,"4×6 ft","4×6 ft:20400|5×8 ft:34000|6×9 ft:45900|8×10 ft:68000|9×12 ft:91800",850,"NZ Wool",Hand-Tufted,Soft,8/12mm,"Living Room","Brown|Beige",true,"Bhadohi Looms","","","","","Customized|Easy Maintenance|Free Delivery","Hand-tufted pure wool carpet.","Vacuum gently weekly with a brush attachment.","Delivered insured across India in 4-6 business days.","Country of Origin: India | Net Quantity: 1 N"',
+                    '"Royal Bhadohi Wool Carpet",modern-carpets,"modern-carpets|ombre-carpets|living-room-carpets|hand-tufted-carpets|wool-carpets","Modern|Hand Tufted|Wool|Living Room",20400,"",INR,"4×6 ft","4×6 ft:20400|5×8 ft:34000|6×9 ft:45900|8×10 ft:68000|9×12 ft:91800",850,"NZ Wool",Hand-Tufted,Soft,8/12mm,"Living Room","Brown|Beige",true,"Bhadohi Looms","","","","","Customized|Easy Maintenance|Free Delivery","Hand-tufted pure wool carpet.","Vacuum gently weekly with a brush attachment.","Delivered insured across India in 4-6 business days.","Country of Origin: India | Net Quantity: 1 N"',
                   ].join('\n');
                   const blob = new Blob([template], { type: 'text/csv;charset=utf-8;' });
                   const url = URL.createObjectURL(blob);
@@ -1626,6 +1629,15 @@ function AdminDashboardInner() {
                   const subChildren = isSub
                     ? []
                     : categories.filter((s) => s.parentSlug === cat.slug);
+                  const isExpanded = !isSub && expandedCatSlugs.includes(cat.slug);
+                  const toggleExpand = () => {
+                    if (isSub || subChildren.length === 0) return;
+                    setExpandedCatSlugs((prev) =>
+                      prev.includes(cat.slug)
+                        ? prev.filter((s) => s !== cat.slug)
+                        : [...prev, cat.slug]
+                    );
+                  };
                   return (
                     <div key={cat.id}>
                       <div
@@ -1634,8 +1646,20 @@ function AdminDashboardInner() {
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          {isSub && (
+                          {isSub ? (
                             <span className="text-accent font-bold text-sm shrink-0">↳</span>
+                          ) : subChildren.length > 0 ? (
+                            <button
+                              type="button"
+                              onClick={toggleExpand}
+                              aria-expanded={isExpanded}
+                              aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${cat.title} subcategories`}
+                              className="w-6 h-6 rounded-[2px] border border-cardBorder bg-pageBg hover:border-accent text-brandText flex items-center justify-center shrink-0 transition-colors"
+                            >
+                              {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                            </button>
+                          ) : (
+                            <span className="w-6 h-6 shrink-0" aria-hidden="true" />
                           )}
                           <img
                             src={cat.image}
@@ -1645,15 +1669,25 @@ function AdminDashboardInner() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <strong className="text-sm">{cat.title}</strong>
-                              <span
-                                className={`text-[10px] font-bold uppercase px-1.5 py-0.5 border ${
-                                  isSub
-                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                    : 'bg-pageBg text-accent border-cardBorder'
-                                }`}
-                              >
-                                {isSub ? 'Sub-Category' : `Main • ${subChildren.length} sub`}
-                              </span>
+                              {isSub ? (
+                                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 border bg-amber-50 text-amber-800 border-amber-200">
+                                  Sub-Category
+                                </span>
+                              ) : subChildren.length > 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={toggleExpand}
+                                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-1.5 py-0.5 border bg-pageBg text-accent border-cardBorder hover:border-accent transition-colors"
+                                  title="Click to show or hide subcategories"
+                                >
+                                  <span>Main • {subChildren.length} sub</span>
+                                  {isExpanded ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
+                                </button>
+                              ) : (
+                                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 border bg-pageBg text-accent border-cardBorder">
+                                  Main • 0 sub
+                                </span>
+                              )}
                               {cat.navbarAlias && (
                                 <span className="text-[11px] bg-pageBg border border-cardBorder px-2 py-0.5">
                                   Nav: {cat.navbarAlias}
@@ -1716,13 +1750,39 @@ function AdminDashboardInner() {
                           </button>
                         </div>
                       </div>
-                      {subChildren.map((sub) => renderCategoryRow(sub, true))}
+                      {isExpanded && subChildren.map((sub) => renderCategoryRow(sub, true))}
                     </div>
                   );
                 };
 
+                const allExpanded =
+                  mainCats.some((c) => categories.some((s) => s.parentSlug === c.slug)) &&
+                  mainCats
+                    .filter((c) => categories.some((s) => s.parentSlug === c.slug))
+                    .every((c) => expandedCatSlugs.includes(c.slug));
+
                 return (
                   <div className="bg-white border border-cardBorder divide-y divide-[#f0ece6]">
+                    <div className="px-4 py-2.5 bg-pageBg/50 flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-brandMuted">
+                        Category Hierarchy ({mainCats.length} main groups)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedCatSlugs(
+                            allExpanded
+                              ? []
+                              : mainCats
+                                  .filter((c) => categories.some((s) => s.parentSlug === c.slug))
+                                  .map((c) => c.slug)
+                          )
+                        }
+                        className="text-accent font-semibold hover:underline"
+                      >
+                        {allExpanded ? 'Collapse All Sub-Categories' : 'Expand All Sub-Categories'}
+                      </button>
+                    </div>
                     {mainCats
                       .slice((catPage - 1) * catPageSize, catPage * catPageSize)
                       .map((cat) => renderCategoryRow(cat, false))}
@@ -2197,7 +2257,7 @@ function AdminDashboardInner() {
                             <div className="flex items-center gap-2">
                               <input
                                 type="text"
-                                placeholder="Row Title (e.g. Ready-to-Ship Rugs)"
+                                placeholder="Row Title (e.g. Ready-to-Ship Carpets)"
                                 value={row.label}
                                 onChange={(e) => {
                                   const next = [...(editingPolicy.sectionItems || [])];
@@ -3396,7 +3456,7 @@ function AdminDashboardInner() {
           {/* Feature Products Showcase CMS */}
           {(() => {
             const feat = siteMedia.featuredSection || DEFAULT_SITE_MEDIA.featuredSection!;
-            const selectedTabs = feat.tabSlugs || ['modern-rugs', 'traditional-rugs', 'wool-rugs'];
+            const selectedTabs = feat.tabSlugs || ['modern-carpets', 'traditional-carpets', 'wool-carpets'];
             const toggleProductFlag = async (
               productId: string,
               field: 'isFeatured' | 'isTrending',
@@ -4282,7 +4342,7 @@ function AdminDashboardInner() {
                 </label>
                 <input
                   type="email"
-                  placeholder="support@carpethaven.in"
+                  placeholder="support@bhadohilooms.in"
                   value={siteMedia.footer?.email ?? DEFAULT_FOOTER.email}
                   onChange={(e) =>
                     setSiteMedia({
@@ -5626,7 +5686,7 @@ function AdminDashboardInner() {
                         </div>
                       </td>
                       <td className="p-2.5 font-semibold">{row.title || '—'}</td>
-                      <td className="p-2.5">{row.categorySlug || 'wool-rugs'}</td>
+                      <td className="p-2.5">{row.categorySlug || 'wool-carpets'}</td>
                       <td className="p-2.5 font-semibold">
                         {row.price
                           ? `${bulkPriceCurrency === 'INR' ? '₹' : '$'}${Number(row.price).toLocaleString('en-IN')}`

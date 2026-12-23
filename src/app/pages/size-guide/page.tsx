@@ -4,7 +4,7 @@ import { SizeGuideClient } from '@/components/SizeGuideClient';
 export const metadata: Metadata = {
   title: 'Carpet Size Guide & Interactive Room Recommender | Bhadohi Looms',
   description:
-    'Interactive rug size calculator with live scaled floor plans, living room, bedroom, dining and hallway placement rules, plus standard ft and cm carpet dimensions.',
+    'Interactive carpet size calculator with live scaled floor plans, living room, bedroom, dining and hallway placement rules, plus standard ft and cm carpet dimensions.',
 };
 
 export default function SizeGuidePage() {

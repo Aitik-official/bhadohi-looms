@@ -170,11 +170,11 @@ export const Footer: React.FC = () => {
             {(navCategories.filter((c) => !c.parentSlug && c.showInNavbar !== false).length > 0
               ? navCategories.filter((c) => !c.parentSlug && c.showInNavbar !== false).slice(0, 5)
               : [
-                  { slug: 'wool-rugs', title: 'Wool Rugs' },
-                  { slug: 'traditional-rugs', title: 'Traditional Rugs' },
-                  { slug: 'modern-rugs', title: 'Modern Rugs' },
-                  { slug: 'hand-knotted-rugs', title: 'Hand Knotted Rugs' },
-                  { slug: 'living-room-rugs', title: 'Living Room Rugs' },
+                  { slug: 'wool-carpets', title: 'Wool Carpets' },
+                  { slug: 'traditional-carpets', title: 'Traditional Carpets' },
+                  { slug: 'modern-carpets', title: 'Modern Carpets' },
+                  { slug: 'hand-knotted-carpets', title: 'Hand Knotted Carpets' },
+                  { slug: 'living-room-carpets', title: 'Living Room Carpets' },
                 ]
             ).map((cat) => (
               <li key={cat.slug}>
@@ -195,7 +195,7 @@ export const Footer: React.FC = () => {
             {(siteMedia.quickLinks && siteMedia.quickLinks.length > 0
               ? siteMedia.quickLinks
               : [
-                  { label: 'Custom Rugs Atelier', href: '/pages/custom-rugs' },
+                  { label: 'Custom Carpets Atelier', href: '/pages/custom-carpets' },
                   { label: 'Carpet Size Guide', href: '/pages/size-guide' },
                   { label: 'Wishlist', href: '/pages/wishlist' },
                   { label: 'Track Your Order', href: '/track-order' },
