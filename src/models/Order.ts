@@ -32,7 +32,7 @@ const OrderSchema = new Schema(
       },
     ],
     subtotal: { type: Number, required: true },
-    currency: { type: String, default: 'PKR' },
+    currency: { type: String, default: 'INR' },
     status: { type: String, default: 'confirmed' },
   },
   { timestamps: true }

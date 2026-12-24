@@ -168,7 +168,7 @@ export const DEFAULT_COMMERCE_CONFIG: CommerceConfig = {
   cardEnabled: true,
   rugPadPriceInr: 3780,
   textureSwatchPriceInr: 1260,
-  gstRatePercent: 0,
+  gstRatePercent: 5,
   storeGstin: '',
   requireReviewApproval: false,
 };
@@ -377,7 +377,7 @@ export const DEFAULT_POLICIES: PolicyItem[] = [
       {
         category: 'Orders & Payments',
         q: 'What payment methods do you accept?',
-        a: 'We accept UPI, RuPay, major credit/debit cards, and Cash on Delivery (COD) depending on your location. You can also apply discount codes such as WELCOME10 in the cart.',
+        a: 'We accept UPI, RuPay, major credit/debit cards, and Cash on Delivery (COD) depending on your location. Eligible promo codes can be entered at checkout.',
       },
       {
         category: 'Orders & Payments',

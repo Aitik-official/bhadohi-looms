@@ -106,8 +106,7 @@ function SignupInner() {
               <div className="border-b border-cardBorder pb-3">
                 <h2 className="text-xl font-bold text-brandText">Your Details</h2>
                 <p className="text-xs text-brandMuted mt-0.5">
-                  Enjoy promo code <strong className="text-accent">WELCOME10</strong> (10% off your
-                  first order).
+                  Create your account to track orders, save favorites, and request bespoke sizes.
                 </p>
               </div>
 
@@ -231,7 +230,7 @@ function SignupInner() {
               </p>
               <p className="flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-accent shrink-0" />
-                Use <strong className="text-accent">WELCOME10</strong> at checkout for 10% off.
+                Save wishlists, addresses, and custom loom quotes in one place.
               </p>
             </div>
           </div>

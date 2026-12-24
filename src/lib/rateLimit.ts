@@ -19,6 +19,11 @@ export function checkRateLimit(
     'unknown';
   const key = `${keyPrefix}:${ip}`;
   const now = Date.now();
+  if (buckets.size > 1000) {
+    for (const [k, v] of buckets) {
+      if (v.resetAt <= now) buckets.delete(k);
+    }
+  }
   const current = buckets.get(key);
 
   if (!current || current.resetAt <= now) {

@@ -264,6 +264,18 @@ export async function POST(req: NextRequest) {
         underUses &&
         subtotalInrEq >= (coupon.minSubtotalInr || 0)
       ) {
+        const escapedEmail = customerEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const alreadyUsed = await OrderModel.exists({
+          promoCode: coupon.code,
+          status: { $ne: 'cancelled' },
+          $or: [{ userId }, { customerEmail: new RegExp(`^${escapedEmail}$`, 'i') }],
+        });
+        if (alreadyUsed) {
+          return NextResponse.json(
+            { error: `Promo code ${coupon.code} can only be used once per customer.` },
+            { status: 400 }
+          );
+        }
         appliedPromoCode = coupon.code;
         discountAmount =
           coupon.type === 'percent'

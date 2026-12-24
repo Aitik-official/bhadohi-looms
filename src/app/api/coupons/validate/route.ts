@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
 import { CouponModel } from '@/models/Coupon';
+import { OrderModel } from '@/models/Order';
 import { StoreSettingsModel } from '@/models/StoreSettings';
 import { CurrencyOption, DEFAULT_CURRENCIES } from '@/data/catalog';
+import { getCustomerIdFromRequest } from '@/lib/customerAuth';
 import { checkRateLimit } from '@/lib/rateLimit';
 
 interface LeanCoupon {
@@ -41,6 +43,29 @@ export async function POST(req: NextRequest) {
     }
     if (coupon.maxUses && coupon.usedCount >= coupon.maxUses) {
       return NextResponse.json({ error: 'This promo code has reached its redemption limit.' }, { status: 400 });
+    }
+
+    const userId = getCustomerIdFromRequest(req);
+    const emailRaw = typeof body?.customerEmail === 'string' ? body.customerEmail.trim().toLowerCase() : '';
+    const matchClauses: Record<string, unknown>[] = [];
+    if (userId) matchClauses.push({ userId });
+    if (emailRaw) {
+      matchClauses.push({
+        customerEmail: new RegExp(`^${emailRaw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+      });
+    }
+    if (matchClauses.length > 0) {
+      const alreadyUsed = await OrderModel.exists({
+        promoCode: coupon.code,
+        status: { $ne: 'cancelled' },
+        $or: matchClauses,
+      });
+      if (alreadyUsed) {
+        return NextResponse.json(
+          { error: `You have already used promo code ${coupon.code}.` },
+          { status: 400 }
+        );
+      }
     }
 
     const settingsDoc = await StoreSettingsModel.findOne({ key: 'default' }).lean<{

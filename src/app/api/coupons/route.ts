@@ -28,24 +28,11 @@ async function ensureSeededCoupons() {
 }
 
 export async function GET(req: NextRequest) {
-  await connectDB();
-  await ensureSeededCoupons();
-
-  if (req.nextUrl.searchParams.get('active') === '1') {
-    const now = new Date();
-    const coupons = await CouponModel.find({
-      isActive: true,
-      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
-    })
-      .select('code type value minSubtotalInr description -_id')
-      .sort({ createdAt: -1 })
-      .lean();
-    return NextResponse.json({ coupons });
-  }
-
   if (!isAdminRequest(req)) {
     return unauthorizedResponse();
   }
+  await connectDB();
+  await ensureSeededCoupons();
   const coupons = await CouponModel.find().sort({ createdAt: -1 }).lean();
   return NextResponse.json({ coupons });
 }

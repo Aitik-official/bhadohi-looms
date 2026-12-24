@@ -35,8 +35,6 @@ const nextConfig = {
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'res.cloudinary.com' },
-      { protocol: 'https', hostname: 'carpet-haven.myshopify.com' },
-      { protocol: 'https', hostname: 'images.unsplash.com' },
     ],
   },
   async redirects() {

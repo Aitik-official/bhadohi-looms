@@ -101,9 +101,6 @@ export default function CartPage() {
   const [promoCode, setPromoCode] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<string>('');
   const [appliedDiscountBase, setAppliedDiscountBase] = useState<number>(0);
-  const [availableCoupons, setAvailableCoupons] = useState<
-    { code: string; type: 'percent' | 'flat_inr'; value: number; description?: string }[]
-  >([]);
   const [promoMsg, setPromoMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
@@ -122,15 +119,6 @@ export default function CartPage() {
       })
       .catch(() => {});
   }, [wishlist]);
-
-  useEffect(() => {
-    fetch('/api/coupons?active=1')
-      .then((r) => r.json())
-      .then((d) => {
-        if (Array.isArray(d?.coupons)) setAvailableCoupons(d.coupons);
-      })
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     if (paymentMethod === 'upi' && !commerceConfig.upiEnabled) {
@@ -215,7 +203,11 @@ export default function CartPage() {
       const res = await fetch('/api/coupons/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, subtotalBaseUsd: cartSubtotal }),
+        body: JSON.stringify({
+          code,
+          subtotalBaseUsd: cartSubtotal,
+          customerEmail: customerEmail || customer?.email || '',
+        }),
       });
       const data = await res.json();
       if (res.ok && data.valid) {
@@ -1031,30 +1023,6 @@ export default function CartPage() {
                       Apply
                     </button>
                   </div>
-
-                  {/* 1-Click Offer Chips */}
-                  {availableCoupons.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] text-brandMuted inline-flex items-center gap-1">
-                        <Tag size={11} className="text-accent" /> Offers:
-                      </span>
-                      {availableCoupons.slice(0, 4).map((offer) => (
-                        <button
-                          key={offer.code}
-                          type="button"
-                          onClick={() => applyCoupon(offer.code)}
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-[2px] border transition-colors ${
-                            appliedPromo === offer.code
-                              ? 'bg-accent text-white border-accent'
-                              : 'bg-pageBg text-brandText border-cardBorder hover:border-accent'
-                          }`}
-                        >
-                          {offer.code} ·{' '}
-                          {offer.type === 'percent' ? `${offer.value}% Off` : `₹${offer.value} Off`}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 {promoMsg && (
